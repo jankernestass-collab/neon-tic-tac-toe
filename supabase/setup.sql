@@ -502,3 +502,84 @@ begin
 end $$;
 revoke all on function public.equip_item(text) from public, anon;
 grant execute on function public.equip_item(text) to authenticated;
+
+-- =====================================================================
+-- v87: ranked only counts for players the ranked queue paired together.
+-- Custom games (HOST / JOIN with a room code) can never move rank points,
+-- even if a modified game client asks for it. Each pairing is good for one match.
+-- =====================================================================
+create table if not exists public.mm_pairs (
+  id bigint generated always as identity primary key,
+  a uuid not null, b uuid not null,
+  match_id text,
+  made_at timestamptz not null default now()
+);
+alter table public.mm_pairs enable row level security;
+create index if not exists mm_pairs_ab on public.mm_pairs (a, b);
+
+create or replace function public.mm_search(p_name text default null, p_ranked boolean default false, p_any boolean default false)
+returns json language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); mine mm_queue; other mm_queue; code text; myrp integer; rk boolean;
+begin
+  if me is null then raise exception 'not signed in'; end if;
+  delete from mm_queue where last_seen < now() - interval '60 seconds';
+  insert into profiles (id) values (me) on conflict (id) do nothing;
+  select rank_points into myrp from profiles where id = me;
+  insert into mm_queue (player, name, ranked, any_mode, rp) values (me, bs_clean_name(p_name), coalesce(p_ranked, false), coalesce(p_any, false), myrp)
+    on conflict (player) do update set last_seen = now(), ranked = excluded.ranked, any_mode = excluded.any_mode, rp = excluded.rp;
+  select * into mine from mm_queue where player = me for update;
+  if mine.room is not null then
+    delete from mm_queue where player = me;
+    return json_build_object('status', 'join', 'room', mine.room, 'opp', mine.partner_name, 'ranked', coalesce(mine.match_ranked, false));
+  end if;
+  select * into other from mm_queue o
+    where o.player <> me and o.room is null and o.last_seen > now() - interval '6 seconds'
+      and (o.ranked = mine.ranked or o.any_mode or mine.any_mode)
+      and (not (o.ranked or mine.ranked)
+           or abs(o.rp - mine.rp) <= 300 + 30 * extract(epoch from (now() - least(o.joined_at, mine.joined_at))))
+    order by abs(o.rp - mine.rp), o.joined_at limit 1 for update skip locked;
+  if found then
+    rk := case when mine.any_mode then other.ranked else mine.ranked end;
+    select string_agg(substr('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 1 + floor(random() * 32)::int, 1), '') into code from generate_series(1, 5);
+    update mm_queue set room = code, partner_name = mine.name, match_ranked = rk where player = other.player;
+    delete from mm_queue where player = me;
+    if rk then
+      delete from mm_pairs where made_at < now() - interval '1 day';
+      insert into mm_pairs (a, b) values (me, other.player);
+    end if;
+    return json_build_object('status', 'host', 'room', code, 'opp', other.name, 'ranked', rk);
+  end if;
+  return json_build_object('status', 'wait',
+    'searching', (select count(*) from mm_queue where room is null and last_seen > now() - interval '6 seconds' and (ranked = mine.ranked or any_mode)));
+end $$;
+
+create or replace function public.start_match(p_match text, p_opponent uuid, p_ranked boolean default false)
+returns void language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); pr mm_pairs; rk boolean := false;
+begin
+  if me is null then raise exception 'not signed in'; end if;
+  if p_opponent is null or p_opponent = me or p_match is null or length(p_match) not between 8 and 40 then
+    raise exception 'bad match';
+  end if;
+  insert into profiles (id) values (me) on conflict (id) do nothing;
+  if coalesce(p_ranked, false) then
+    -- only a fresh ranked-queue pairing of exactly these two players, used for this one match
+    select * into pr from mm_pairs
+      where ((a = me and b = p_opponent) or (a = p_opponent and b = me))
+        and made_at > now() - interval '15 minutes'
+        and (match_id is null or match_id = p_match)
+      order by made_at desc limit 1 for update;
+    if found then
+      rk := true;
+      if pr.match_id is null then update mm_pairs set match_id = p_match where id = pr.id; end if;
+    end if;
+  end if;
+  insert into match_players (match_id, player, opponent, ranked) values (p_match, me, p_opponent, rk)
+    on conflict (match_id, player) do nothing;
+end $$;
+
+revoke all on table public.mm_pairs from public, anon, authenticated;
+revoke all on function public.start_match(text, uuid, boolean) from public, anon;
+revoke all on function public.mm_search(text, boolean, boolean) from public, anon;
+grant execute on function public.start_match(text, uuid, boolean) to authenticated;
+grant execute on function public.mm_search(text, boolean, boolean) to authenticated;

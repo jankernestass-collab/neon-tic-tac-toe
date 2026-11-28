@@ -2311,7 +2311,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 86</div>
+  <div class="buildtag">build 87</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -6663,6 +6663,7 @@
 
   document.querySelector('[data-go="host"]').onclick = () => askName(hostGame);
   async function hostGame() {
+    rankedGame = false; oppRp = null;            // custom games (HOST / JOIN) never touch your rank
     showMenu("menuHost");
     const st = document.getElementById("hostStatus"), codeEl = document.getElementById("hostCode");
     codeEl.textContent = "·····"; st.textContent = "Opening a room…";
@@ -6871,6 +6872,7 @@
     const code = document.getElementById("joinCode").value.trim();
     const st = document.getElementById("joinStatus");
     if (code.length !== 5) { st.textContent = "Room codes have 5 characters"; return; }
+    rankedGame = false; oppRp = null;            // custom games (HOST / JOIN) never touch your rank
     st.innerHTML = '<span class="dots">Connecting</span>';
     try {
       await Acct.whenReady();
