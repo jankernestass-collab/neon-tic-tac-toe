@@ -1719,6 +1719,38 @@
   }
 
   /* ---- v52: phones — much cheaper boards to redraw while zooming / moving ---- */
+  /* ---- v84: ranked ---- */
+  .mbtn.rk { background: linear-gradient(180deg, #b8862a, #6e4a0c) !important; border-color: #ffe08a !important; box-shadow: 0 0 18px #ffc84a55 !important; }
+  .w-rank { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; color: var(--rc); letter-spacing: 1px; }
+  .w-rank i { font-style: normal; }
+  .w-rank small { font-size: .62rem; opacity: .75; letter-spacing: 1px; color: #e8f4ff; }
+  .rankchip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px; border-radius: 999px; border: 1px solid var(--rc);
+    color: var(--rc); background: #00000055; font-family: "Black Ops One", "Segoe UI", sans-serif; letter-spacing: 2px; box-shadow: 0 0 12px color-mix(in srgb, var(--rc) 40%, transparent); }
+  .rankchip i { font-style: normal; }
+  .rankchip.big { font-size: 1.15rem; padding: 6px 16px; }
+  .qm-rank { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .qm-rank small { opacity: .75; }
+  #menuQuick.ranked .qm-radar { border-color: #ffd84a88; box-shadow: 0 0 24px #ffc84a44 inset; }
+  #menuQuick.ranked .qm-radar i { border-color: #ffd84a; }
+  #menuQuick.ranked .qm-radar::after { background: conic-gradient(from 0deg, #ffd84a66, transparent 70deg); }
+  .endrank { display: none; min-width: 360px; padding: 10px 18px; border-radius: 14px; background: #10203acc; border: 1px solid var(--rc); text-align: center;
+    box-shadow: 0 0 22px color-mix(in srgb, var(--rc) 30%, transparent); }
+  .endrank.show { display: block; animation: menuIn .4s ease-out; }
+  .erk-tag { font-family: "Black Ops One", "Segoe UI", sans-serif; letter-spacing: 6px; font-size: 1.4rem; color: var(--rc); text-shadow: 0 0 16px var(--rc); animation: titleDrop .8s cubic-bezier(.2, 1.4, .4, 1) .9s both; }
+  .endrank.demo .erk-tag { color: #ff7a5c; text-shadow: none; }
+  .erk-row { display: flex; align-items: center; justify-content: center; gap: 10px; font-family: "Black Ops One", "Segoe UI", sans-serif; letter-spacing: 2px; }
+  .erk-ic { font-size: 1.6rem; } .erk-name { font-size: 1.25rem; color: var(--rc); }
+  .erk-sp.plus { color: #8dffb0; } .erk-sp.minus { color: #ff7a5c; }
+  .erk-bar { height: 10px; margin: 8px 0 4px; border-radius: 6px; background: #00000066; overflow: hidden; border: 1px solid #ffffff22; }
+  .erk-bar s { display: block; height: 100%; width: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--rc) 60%, #000), var(--rc)); transition: width .85s cubic-bezier(.3, .8, .3, 1); }
+  .erk-txt { font-size: .8rem; opacity: .8; }
+  body.touch .endrank { min-width: 0; }
+  .endrow { display: flex; gap: 12px; align-items: stretch; justify-content: center; }
+  .endrow .endreward, .endrow .endrank { min-width: 300px; display: none; flex-direction: column; justify-content: center; }
+  .endrow .endreward.show, .endrow .endrank.show { display: flex; }
+  body.touch #menuMain { gap: 6px !important; }
+  body.touch #menuMain .mbtn { padding-top: 7px !important; padding-bottom: 7px !important; }
+
   /* ---- v83: test bot badge ---- */
   .botbadge { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 80; pointer-events: none; text-align: center;
     padding: 8px 18px; border-radius: 12px; background: #3a1d5ccc; border: 1px solid #c77dff; color: #f0e0ff; font-weight: bold; letter-spacing: 2px; box-shadow: 0 0 18px #c77dff66; }
@@ -2041,7 +2073,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 83</div>
+  <div class="buildtag">build 84</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -2071,7 +2103,7 @@
       <div class="home-badge">⚓</div>
       <div class="home-title"><span class="t1">BATTLE</span><span class="t2">SHIPS</span></div>
       <div class="home-sub"><i></i>NAVAL WARFARE · CARDS · UPGRADES<i></i></div>
-      <div class="wallet" id="wallet" title="Coins from multiplayer games"><span class="w-coins">🪙 <b id="wCoins">0</b> <small>COINS</small></span><span class="w-rec" id="wRec"></span></div>
+      <div class="wallet" id="wallet" title="Coins from multiplayer games"><span class="w-coins">🪙 <b id="wCoins">0</b> <small>COINS</small></span><span class="w-rec" id="wRec"></span><span class="w-rank" id="wRank"></span></div>
 
       <div class="menu show" id="menuMain">
         <button class="mbtn primary" data-go="bots"><span>⚔️</span>PLAY VS BOTS</button>
@@ -2081,6 +2113,7 @@
           <button class="d-hard" data-lvl="hard">HARD</button>
         </div>
         <button class="mbtn qm" data-go="quick"><span>⚡</span>QUICK MATCH</button>
+        <button class="mbtn rk" data-go="ranked"><span>🏆</span>RANKED</button>
         <button class="mbtn" data-go="host"><span>🛰️</span>HOST</button>
         <button class="mbtn" data-go="join"><span>🔗</span>JOIN</button>
         <button class="mbtn" data-go="shop"><span>🛒</span>SHOP</button>
@@ -2117,7 +2150,8 @@
       </div>
 
       <div class="menu" id="menuQuick">
-        <div class="m-title">QUICK MATCH</div>
+        <div class="m-title" id="qmTitle">QUICK MATCH</div>
+        <div class="qm-rank" id="qmRank"></div>
         <div class="qm-radar"><i></i><i></i><i></i><b>⚓</b></div>
         <div class="qm-time" id="qmTime">0:00</div>
         <div class="m-status" id="qmStatus"></div>
@@ -2157,7 +2191,7 @@
   <div class="overlay" id="overlay">
     <div class="big" id="endText"></div>
     <div class="endstats" id="endStats"></div>
-    <div class="endreward" id="endReward"></div>
+    <div class="endrow"><div class="endreward" id="endReward"></div><div class="endrank" id="endRank"></div></div>
     <button class="startbtn" onclick="location.reload()">BACK TO MENU</button>
   </div>
 
@@ -5864,11 +5898,11 @@
       oppName = cleanName(m.name);
       Look.opp = cleanLook(m.look); applyLook();
       const match = Acct.makeId(); Acct.pair(match, m.uid);
-      oppIsBot = !!m.bot;
-      Net.send({ t: "welcome", name: myName, uid: Acct.uid(), match, bot: BOTMODE, look: { board: Look.me.board, ship: Look.me.ship } });
+      oppIsBot = !!m.bot; oppRp = Number.isFinite(m.rp) ? m.rp : null;
+      Net.send({ t: "welcome", name: myName, uid: Acct.uid(), match, bot: BOTMODE, rp: Acct.rank(), look: { board: Look.me.board, ship: Look.me.ship } });
       goPlacement();
     }
-    else if (m.t === "welcome" && !Net.state.isHost) { oppIsBot = !!m.bot; oppName = cleanName(m.name); Look.opp = cleanLook(m.look); applyLook(); Acct.pair(m.match, m.uid); goPlacement(); }
+    else if (m.t === "welcome" && !Net.state.isHost) { oppIsBot = !!m.bot; oppRp = Number.isFinite(m.rp) ? m.rp : null; oppName = cleanName(m.name); Look.opp = cleanLook(m.look); applyLook(); Acct.pair(m.match, m.uid); goPlacement(); }
     else if (m.t === "ready") { mp.oppReady = true; mp.oppFleet = m.fleet; renderPanel(); maybeStartMP(); }
     else if (m.t === "bye") opponentLeft();
     else if (m.t === "aim") showFoeAim(m.j, typeof m.k === "string" ? m.k : null);
@@ -5891,7 +5925,7 @@
     Net.send({ t: "ready", fleet: sides.me.ships.map(sh => [sh.size, sh.horiz ? 1 : 0, sh.at]) });
     renderPanel(); maybeStartMP();
   }
-  function maybeStartMP() { if (mp.myReady && mp.oppReady && phase === "place") { startBattle(mp.oppFleet); if (!BOTMODE && !oppIsBot) Acct.startMatch(); } }
+  function maybeStartMP() { if (mp.myReady && mp.oppReady && phase === "place") { startBattle(mp.oppFleet); if (!BOTMODE && !oppIsBot) Acct.startMatch(rankedGame); if (rankedGame) setLog(`🏆 Ranked match vs ${foeName()}${oppRp !== null ? " (" + rankOf(oppRp).label + ")" : ""}`); } }
 
   // the opponent's actions, replayed exactly on this screen
   async function replay(m) {
@@ -6082,6 +6116,26 @@
   // =====================================================================
   const SUPA_URL = "https://beswtgblyqivduunzvcc.supabase.co";   // e.g. https://abcd1234.supabase.co
   const SUPA_KEY = "sb_publishable_oaMfbCzGzvA9MI0Ez3Zk8w_QEaLQ53U";   // publishable (or anon) key — public by design; never put the secret key here
+  // =====================================================================
+  //  RANKS: Iron → Bronze → Silver → Gold → Platinum → Diamond → Mastership (3 divisions × 100 SP each) → Captain (500 SP) → Admiral
+  //  stored as one number (rank points): tier = RP/300, division = RP%300/100 + 1, SP = RP%100; Captain from 2100, Admiral from 2600
+  // =====================================================================
+  const TIERS = [
+    { name: "Iron", icon: "⚙️", c: "#a9b3bd" }, { name: "Bronze", icon: "🥉", c: "#d88b45" }, { name: "Silver", icon: "🥈", c: "#d8e2ec" },
+    { name: "Gold", icon: "🥇", c: "#ffd84a" }, { name: "Platinum", icon: "💠", c: "#5fe3d0" }, { name: "Diamond", icon: "💎", c: "#8ec5ff" },
+    { name: "Mastership", icon: "⚓", c: "#c98bff" }, { name: "Captain", icon: "🎖️", c: "#ff9a6a" }, { name: "Admiral", icon: "👑", c: "#ffe9a8" },
+  ];
+  function rankOf(rp) {
+    rp = Math.max(0, rp | 0);
+    if (rp >= 2600) return { t: 8, ...TIERS[8], label: "Admiral", sp: rp - 2600, cap: 0 };
+    if (rp >= 2100) return { t: 7, ...TIERS[7], label: "Captain", sp: rp - 2100, cap: 500 };
+    const t = Math.floor(rp / 300), d = Math.floor((rp % 300) / 100) + 1;
+    return { t, ...TIERS[t], label: TIERS[t].name + " " + d, sp: rp % 100, cap: 100 };
+  }
+  const spText = k => k.cap ? `${k.sp}/${k.cap} SP` : `${k.sp} SP`;
+  const rankChip = (rp, cls = "") => { const k = rankOf(rp); return `<span class="rankchip ${cls}" style="--rc:${k.c}"><i>${k.icon}</i>${k.label}</span>`; };
+  let rankedGame = false, oppRp = null;
+
   applyLook();
   const Acct = (() => {
     const on = !!(SUPA_URL && SUPA_KEY) && typeof fetch === "function";
@@ -6129,6 +6183,9 @@
       if (!w || !prof) return;
       w.classList.add("show");
       document.getElementById("wRec").textContent = `${prof.wins}W · ${prof.losses}L`;
+      const k = rankOf(prof.rank_points), wr = document.getElementById("wRank");
+      wr.style.setProperty("--rc", k.c);
+      wr.innerHTML = `<i>${k.icon}</i>${k.label}<small>${spText(k)}</small>`;
       const el = document.getElementById("wCoins"), to = prof.coins | 0;
       if (BOTMODE) { document.getElementById("wCoins").textContent = prof.coins | 0; return; }
       let seen = null; try { const v = localStorage.getItem("bs-coins-seen"); if (v !== null && isFinite(+v)) seen = +v; } catch (e) {}
@@ -6167,6 +6224,31 @@
       } else {
         box.innerHTML = `<div class="er-small">No coins this game</div><div class="er-small">(battles under 90 seconds, or games that ended early, don't pay)</div>`;
       }
+      if (r.ranked && r.sp !== null && r.sp !== undefined && r.rank !== null && r.rank !== undefined) showRank(r.rank - r.sp, r.rank);
+    }
+    // ranked: the rank badge, the SP bar filling (or emptying), and PROMOTED / DEMOTED
+    function showRank(from, to) {
+      const box = document.getElementById("endRank"), a = rankOf(from), b = rankOf(to), d = to - from;
+      const up = b.label !== a.label && to > from, down = b.label !== a.label && to < from;
+      box.className = "endrank show" + (up ? " promo" : down ? " demo" : "");
+      box.style.setProperty("--rc", b.c);
+      const pct = k => k.cap ? Math.min(100, k.sp / k.cap * 100) : 100;
+      box.innerHTML = (up ? `<div class="erk-tag">PROMOTED!</div>` : down ? `<div class="erk-tag">DEMOTED</div>` : "") +
+        `<div class="erk-row"><span class="erk-ic">${(up || down ? a : b).icon}</span><span class="erk-name">${(up || down ? a : b).label}</span>` +
+        `<span class="erk-sp ${d > 0 ? "plus" : "minus"}">${d > 0 ? "+" + d : d < 0 ? "−" + Math.abs(d) : "±0"} SP</span></div>` +
+        `<div class="erk-bar"><s style="width:${pct(a)}%"></s></div><div class="erk-txt">${spText(a)}</div>`;
+      const bar = box.querySelector(".erk-bar s"), txt = box.querySelector(".erk-txt");
+      setTimeout(() => {
+        if (up || down) {                                        // fill to the end (or empty), then switch to the new rank
+          bar.style.width = up ? "100%" : "0%";
+          setTimeout(() => {
+            box.querySelector(".erk-ic").textContent = b.icon; box.querySelector(".erk-name").textContent = b.label;
+            bar.style.transition = "none"; bar.style.width = (up ? 0 : 100) + "%"; void bar.offsetWidth; bar.style.transition = "";
+            bar.style.width = pct(b) + "%"; txt.textContent = spText(b);
+            Sound.play(up ? "reveal" : "lose", up ? 3 : undefined); if (up) shake();
+          }, 900);
+        } else { bar.style.width = pct(b) + "%"; txt.textContent = spText(b); }
+      }, 700);
     }
     return {
       on, ready, uid,
@@ -6176,14 +6258,15 @@
       coins: () => prof ? prof.coins | 0 : 0,
       owns: (slot, id) => !lookOf(slot, id).price || !!(prof && (prof.owned || []).includes(slot + "." + id)),
       async buy(slot, id) { gotProfile(await rpc("buy_item", { p_item: slot + "." + id })); },
-      mmSearch: () => rpc("mm_search", { p_name: myName || null }),
+      mmSearch: ranked => rpc("mm_search", { p_name: myName || null, p_ranked: !!ranked, p_any: BOTMODE }),
+      rank: () => prof ? prof.rank_points | 0 : 0,
       mmCancel: () => on && prof ? rpc("mm_cancel", {}).catch(() => {}) : Promise.resolve(),
       async equip(slot, id) { gotProfile(await rpc("equip_item", { p_item: slot + "." + id })); },
       makeId: () => Array.from({ length: 16 }, () => "abcdefghijkmnpqrstuvwxyz23456789"[rand(32)]).join(""),
       pair(id, opp) { matchId = typeof id === "string" ? id.slice(0, 40) : null; oppUid = UUID.test(opp || "") ? opp : null; },
-      startMatch() {
+      startMatch(ranked) {
         if (!on || started || !matchId || !oppUid || !uid() || oppUid === uid()) return;
-        rpc("start_match", { p_match: matchId, p_opponent: oppUid }).then(() => { started = true; }).catch(e => console.warn("start_match:", e.message));
+        rpc("start_match", { p_match: matchId, p_opponent: oppUid, p_ranked: !!ranked }).then(() => { started = true; }).catch(e => console.warn("start_match:", e.message));
       },
       async finish(win, oppLeft) {
         if (!started || finished) return;
@@ -6248,8 +6331,12 @@
     if (QM.phase === "host" || QM.phase === "join") await Net.close();
     QM.phase = "";
   }
-  async function quickMatch() {
+  async function quickMatch(ranked) {
+    QM.ranked = ranked === true;
     showMenu("menuQuick");
+    document.getElementById("qmTitle").textContent = QM.ranked ? "RANKED MATCH" : "QUICK MATCH";
+    document.getElementById("menuQuick").classList.toggle("ranked", QM.ranked);
+    document.getElementById("qmRank").innerHTML = "";
     const st = document.getElementById("qmStatus"), tm = document.getElementById("qmTime");
     QM.on = true; QM.phase = "search"; QM.t0 = performance.now();
     clearInterval(QM.clock);
@@ -6257,17 +6344,18 @@
     st.innerHTML = '<span class="dots">Connecting</span>';
     await Acct.whenReady(8000);
     if (!QM.on) return;
-    if (!Acct.online()) { st.textContent = "Quick match needs an internet connection — try HOST / JOIN instead."; QM.on = false; clearInterval(QM.clock); return; }
+    if (!Acct.online()) { st.textContent = (QM.ranked ? "Ranked" : "Quick match") + " needs an internet connection — try HOST / JOIN instead."; QM.on = false; clearInterval(QM.clock); return; }
+    if (QM.ranked) { const k = rankOf(Acct.rank()); document.getElementById("qmRank").innerHTML = rankChip(Acct.rank(), "big") + `<small>${spText(k)}</small>`; }
     searchLoop();
   }
   async function searchLoop() {
     if (!QM.on) return;
     const st = document.getElementById("qmStatus");
     let r = null;
-    try { r = await Acct.mmSearch(); } catch (e) { console.warn("mm_search:", e.message); }
+    try { r = await Acct.mmSearch(QM.ranked); } catch (e) { console.warn("mm_search:", e.message); }
     if (!QM.on) return;
     if (r && (r.status === "host" || r.status === "join")) {
-      QM.phase = r.status;
+      QM.phase = r.status; rankedGame = !!r.ranked;
       Sound.play("full");
       st.innerHTML = `Opponent found: <b>${cleanName(r.opp)}</b><br><span class="dots">Connecting</span>`;
       const ok = r.status === "host" ? await qmHost(r.room) : await qmJoin(r.room);
@@ -6296,7 +6384,7 @@
       try {
         await Net.open(room, false);
         mode = "mp";
-        Net.send({ t: "hello", name: myName, uid: Acct.uid(), bot: BOTMODE, look: { board: Look.me.board, ship: Look.me.ship } });
+        Net.send({ t: "hello", name: myName, uid: Acct.uid(), bot: BOTMODE, rp: Acct.rank(), look: { board: Look.me.board, ship: Look.me.ship } });
         for (let w = 0; w < 30 && QM.on; w++) {
           await wait(500);
           if (!document.body.classList.contains("in-menu")) { QM.on = false; clearInterval(QM.clock); return true; }
@@ -6307,14 +6395,15 @@
     }
     return false;
   }
-  document.querySelector('[data-go="quick"]').onclick = () => askName(quickMatch);
+  document.querySelector('[data-go="quick"]').onclick = () => askName(() => quickMatch(false));
+  document.querySelector('[data-go="ranked"]').onclick = () => askName(() => quickMatch(true));
 
   if (BOTMODE) {
     const tag = document.createElement("div"); tag.className = "botbadge";
     tag.innerHTML = "🤖 TEST BOT<small>plays Quick Match by itself · open the game in another tab and press QUICK MATCH</small>";
     document.body.appendChild(tag);
     document.title = "🤖 Test Bot — Battleships";
-    setTimeout(quickMatch, 1200);                                     // start searching straight away
+    setTimeout(() => quickMatch(false), 1200);                        // start searching straight away (it accepts casual and ranked players)
     const unshot = j => !shotAt(sides.bot, j) && !(sides.bot.marks[j] && sides.bot.marks[j].kind === "miss");
     function botAim() {
       const T = sides.bot, near = [];
@@ -6365,7 +6454,7 @@
       await Acct.whenReady();
       await Net.open(code, false);
       mode = "mp";
-      Net.send({ t: "hello", name: myName, uid: Acct.uid(), bot: BOTMODE, look: { board: Look.me.board, ship: Look.me.ship } });
+      Net.send({ t: "hello", name: myName, uid: Acct.uid(), bot: BOTMODE, rp: Acct.rank(), look: { board: Look.me.board, ship: Look.me.ship } });
       st.innerHTML = '<span class="dots">Waiting for the host</span>';
     } catch (e) {
       st.textContent = netError(e, true);

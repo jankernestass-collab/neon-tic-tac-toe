@@ -299,3 +299,174 @@ revoke all on function public.mm_search(text) from public, anon;
 revoke all on function public.mm_cancel()     from public, anon;
 grant execute on function public.mm_search(text) to authenticated;
 grant execute on function public.mm_cancel()     to authenticated;
+
+-- =====================================================================
+--  BATTLESHIPS — ranked (step 4). Safe to run again.
+--  Ranks are one number, rank_points (RP):
+--    Iron..Mastership: 7 tiers × 3 divisions × 100 SP  -> RP 0..2099   (tier = RP/300, division = RP%300/100 + 1, SP = RP%100)
+--    Captain: RP 2100..2599 (SP = RP-2100, 500 SP to go)     Admiral: RP 2600+ (SP keeps counting)
+--  Win +25 SP, loss −20 SP. You can drop a division but never below the start of your tier.
+-- =====================================================================
+alter table public.profiles add column if not exists rank_points   integer not null default 0;
+alter table public.profiles add column if not exists ranked_wins   integer not null default 0;
+alter table public.profiles add column if not exists ranked_losses integer not null default 0;
+alter table public.match_players add column if not exists ranked    boolean not null default false;
+alter table public.match_players add column if not exists sp_change integer;
+alter table public.match_players add column if not exists rank_after integer;
+alter table public.mm_queue add column if not exists ranked   boolean not null default false;
+alter table public.mm_queue add column if not exists any_mode boolean not null default false;
+alter table public.mm_queue add column if not exists rp       integer not null default 0;
+alter table public.mm_queue add column if not exists match_ranked boolean;
+
+create or replace function public.bs_rank_floor(rp integer) returns integer language sql immutable as $$
+  select case when rp >= 2600 then 2600 when rp >= 2100 then 2100 else (greatest(rp, 0) / 300) * 300 end
+$$;
+
+-- change a player's rank after a ranked game; returns the SP change
+create or replace function public.bs_rank_apply(p uuid, won boolean)
+returns integer language plpgsql security definer set search_path = public as $$
+declare before integer; after integer;
+begin
+  select rank_points into before from profiles where id = p for update;
+  if before is null then return 0; end if;
+  after := case when won then before + 25 else greatest(bs_rank_floor(before), before - 20) end;
+  update profiles set rank_points = after,
+    ranked_wins = ranked_wins + case when won then 1 else 0 end,
+    ranked_losses = ranked_losses + case when won then 0 else 1 end
+  where id = p;
+  return after - before;
+end $$;
+
+create or replace function public.bs_profile_json(me uuid) returns json
+language plpgsql security definer set search_path = public as $$
+declare r public.profiles;
+begin
+  select * into r from profiles where id = me;
+  return json_build_object('name', r.name, 'coins', r.coins, 'wins', r.wins, 'losses', r.losses,
+    'equipped', r.equipped,
+    'owned', coalesce((select json_agg(item order by item) from owned_items where player = me), '[]'::json),
+    'rank_points', r.rank_points, 'ranked_wins', r.ranked_wins, 'ranked_losses', r.ranked_losses);
+end $$;
+
+-- start_match now says whether the game is ranked (both players must say so)
+drop function if exists public.start_match(text, uuid);
+create or replace function public.start_match(p_match text, p_opponent uuid, p_ranked boolean default false)
+returns void language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid();
+begin
+  if me is null then raise exception 'not signed in'; end if;
+  if p_opponent is null or p_opponent = me or p_match is null or length(p_match) not between 8 and 40 then
+    raise exception 'bad match';
+  end if;
+  insert into profiles (id) values (me) on conflict (id) do nothing;
+  insert into match_players (match_id, player, opponent, ranked) values (p_match, me, p_opponent, coalesce(p_ranked, false))
+    on conflict (match_id, player) do nothing;
+end $$;
+
+-- pay one side of a settled match: coins (+ ranked SP when both players played it as ranked)
+create or replace function public.bs_settle(m text, p uuid, coins_won integer, won boolean, counts boolean, ranked boolean)
+returns void language plpgsql security definer set search_path = public as $$
+declare d integer := null;
+begin
+  perform bs_pay(p, coins_won, won, counts);
+  if ranked and counts then d := bs_rank_apply(p, won); end if;
+  update match_players set reward = coins_won, sp_change = d, rank_after = (select rank_points from profiles where id = p)
+    where match_id = m and player = p;
+end $$;
+
+create or replace function public.finish_match(p_match text, p_won boolean, p_opp_left boolean default false)
+returns json language plpgsql security definer set search_path = public as $$
+declare
+  me uuid := auth.uid();
+  mine match_players; theirs match_players;
+  r json := bs_rules();
+  win_c int := (r->>'win')::int; loss_c int := (r->>'loss')::int;
+  too_short boolean; my_win boolean; both_ranked boolean;
+begin
+  if me is null then raise exception 'not signed in'; end if;
+  select * into mine from match_players where match_id = p_match and player = me for update;
+  if not found then return json_build_object('status', 'unknown'); end if;
+
+  if mine.reward is null then
+    if mine.result is null then
+      update match_players set result = case when p_won then 'win' else 'loss' end, opp_left = coalesce(p_opp_left, false)
+        where match_id = p_match and player = me
+        returning * into mine;
+    end if;
+    select * into theirs from match_players where match_id = p_match and player = mine.opponent for update;
+    if not found or theirs.opponent <> me then return json_build_object('status', 'pending'); end if;
+
+    if theirs.reward is not null then
+      update match_players set reward = 0 where match_id = p_match and player = me;      -- they were paid alone (I quit)
+    else
+      too_short := now() - least(mine.started_at, theirs.started_at) < make_interval(secs => (r->>'min_seconds')::int);
+      both_ranked := mine.ranked and theirs.ranked;
+      if mine.result = 'loss' or theirs.result = 'loss' then
+        if mine.result = 'loss' and theirs.result = 'loss' then
+          update match_players set reward = 0 where match_id = p_match and player in (me, theirs.player);
+        else
+          my_win := mine.result is distinct from 'loss';
+          perform bs_settle(p_match, me, case when too_short then 0 when my_win then win_c else loss_c end, my_win, not too_short, both_ranked);
+          perform bs_settle(p_match, theirs.player, case when too_short then 0 when my_win then loss_c else win_c end, not my_win, not too_short, both_ranked);
+        end if;
+      elsif mine.result = 'win' and theirs.result = 'win' then
+        update match_players set reward = 0 where match_id = p_match and player in (me, theirs.player);
+      elsif mine.result = 'win' and mine.opp_left and theirs.result is null then
+        perform bs_settle(p_match, me, case when too_short then 0 else win_c end, true, not too_short, both_ranked);
+        -- the quitter gets no coins, and in ranked loses SP like a normal loss
+        perform bs_settle(p_match, theirs.player, 0, false, not too_short, both_ranked);
+      else
+        return json_build_object('status', 'pending');
+      end if;
+    end if;
+    select * into mine from match_players where match_id = p_match and player = me;
+  end if;
+
+  return json_build_object('status', 'done', 'reward', mine.reward, 'ranked', mine.ranked,
+                           'sp', mine.sp_change, 'rank', mine.rank_after,
+                           'coins', (select coins from profiles where id = me));
+end $$;
+
+-- matchmaking: casual and ranked queues; ranked pairs the closest ranks (the window widens the longer you wait)
+drop function if exists public.mm_search(text);
+create or replace function public.mm_search(p_name text default null, p_ranked boolean default false, p_any boolean default false)
+returns json language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); mine mm_queue; other mm_queue; code text; myrp integer; rk boolean;
+begin
+  if me is null then raise exception 'not signed in'; end if;
+  delete from mm_queue where last_seen < now() - interval '60 seconds';
+  insert into profiles (id) values (me) on conflict (id) do nothing;
+  select rank_points into myrp from profiles where id = me;
+  insert into mm_queue (player, name, ranked, any_mode, rp) values (me, bs_clean_name(p_name), coalesce(p_ranked, false), coalesce(p_any, false), myrp)
+    on conflict (player) do update set last_seen = now(), ranked = excluded.ranked, any_mode = excluded.any_mode, rp = excluded.rp;
+  select * into mine from mm_queue where player = me for update;
+  if mine.room is not null then
+    delete from mm_queue where player = me;
+    return json_build_object('status', 'join', 'room', mine.room, 'opp', mine.partner_name, 'ranked', coalesce(mine.match_ranked, false));
+  end if;
+  select * into other from mm_queue o
+    where o.player <> me and o.room is null and o.last_seen > now() - interval '6 seconds'
+      and (o.ranked = mine.ranked or o.any_mode or mine.any_mode)
+      and (not (o.ranked or mine.ranked)
+           or abs(o.rp - mine.rp) <= 300 + 30 * extract(epoch from (now() - least(o.joined_at, mine.joined_at))))
+    order by abs(o.rp - mine.rp), o.joined_at limit 1 for update skip locked;
+  if found then
+    rk := case when mine.any_mode then other.ranked else mine.ranked end;
+    select string_agg(substr('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 1 + floor(random() * 32)::int, 1), '') into code from generate_series(1, 5);
+    update mm_queue set room = code, partner_name = mine.name, match_ranked = rk where player = other.player;
+    delete from mm_queue where player = me;
+    return json_build_object('status', 'host', 'room', code, 'opp', other.name, 'ranked', rk);
+  end if;
+  return json_build_object('status', 'wait',
+    'searching', (select count(*) from mm_queue where room is null and last_seen > now() - interval '6 seconds' and (ranked = mine.ranked or any_mode)));
+end $$;
+
+revoke all on function public.bs_rank_apply(uuid, boolean) from public, anon, authenticated;
+revoke all on function public.bs_settle(text, uuid, integer, boolean, boolean, boolean) from public, anon, authenticated;
+revoke all on function public.bs_profile_json(uuid) from public, anon, authenticated;
+revoke all on function public.start_match(text, uuid, boolean) from public, anon;
+revoke all on function public.finish_match(text, boolean, boolean) from public, anon;
+revoke all on function public.mm_search(text, boolean, boolean) from public, anon;
+grant execute on function public.start_match(text, uuid, boolean) to authenticated;
+grant execute on function public.finish_match(text, boolean, boolean) to authenticated;
+grant execute on function public.mm_search(text, boolean, boolean) to authenticated;
