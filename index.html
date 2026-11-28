@@ -1719,6 +1719,11 @@
   }
 
   /* ---- v52: phones — much cheaper boards to redraw while zooming / moving ---- */
+  /* ---- v83: test bot badge ---- */
+  .botbadge { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 80; pointer-events: none; text-align: center;
+    padding: 8px 18px; border-radius: 12px; background: #3a1d5ccc; border: 1px solid #c77dff; color: #f0e0ff; font-weight: bold; letter-spacing: 2px; box-shadow: 0 0 18px #c77dff66; }
+  .botbadge small { display: block; font-weight: normal; letter-spacing: 0; font-size: .75rem; opacity: .8; }
+
   /* ---- v82: quick match ---- */
   .mbtn.qm { background: linear-gradient(180deg, #2a9fd8, #135d92) !important; border-color: #9fe6ff !important; box-shadow: 0 0 18px #5ad0ff55 !important; }
   .qm-radar { position: relative; width: 120px; height: 120px; margin: 4px auto 0; border-radius: 50%;
@@ -2036,7 +2041,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 82</div>
+  <div class="buildtag">build 83</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -5859,10 +5864,11 @@
       oppName = cleanName(m.name);
       Look.opp = cleanLook(m.look); applyLook();
       const match = Acct.makeId(); Acct.pair(match, m.uid);
-      Net.send({ t: "welcome", name: myName, uid: Acct.uid(), match, look: { board: Look.me.board, ship: Look.me.ship } });
+      oppIsBot = !!m.bot;
+      Net.send({ t: "welcome", name: myName, uid: Acct.uid(), match, bot: BOTMODE, look: { board: Look.me.board, ship: Look.me.ship } });
       goPlacement();
     }
-    else if (m.t === "welcome" && !Net.state.isHost) { oppName = cleanName(m.name); Look.opp = cleanLook(m.look); applyLook(); Acct.pair(m.match, m.uid); goPlacement(); }
+    else if (m.t === "welcome" && !Net.state.isHost) { oppIsBot = !!m.bot; oppName = cleanName(m.name); Look.opp = cleanLook(m.look); applyLook(); Acct.pair(m.match, m.uid); goPlacement(); }
     else if (m.t === "ready") { mp.oppReady = true; mp.oppFleet = m.fleet; renderPanel(); maybeStartMP(); }
     else if (m.t === "bye") opponentLeft();
     else if (m.t === "aim") showFoeAim(m.j, typeof m.k === "string" ? m.k : null);
@@ -5885,7 +5891,7 @@
     Net.send({ t: "ready", fleet: sides.me.ships.map(sh => [sh.size, sh.horiz ? 1 : 0, sh.at]) });
     renderPanel(); maybeStartMP();
   }
-  function maybeStartMP() { if (mp.myReady && mp.oppReady && phase === "place") { startBattle(mp.oppFleet); Acct.startMatch(); } }
+  function maybeStartMP() { if (mp.myReady && mp.oppReady && phase === "place") { startBattle(mp.oppFleet); if (!BOTMODE && !oppIsBot) Acct.startMatch(); } }
 
   // the opponent's actions, replayed exactly on this screen
   async function replay(m) {
@@ -6063,8 +6069,11 @@
 
   const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   // ---- your name (asked before HOST / JOIN, remembered) ----
-  let myName = "", oppName = "";
+  let myName = "", oppName = "", oppIsBot = false;
   try { myName = localStorage.getItem("bs-name") || ""; } catch (e) {}
+  // ---- TEST BOT: open the game with ?bot and this tab plays Quick Match by itself (its own guest account) ----
+  const BOTMODE = /[?&]bot\b/.test(location.search);
+  if (BOTMODE) myName = "Test Bot";
   const cleanName = n => String(n || "").replace(/[<>&"'`]/g, "").replace(/\s+/g, " ").trim().slice(0, 14);
   const foeName = () => mode === "mp" ? (oppName || "OPPONENT") : "ENEMY";
   // =====================================================================
@@ -6078,8 +6087,9 @@
     const on = !!(SUPA_URL && SUPA_KEY) && typeof fetch === "function";
     const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     let sess = null, prof = null, matchId = null, oppUid = null, started = false, finished = false, signing = null;
-    try { sess = JSON.parse(localStorage.getItem("bs-acct") || "null"); } catch (e) {}
-    const save = () => { try { localStorage.setItem("bs-acct", JSON.stringify(sess)); } catch (e) {} };
+    const ACCT_KEY = BOTMODE ? "bs-acct-bot" : "bs-acct";
+    try { sess = JSON.parse(localStorage.getItem(ACCT_KEY) || "null"); } catch (e) {}
+    const save = () => { try { localStorage.setItem(ACCT_KEY, JSON.stringify(sess)); } catch (e) {} };
     async function call(path, body, auth) {
       const h = { apikey: SUPA_KEY, "Content-Type": "application/json" };
       if (auth) h.Authorization = "Bearer " + sess.access_token;
@@ -6120,6 +6130,7 @@
       w.classList.add("show");
       document.getElementById("wRec").textContent = `${prof.wins}W · ${prof.losses}L`;
       const el = document.getElementById("wCoins"), to = prof.coins | 0;
+      if (BOTMODE) { document.getElementById("wCoins").textContent = prof.coins | 0; return; }
       let seen = null; try { const v = localStorage.getItem("bs-coins-seen"); if (v !== null && isFinite(+v)) seen = +v; } catch (e) {}
       try { localStorage.setItem("bs-coins-seen", String(to)); } catch (e) {}
       if (seen === null || to <= seen) { el.textContent = to; return; }
@@ -6285,7 +6296,7 @@
       try {
         await Net.open(room, false);
         mode = "mp";
-        Net.send({ t: "hello", name: myName, uid: Acct.uid(), look: { board: Look.me.board, ship: Look.me.ship } });
+        Net.send({ t: "hello", name: myName, uid: Acct.uid(), bot: BOTMODE, look: { board: Look.me.board, ship: Look.me.ship } });
         for (let w = 0; w < 30 && QM.on; w++) {
           await wait(500);
           if (!document.body.classList.contains("in-menu")) { QM.on = false; clearInterval(QM.clock); return true; }
@@ -6297,6 +6308,45 @@
     return false;
   }
   document.querySelector('[data-go="quick"]').onclick = () => askName(quickMatch);
+
+  if (BOTMODE) {
+    const tag = document.createElement("div"); tag.className = "botbadge";
+    tag.innerHTML = "🤖 TEST BOT<small>plays Quick Match by itself · open the game in another tab and press QUICK MATCH</small>";
+    document.body.appendChild(tag);
+    document.title = "🤖 Test Bot — Battleships";
+    setTimeout(quickMatch, 1200);                                     // start searching straight away
+    const unshot = j => !shotAt(sides.bot, j) && !(sides.bot.marks[j] && sides.bot.marks[j].kind === "miss");
+    function botAim() {
+      const T = sides.bot, near = [];
+      Object.keys(T.marks).forEach(k => {                             // finish off ships it has hit
+        const j = +k, m = T.marks[j], sh = shipAt(T, j);
+        if (m.kind !== "hit" || !sh || sh.sunk) return;
+        const [r, c] = rc(j);
+        [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].forEach(([a, b]) => { if (a >= 0 && b >= 0 && a < N && b < N && unshot(a * N + b)) near.push(a * N + b); });
+      });
+      if (near.length) return near[rand(near.length)];
+      for (let t = 0; t < 400; t++) { const j = rand(N * N), [r, c] = rc(j); if ((r + c) % 2 === 0 && unshot(j)) return j; }   // checkerboard search
+      for (let j = 0; j < N * N; j++) if (unshot(j)) return j;
+      return 0;
+    }
+    let botBusy = false, overAt = 0, placed = false;
+    setInterval(() => {
+      if (document.body.classList.contains("in-menu")) return;
+      if (phase === "place" && !mp.myReady) {                         // place the fleet at random and get ready
+        if (placed) return; placed = true;
+        FLEET.forEach(f => { while (f.count > 0) { let at, h, n = 0; do { at = rand(N * N); h = Math.random() < .5; } while (!fits(sides.me, footprint(f.size, h, at)) && ++n < 5000); drawModel(sides.me, addShip(sides.me, f.size, h, at)); f.count--; } });
+        selected = -1; renderPanel(); setTimeout(sendReady, 1500);
+        return;
+      }
+      if (phase === "over") { if (!overAt) overAt = Date.now(); else if (Date.now() - overAt > 8000) location.reload(); return; }   // next game
+      if (phase !== "battle" || whose !== "me" || busy || botBusy) return;
+      const pop = document.getElementById("popup");
+      if (pop.classList.contains("show")) { const f = pop.querySelector(".flip"); if (f) f.click(); return; }   // charges: take a card
+      if (sides.me.inv.length > handMax(sides.me)) { sellCard(0); return; }
+      botBusy = true;
+      setTimeout(() => { botBusy = false; if (phase === "battle" && whose === "me" && !busy) myShot(botAim()); }, 900 + Math.random() * 900);
+    }, 400);
+  }
 
   document.querySelector('[data-go="join"]').onclick = () => askName(() => {
     showMenu("menuJoin");
@@ -6315,7 +6365,7 @@
       await Acct.whenReady();
       await Net.open(code, false);
       mode = "mp";
-      Net.send({ t: "hello", name: myName, uid: Acct.uid(), look: { board: Look.me.board, ship: Look.me.ship } });
+      Net.send({ t: "hello", name: myName, uid: Acct.uid(), bot: BOTMODE, look: { board: Look.me.board, ship: Look.me.ship } });
       st.innerHTML = '<span class="dots">Waiting for the host</span>';
     } catch (e) {
       st.textContent = netError(e, true);
