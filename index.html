@@ -1720,6 +1720,111 @@
 
   /* ---- v52: phones — much cheaper boards to redraw while zooming / moving ---- */
   /* =====================================================================
+     v86 — lobby scene (night fleet under the moon) + immersive buttons
+     ===================================================================== */
+  .lobbyscene { position: absolute; inset: 0; overflow: hidden; pointer-events: none; background: #020814; }
+  .lobbyscene > * { position: absolute; }
+  .ls-sky { inset: 0; background: linear-gradient(180deg, #01040c 0%, #04112a 26%, #0b2548 38%, #1d3c66 45%, #4b4a72 49.5%, #a2605a 53%, #e08a50 55.6%, #0a1a2e 56.4%); }
+  .ls-sea > * { position: absolute; }
+  .ls-stars { inset: 0 0 45% 0; opacity: .8;
+    background-image: radial-gradient(1.4px 1.4px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 28% 8%, #fff, transparent),
+      radial-gradient(1.2px 1.2px at 44% 22%, #cfe6ff, transparent), radial-gradient(1px 1px at 63% 12%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 81% 26%, #fff8d8, transparent), radial-gradient(1px 1px at 92% 6%, #fff, transparent),
+      radial-gradient(1px 1px at 6% 34%, #cfe6ff, transparent), radial-gradient(1.2px 1.2px at 52% 4%, #fff, transparent);
+    background-size: 560px 380px; }
+  .ls-stars.s2 { background-size: 820px 470px; background-position: 140px 60px; opacity: .5; animation: lsTwinkle 5s ease-in-out infinite alternate; }
+  @keyframes lsTwinkle { from { opacity: .15; } to { opacity: .7; } }
+  .ls-moon { right: 21%; top: 12%; width: 110px; height: 110px; border-radius: 50%;
+    background: radial-gradient(circle at 38% 36%, #fffdf2, #f2e6c4 55%, #d8c69c 100%);
+    box-shadow: 0 0 40px 10px #fff3c855, 0 0 140px 50px #ffe6a822, inset -14px -10px 0 #00000018; translate: var(--px, 0) var(--py, 0); }
+  .ls-moon::after { content: ""; position: absolute; width: 20px; height: 20px; border-radius: 50%; left: 30px; top: 58px; background: #00000012; box-shadow: 34px -20px 0 -4px #00000010, 18px 14px 0 -6px #00000010; }
+  .ls-cloud { height: 60px; border-radius: 50%; background: radial-gradient(ellipse at 50% 50%, #8aa4c833, transparent 70%); filter: blur(6px); }
+  .ls-cloud.c1 { width: 620px; top: 20%; left: -10%; animation: lsCloud 90s linear infinite; }
+  .ls-cloud.c2 { width: 440px; top: 33%; left: 40%; height: 40px; animation: lsCloud 120s linear infinite -40s; opacity: .8; }
+  .ls-cloud.c3 { width: 760px; top: 8%; left: 10%; height: 80px; animation: lsCloud 150s linear infinite -90s; opacity: .6; }
+  @keyframes lsCloud { from { transform: translateX(-40vw); } to { transform: translateX(120vw); } }
+  .ls-far, .ls-fleet { inset: 0; width: 100%; height: 100%; }
+  .ls-sea { left: 0; right: 0; top: 56.2%; bottom: 0; overflow: hidden; background: linear-gradient(180deg, #13304f 0%, #0a1f38 18%, #061426 55%, #030b16 100%); }
+  .ls-waves { left: 0; top: 0; width: 200%; height: 100%; animation: lsWaves 26s linear infinite;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='60'%3E%3Cpath d='M0 30 q30 -10 60 0 t60 0 t60 0 t60 0' fill='none' stroke='%239fd4ff' stroke-opacity='.18' stroke-width='1.5'/%3E%3C/svg%3E");
+    background-size: 240px 60px; }
+  .ls-waves.w2 { top: 12%; background-size: 420px 110px; animation-duration: 40s; animation-direction: reverse; opacity: .7; }
+  @keyframes lsWaves { to { transform: translateX(-50%); } }
+  .ls-glint { right: 21%; width: 110px; margin-right: 0; top: 0; height: 75%; transform: translateX(0);
+    background: repeating-linear-gradient(180deg, #fff4cc88 0 2px, transparent 2px 10px);
+    -webkit-mask: radial-gradient(ellipse 50% 100% at 50% 0, #000, transparent 85%); mask: radial-gradient(ellipse 50% 100% at 50% 0, #000, transparent 85%); filter: blur(1.5px);
+    animation: lsGlint 2.2s ease-in-out infinite alternate; }
+  @keyframes lsGlint { from { opacity: .55; transform: scaleX(.8); } to { opacity: 1; transform: scaleX(1.15); } }
+  .ls-bob { animation: lsBob 6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+  @keyframes lsBob { 0%, 100% { transform: translateY(0) rotate(-.6deg); } 50% { transform: translateY(2px) rotate(.6deg); } }
+  .ls-blink { animation: lsBlink 1.6s steps(1) infinite; }
+  @keyframes lsBlink { 50% { opacity: 0; } }
+  .ls-lighthouse { animation: lsBlink 3s steps(1) infinite; filter: drop-shadow(0 0 6px #fff2b8); }
+  .ls-beam { bottom: 43%; width: 160px; height: 70%; transform-origin: 50% 100%; opacity: .55;
+    background: linear-gradient(0deg, #fff6c866, #fff6c80d 70%, transparent); clip-path: polygon(46% 100%, 54% 100%, 100% 0, 0 0); filter: blur(4px); }
+  .ls-beam.lb1 { left: calc(15.6% - 80px); animation: lsSweep 10s ease-in-out infinite alternate; }
+  .ls-beam.lb2 { left: calc(78% - 80px); animation: lsSweep 13s ease-in-out infinite alternate-reverse; }
+  @keyframes lsSweep { from { transform: rotate(-32deg); } to { transform: rotate(26deg); } }
+  .ls-flash { left: 0; right: 0; top: 40%; height: 22%; background: radial-gradient(ellipse 22% 60% at 64% 80%, #ffb34766, transparent 70%); opacity: 0; animation: lsFlash 9s ease-out infinite 3s; }
+  @keyframes lsFlash { 0%, 86% { opacity: 0; } 87% { opacity: 1; } 89% { opacity: .2; } 90% { opacity: .8; } 100% { opacity: 0; } }
+  .ls-fog { left: -10%; right: -10%; top: 50%; height: 14%; background: radial-gradient(ellipse at 50% 50%, #8aa4c822, transparent 70%); filter: blur(10px); animation: lsFog 30s ease-in-out infinite alternate; }
+  @keyframes lsFog { to { transform: translateX(6%); } }
+  .ls-front { left: -5%; right: -5%; bottom: -2%; height: 22%; background: radial-gradient(ellipse 60% 100% at 50% 100%, #000610, transparent 75%); }
+  .ls-vignette { inset: 0; background: radial-gradient(ellipse at 50% 55%, transparent 45%, #000a14cc 100%); }
+  body.low-gfx .ls-waves, body.low-gfx .ls-cloud, body.low-gfx .ls-beam, body.low-gfx .ls-fog { animation: none; }
+  body.touch .ls-cloud, body.touch .ls-fog { display: none; }
+  body.touch .ls-moon { width: 70px; height: 70px; }
+  body.touch .ls-glint { width: 70px; }
+  /* ---- buttons that react ---- */
+  .fxripple { position: absolute; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, #ffffff66, #ffffff00 65%); transform: scale(0); animation: fxRipple .6s ease-out forwards; z-index: 0; }
+  @keyframes fxRipple { to { transform: scale(1); opacity: 0; } }
+  .lb-tab::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; background: #5ad0e8; box-shadow: 0 0 10px #5ad0e8; transform: scaleX(0); transition: transform .25s ease; }
+  .lb-tab:hover::after, .lb-tab.on::after { transform: scaleX(1); }
+  .lb-tab:hover { text-shadow: 0 0 12px #5ad0e8aa; letter-spacing: 5px; }
+  .lb-tab { transition: opacity .15s, color .15s, letter-spacing .2s, text-shadow .2s; }
+  .lb-tab:active { transform: translateY(1px); }
+  .lb-play { position: relative; overflow: hidden; animation: playPulse 2.6s ease-in-out infinite; }
+  @keyframes playPulse { 0%, 100% { box-shadow: 0 0 18px #ff9a3c55, inset 0 1px 0 #ffffffaa; } 50% { box-shadow: 0 0 34px #ff9a3caa, inset 0 1px 0 #ffffffaa; } }
+  .lb-play::before, .pd-tile::before, .bp-main::before { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; pointer-events: none;
+    background: linear-gradient(100deg, transparent, #ffffff55, transparent); transform: skewX(-20deg); transition: left .55s ease; }
+  .lb-play:hover::before, .pd-tile:hover::before, .bp-main:hover::before { left: 130%; }
+  .lb-play:hover { transform: translateY(-1px) scale(1.04); }
+  .lb-play:active { transform: scale(.96); filter: brightness(.95); }
+  .lb-icon:active { transform: scale(.9); }
+  .pd-tile { position: relative; overflow: hidden; transform: perspective(600px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .12s, box-shadow .2s; }
+  .pd-tile:hover { transform: perspective(600px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-4px) scale(1.03); }
+  .pd-tile:active { transform: perspective(600px) scale(.97); }
+  .pd-tile:hover i { animation: tileIcon .6s ease; }
+  @keyframes tileIcon { 30% { transform: scale(1.25) rotate(-8deg); } 60% { transform: scale(.95) rotate(4deg); } }
+  .playdrop.open .pd-tile { animation: tileIn .35s cubic-bezier(.2, 1.3, .4, 1) both; }
+  .playdrop.open .pd-tile.rk { animation-delay: .06s; }
+  @keyframes tileIn { from { opacity: 0; transform: translateY(-14px) scale(.92); } }
+  .bp-main { position: relative; overflow: hidden; }
+  .bp-main:hover i { animation: botWiggle .5s ease; }
+  @keyframes botWiggle { 25% { transform: rotate(-12deg); } 75% { transform: rotate(10deg); } }
+  .bp-main:active { transform: scale(.97); }
+  .botplay .diff button { position: relative; overflow: hidden; transition: transform .15s, background .2s, color .2s, box-shadow .2s; }
+  .botplay .diff button:hover { transform: translateY(-2px); box-shadow: 0 0 14px currentColor; }
+  .botplay .diff button:active { transform: scale(.94); }
+  .home .mbtn { transition: transform .15s, filter .15s, box-shadow .2s !important; }
+  .home .mbtn:hover { transform: translateX(4px); filter: brightness(1.15); }
+  .home .mbtn:active { transform: scale(.97); }
+  .pcard { transform: perspective(900px) rotateY(var(--tx, 0deg)) rotateX(var(--ty, 0deg)); transition: transform .25s ease-out, box-shadow .3s; animation: cardFloat 6s ease-in-out infinite; }
+  @keyframes cardFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+  .pcard:hover { box-shadow: 0 34px 80px #000c, 0 0 60px color-mix(in srgb, var(--rc) 35%, transparent), inset 0 1px 0 #ffffff26; }
+  .pc-icon .picon.big { transition: transform .3s cubic-bezier(.2, 1.4, .4, 1); }
+  .pcard:hover .pc-icon .picon.big { transform: scale(1.05) rotate(-3deg); }
+  .pc-emblem svg { transition: transform .3s cubic-bezier(.2, 1.4, .4, 1); }
+  .pcard:hover .pc-emblem svg { transform: scale(1.08); }
+  .home .menu.show { animation: panelIn .4s cubic-bezier(.2, 1.1, .4, 1) !important; }
+  @keyframes panelIn { from { opacity: 0; transform: translateY(18px) scale(.97); filter: blur(4px); } }
+  .set-btn { font: inherit; cursor: pointer; padding: 6px 14px; border-radius: 8px; border: 1px solid #9fe6ff66; background: #0d3a66; color: #e8f8ff; letter-spacing: 2px; font-size: .75rem; }
+  .set-btn:hover { background: #135d92; }
+  #setNameVal { margin-left: 8px; color: #ffe45c; }
+  #menuName.first [data-back] { display: none; }
+  body.touch .pcard { animation: none; }
+
+  /* =====================================================================
      v85 — LOBBY: top bar, player card, play menu, bot play, ranks page, icons & name tags
      ===================================================================== */
   .home { padding-top: 64px; box-sizing: border-box; }
@@ -2206,7 +2311,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 85</div>
+  <div class="buildtag">build 86</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -2226,12 +2331,22 @@
   </div>
 
   <div class="home" id="home">
-    <div class="home-bg"></div>
-    <div class="beam b1"></div><div class="beam b2"></div>
-    <div class="horizon-flash"></div>
-    <div class="embers"></div>
-    <div class="radar"><i></i></div>
-    <div class="home-fog"></div>
+    <div class="lobbyscene" aria-hidden="true">
+      <div class="ls-sky"></div><div class="ls-stars"></div><div class="ls-stars s2"></div>
+      <div class="ls-moon"></div>
+      <div class="ls-cloud c1"></div><div class="ls-cloud c2"></div><div class="ls-cloud c3"></div>
+      <svg class="ls-far" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMax slice">
+        <path d="M0 566 L120 548 L210 556 L330 530 L420 544 L520 536 L640 560 L1920 560 L1920 1080 L0 1080 Z" fill="#0a1a2e" opacity=".9"/>
+        <path d="M1320 560 L1400 534 L1470 540 L1560 520 L1650 538 L1740 532 L1840 552 L1920 548 L1920 561 L1320 561 Z" fill="#0a1a2e" opacity=".9"/>
+        <rect x="1590" y="490" width="10" height="40" fill="#0a1a2e"/><circle cx="1595" cy="488" r="4" fill="#fff2b8" class="ls-lighthouse"/>
+      </svg>
+      <div class="ls-sea"><div class="ls-waves w1"></div><div class="ls-waves w2"></div><div class="ls-glint"></div></div>
+      <svg class="ls-fleet" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMax slice"><g transform="translate(300 560) scale(0.55)"><g class="ls-bob" style="animation-delay:1s"><path d="M-120 0 L-104 18 L112 18 L132 0 Z" fill="#050b14"/><path d="M-96 0 L-96 -12 L-40 -12 L-40 -24 L-6 -24 L-6 -44 L4 -44 L4 -24 L22 -24 L22 -12 L80 -12 L80 0 Z" fill="#071120"/><rect x="-4" y="-70" width="3" height="26" fill="#071120"/><rect x="-16" y="-62" width="28" height="2" fill="#071120"/><path d="M30 -12 L30 -20 L48 -20 L48 -12 Z M-80 -12 L-80 -18 L-60 -18 L-60 -12 Z" fill="#071120"/><path d="M48 -17 L74 -19 L74 -17 L48 -15 Z M-80 -16 L-104 -17 L-104 -15 L-80 -14 Z" fill="#071120"/><path d="M-30 -24 L-30 -34 L-20 -34 L-20 -24 Z" fill="#071120"/><circle cx="-2" cy="-70" r="1.6" fill="#ff6a4a" class="ls-blink"/><rect x="-34" y="-20" width="2.5" height="2" fill="#ffd27a"/><rect x="-26" y="-20" width="2.5" height="2" fill="#ffd27a"/><rect x="8" y="-20" width="2.5" height="2" fill="#ffd27a"/><rect x="-90" y="-8" width="2" height="2" fill="#ffd27a" opacity=".7"/><rect x="60" y="-8" width="2" height="2" fill="#ffd27a" opacity=".7"/></g></g><g transform="translate(560 552) scale(0.38) scale(-1 1)"><g class="ls-bob" style="animation-delay:0s"><path d="M-120 0 L-104 18 L112 18 L132 0 Z" fill="#050b14"/><path d="M-96 0 L-96 -12 L-40 -12 L-40 -24 L-6 -24 L-6 -44 L4 -44 L4 -24 L22 -24 L22 -12 L80 -12 L80 0 Z" fill="#071120"/><rect x="-4" y="-70" width="3" height="26" fill="#071120"/><rect x="-16" y="-62" width="28" height="2" fill="#071120"/><path d="M30 -12 L30 -20 L48 -20 L48 -12 Z M-80 -12 L-80 -18 L-60 -18 L-60 -12 Z" fill="#071120"/><path d="M48 -17 L74 -19 L74 -17 L48 -15 Z M-80 -16 L-104 -17 L-104 -15 L-80 -14 Z" fill="#071120"/><path d="M-30 -24 L-30 -34 L-20 -34 L-20 -24 Z" fill="#071120"/><circle cx="-2" cy="-70" r="1.6" fill="#ff6a4a" class="ls-blink"/><rect x="-34" y="-20" width="2.5" height="2" fill="#ffd27a"/><rect x="-26" y="-20" width="2.5" height="2" fill="#ffd27a"/><rect x="8" y="-20" width="2.5" height="2" fill="#ffd27a"/><rect x="-90" y="-8" width="2" height="2" fill="#ffd27a" opacity=".7"/><rect x="60" y="-8" width="2" height="2" fill="#ffd27a" opacity=".7"/></g></g><g transform="translate(980 556) scale(0.45)"><g class="ls-bob" style="animation-delay:0s"><path d="M-120 0 L-104 18 L112 18 L132 0 Z" fill="#050b14"/><path d="M-96 0 L-96 -12 L-40 -12 L-40 -24 L-6 -24 L-6 -44 L4 -44 L4 -24 L22 -24 L22 -12 L80 -12 L80 0 Z" fill="#071120"/><rect x="-4" y="-70" width="3" height="26" fill="#071120"/><rect x="-16" y="-62" width="28" height="2" fill="#071120"/><path d="M30 -12 L30 -20 L48 -20 L48 -12 Z M-80 -12 L-80 -18 L-60 -18 L-60 -12 Z" fill="#071120"/><path d="M48 -17 L74 -19 L74 -17 L48 -15 Z M-80 -16 L-104 -17 L-104 -15 L-80 -14 Z" fill="#071120"/><path d="M-30 -24 L-30 -34 L-20 -34 L-20 -24 Z" fill="#071120"/><circle cx="-2" cy="-70" r="1.6" fill="#ff6a4a" class="ls-blink"/><rect x="-34" y="-20" width="2.5" height="2" fill="#ffd27a"/><rect x="-26" y="-20" width="2.5" height="2" fill="#ffd27a"/><rect x="8" y="-20" width="2.5" height="2" fill="#ffd27a"/><rect x="-90" y="-8" width="2" height="2" fill="#ffd27a" opacity=".7"/><rect x="60" y="-8" width="2" height="2" fill="#ffd27a" opacity=".7"/></g></g><g transform="translate(1260 549) scale(0.3) scale(-1 1)"><g class="ls-bob" style="animation-delay:0s"><path d="M-120 0 L-104 18 L112 18 L132 0 Z" fill="#050b14"/><path d="M-96 0 L-96 -12 L-40 -12 L-40 -24 L-6 -24 L-6 -44 L4 -44 L4 -24 L22 -24 L22 -12 L80 -12 L80 0 Z" fill="#071120"/><rect x="-4" y="-70" width="3" height="26" fill="#071120"/><rect x="-16" y="-62" width="28" height="2" fill="#071120"/><path d="M30 -12 L30 -20 L48 -20 L48 -12 Z M-80 -12 L-80 -18 L-60 -18 L-60 -12 Z" fill="#071120"/><path d="M48 -17 L74 -19 L74 -17 L48 -15 Z M-80 -16 L-104 -17 L-104 -15 L-80 -14 Z" fill="#071120"/><path d="M-30 -24 L-30 -34 L-20 -34 L-20 -24 Z" fill="#071120"/><circle cx="-2" cy="-70" r="1.6" fill="#ff6a4a" class="ls-blink"/><rect x="-34" y="-20" width="2.5" height="2" fill="#ffd27a"/><rect x="-26" y="-20" width="2.5" height="2" fill="#ffd27a"/><rect x="8" y="-20" width="2.5" height="2" fill="#ffd27a"/><rect x="-90" y="-8" width="2" height="2" fill="#ffd27a" opacity=".7"/><rect x="60" y="-8" width="2" height="2" fill="#ffd27a" opacity=".7"/></g></g><g transform="translate(1500 558) scale(0.5)"><g class="ls-bob" style="animation-delay:5s"><path d="M-120 0 L-104 18 L112 18 L132 0 Z" fill="#050b14"/><path d="M-96 0 L-96 -12 L-40 -12 L-40 -24 L-6 -24 L-6 -44 L4 -44 L4 -24 L22 -24 L22 -12 L80 -12 L80 0 Z" fill="#071120"/><rect x="-4" y="-70" width="3" height="26" fill="#071120"/><rect x="-16" y="-62" width="28" height="2" fill="#071120"/><path d="M30 -12 L30 -20 L48 -20 L48 -12 Z M-80 -12 L-80 -18 L-60 -18 L-60 -12 Z" fill="#071120"/><path d="M48 -17 L74 -19 L74 -17 L48 -15 Z M-80 -16 L-104 -17 L-104 -15 L-80 -14 Z" fill="#071120"/><path d="M-30 -24 L-30 -34 L-20 -34 L-20 -24 Z" fill="#071120"/><circle cx="-2" cy="-70" r="1.6" fill="#ff6a4a" class="ls-blink"/><rect x="-34" y="-20" width="2.5" height="2" fill="#ffd27a"/><rect x="-26" y="-20" width="2.5" height="2" fill="#ffd27a"/><rect x="8" y="-20" width="2.5" height="2" fill="#ffd27a"/><rect x="-90" y="-8" width="2" height="2" fill="#ffd27a" opacity=".7"/><rect x="60" y="-8" width="2" height="2" fill="#ffd27a" opacity=".7"/></g></g><g transform="translate(1760 551) scale(0.33)"><g class="ls-bob" style="animation-delay:4s"><path d="M-120 0 L-104 18 L112 18 L132 0 Z" fill="#050b14"/><path d="M-96 0 L-96 -12 L-40 -12 L-40 -24 L-6 -24 L-6 -44 L4 -44 L4 -24 L22 -24 L22 -12 L80 -12 L80 0 Z" fill="#071120"/><rect x="-4" y="-70" width="3" height="26" fill="#071120"/><rect x="-16" y="-62" width="28" height="2" fill="#071120"/><path d="M30 -12 L30 -20 L48 -20 L48 -12 Z M-80 -12 L-80 -18 L-60 -18 L-60 -12 Z" fill="#071120"/><path d="M48 -17 L74 -19 L74 -17 L48 -15 Z M-80 -16 L-104 -17 L-104 -15 L-80 -14 Z" fill="#071120"/><path d="M-30 -24 L-30 -34 L-20 -34 L-20 -24 Z" fill="#071120"/><circle cx="-2" cy="-70" r="1.6" fill="#ff6a4a" class="ls-blink"/><rect x="-34" y="-20" width="2.5" height="2" fill="#ffd27a"/><rect x="-26" y="-20" width="2.5" height="2" fill="#ffd27a"/><rect x="8" y="-20" width="2.5" height="2" fill="#ffd27a"/><rect x="-90" y="-8" width="2" height="2" fill="#ffd27a" opacity=".7"/><rect x="60" y="-8" width="2" height="2" fill="#ffd27a" opacity=".7"/></g></g></svg>
+      <div class="ls-beam lb1"></div><div class="ls-beam lb2"></div>
+      <div class="ls-flash"></div>
+      <div class="ls-fog"></div><div class="ls-front"></div><div class="ls-vignette"></div>
+    </div>
+
     <div class="lobbybar">
       <div class="lb-logo"><span class="t1">BATTLE</span><span class="t2">SHIPS</span></div>
       <nav class="lb-nav">
@@ -2247,7 +2362,7 @@
         <button class="lb-icon" data-go="quit" data-view="menuQuit" title="Quit">⏻</button>
       </div>
       <div class="playdrop" id="playDrop">
-        <button class="pd-tile qm" data-go="quick"><i>⚡</i><b>QUICK PLAY</b><small>Casual · find anyone</small></button>
+        <button class="pd-tile qm" data-go="quick"><i>⚔️</i><b>NORMAL MATCH</b><small>Casual · no rank on the line</small></button>
         <button class="pd-tile rk" data-go="ranked"><i id="pdEmblem"></i><b>RANKED</b><small id="pdRank">Climb the ranks</small></button>
       </div>
     </div>
@@ -2307,8 +2422,8 @@
       </div>
 
       <div class="menu" id="menuName">
-        <div class="m-title">WHAT'S YOUR NAME?</div>
-        <div class="m-label">YOUR OPPONENT WILL SEE IT</div>
+        <div class="m-title" id="nameTitle">WHAT'S YOUR NAME?</div>
+        <div class="m-label" id="nameLabel">YOUR OPPONENT WILL SEE IT</div>
         <input class="codein namein" id="nameIn" maxlength="14" placeholder="Captain" autocomplete="off" spellcheck="false">
         <button class="mbtn" id="nameBtn"><span>⚓</span>CONTINUE</button>
         <div class="m-status" id="nameStatus"></div>
@@ -2316,7 +2431,7 @@
       </div>
 
       <div class="menu" id="menuQuick">
-        <div class="m-title" id="qmTitle">QUICK MATCH</div>
+        <div class="m-title" id="qmTitle">NORMAL MATCH</div>
         <div class="qm-rank" id="qmRank"></div>
         <div class="qm-radar"><i></i><i></i><i></i><b>⚓</b></div>
         <div class="qm-time" id="qmTime">0:00</div>
@@ -2335,6 +2450,7 @@
 
       <div class="menu" id="menuSettings">
         <div class="m-title">SETTINGS</div>
+        <div class="set"><span>👤 Name <b id="setNameVal"></b></span><button class="set-btn" id="setName">CHANGE</button></div>
         <label class="set"><span>🎵 Music</span><input type="range" id="setMusic" min="0" max="100"></label>
         <label class="set"><span>🔊 Effects</span><input type="range" id="setSfx" min="0" max="100"></label>
         <label class="set"><span>🐋 Sea life &amp; planes</span><input type="checkbox" id="setAmbient"></label>
@@ -6232,7 +6348,7 @@
     }
   }
   function startDemo() {
-    if (Demo.on || PHONE) return;              // phones: skip the pretend battle (saves battery and keeps it smooth)
+    if (Demo.on || PHONE || document.querySelector(".lobbyscene")) return;   // the lobby has its own scene now
     Demo.on = true;
     Demo.zones = ["zone1", "zone2"].map(id => {
       const box = document.createElement("div"); box.className = "demo";
@@ -6274,6 +6390,7 @@
     cam.x = Math.sin(t / 14000) * 1600;
     cam.y = Math.cos(t / 17000) * 900 - 300;
     applyCamera();
+    if (document.querySelector(".lobbyscene")) return;   // the lobby scene covers the board: no need to keep drifting
     requestAnimationFrame(menuDrift);
   }
   function goPlacement() {
@@ -6516,9 +6633,17 @@
   })();
 
   let afterName = null;
+  // the name is picked once (first visit) and then remembered — change it in Settings or by clicking your name tag
   function askName(next) {
-    afterName = next;
+    if (myName) { next(); return; }
+    editName(next, true);
+  }
+  function editName(next, first) {
+    afterName = next || (() => showMenu("menuMain"));
     showMenu("menuName");
+    document.getElementById("menuName").classList.toggle("first", !!first);
+    document.getElementById("nameTitle").textContent = first ? "WELCOME, CAPTAIN" : "CHANGE YOUR NAME";
+    document.getElementById("nameLabel").textContent = first ? "PICK YOUR NAME — YOU CAN CHANGE IT LATER IN SETTINGS" : "YOUR OPPONENTS WILL SEE IT";
     const inp = document.getElementById("nameIn");
     inp.value = myName; setTimeout(() => { inp.focus(); inp.select(); }, 50);
   }
@@ -6529,6 +6654,8 @@
     myName = n; try { localStorage.setItem("bs-name", n); } catch (e) {}
     Acct.setName(n);
     Sound.play("select");
+    if (typeof renderLobby === "function") renderLobby();
+    const sn = document.getElementById("setNameVal"); if (sn) sn.textContent = n;
     const f = afterName; afterName = null; if (f) f();
   }
   document.getElementById("nameBtn").onclick = nameDone;
@@ -6582,8 +6709,41 @@
   document.querySelector('[data-go="ranks"]').onclick = () => { renderRanks(); showMenu("menuRanks"); };
   document.querySelector('[data-go="play"]').onclick = e => { e.stopPropagation(); renderLobby(); document.getElementById("playDrop").classList.toggle("open"); Sound.play("select"); };
   document.addEventListener("click", e => { if (!e.target.closest("#playDrop, [data-go='play']")) document.getElementById("playDrop").classList.remove("open"); });
-  document.getElementById("pcTag").onclick = () => askName(() => showMenu("menuMain"), true);
+  document.getElementById("pcTag").onclick = () => editName(() => showMenu("menuMain"));
+  if (!myName && !BOTMODE) setTimeout(() => editName(() => { showMenu("menuMain"); renderLobby(); }, true), 400);   // first visit
   renderLobby();
+
+  // ---- lobby feel: click ripples, soft hover ticks, the player card leans toward the mouse ----
+  const FX_SEL = ".lobbybar button, .pd-tile, .bp-main, .botplay .diff button, .home .mbtn, .lk-btn, .lk-tabs button, .pc-tag, .set-btn";
+  document.addEventListener("pointerdown", e => {
+    const b = e.target.closest(FX_SEL); if (!b) return;
+    const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2, rp = document.createElement("span");
+    rp.className = "fxripple"; rp.style.width = rp.style.height = d + "px";
+    rp.style.left = (e.clientX - r.left - d / 2) + "px"; rp.style.top = (e.clientY - r.top - d / 2) + "px";
+    if (getComputedStyle(b).position === "static") b.style.position = "relative";
+    b.style.overflow = b.style.overflow || "hidden";
+    b.appendChild(rp); setTimeout(() => rp.remove(), 650);
+  });
+  let lastHover = null;
+  document.addEventListener("pointerover", e => {
+    if (e.pointerType === "touch") return;
+    const b = e.target.closest(FX_SEL);
+    if (b && b !== lastHover) { lastHover = b; Sound.play("tick", 6); }
+    if (!b) lastHover = null;
+  });
+  if (!PHONE) {
+    const card = () => document.getElementById("pcard");
+    home.addEventListener("pointermove", e => {
+      const c = card(); if (!c || home.dataset.view !== "menuMain") return;
+      const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
+      c.style.setProperty("--tx", (x * 10).toFixed(2) + "deg"); c.style.setProperty("--ty", (-y * 8).toFixed(2) + "deg");
+      home.style.setProperty("--px", (x * -18).toFixed(1) + "px"); home.style.setProperty("--py", (y * -10).toFixed(1) + "px");
+    });
+    document.querySelectorAll(".pd-tile").forEach(t => {
+      t.addEventListener("pointermove", e => { const r = t.getBoundingClientRect(); t.style.setProperty("--rx", ((e.clientY - r.top) / r.height - .5) * -14 + "deg"); t.style.setProperty("--ry", ((e.clientX - r.left) / r.width - .5) * 14 + "deg"); });
+      t.addEventListener("pointerleave", () => { t.style.setProperty("--rx", "0deg"); t.style.setProperty("--ry", "0deg"); });
+    });
+  }
 
   // ---- QUICK MATCH: wait in a queue on the server; the next player to search gets paired with you ----
   const QM = { on: false, timer: 0, clock: 0, t0: 0, phase: "" };
@@ -6596,7 +6756,7 @@
   async function quickMatch(ranked) {
     QM.ranked = ranked === true;
     showMenu("menuQuick");
-    document.getElementById("qmTitle").textContent = QM.ranked ? "RANKED MATCH" : "QUICK MATCH";
+    document.getElementById("qmTitle").textContent = QM.ranked ? "RANKED MATCH" : "NORMAL MATCH";
     document.getElementById("menuQuick").classList.toggle("ranked", QM.ranked);
     document.getElementById("qmRank").innerHTML = "";
     const st = document.getElementById("qmStatus"), tm = document.getElementById("qmTime");
@@ -6606,7 +6766,7 @@
     st.innerHTML = '<span class="dots">Connecting</span>';
     await Acct.whenReady(8000);
     if (!QM.on) return;
-    if (!Acct.online()) { st.textContent = (QM.ranked ? "Ranked" : "Quick match") + " needs an internet connection — try HOST / JOIN instead."; QM.on = false; clearInterval(QM.clock); return; }
+    if (!Acct.online()) { st.textContent = (QM.ranked ? "Ranked" : "Normal match") + " needs an internet connection — try HOST / JOIN instead."; QM.on = false; clearInterval(QM.clock); return; }
     if (QM.ranked) { const k = rankOf(Acct.rank()); document.getElementById("qmRank").innerHTML = rankChip(Acct.rank(), "big") + `<small>${spText(k)}</small>`; }
     searchLoop();
   }
@@ -6662,7 +6822,7 @@
 
   if (BOTMODE) {
     const tag = document.createElement("div"); tag.className = "botbadge";
-    tag.innerHTML = "🤖 TEST BOT<small>plays Quick Match by itself · open the game in another tab and press QUICK MATCH</small>";
+    tag.innerHTML = "🤖 TEST BOT<small>plays matches by itself · open the game in another tab and press PLAY → NORMAL MATCH</small>";
     document.body.appendChild(tag);
     document.title = "🤖 Test Bot — Battleships";
     setTimeout(() => quickMatch(false), 1200);                        // start searching straight away (it accepts casual and ranked players)
@@ -6797,8 +6957,10 @@
     lookBusy = false; renderLookShop();
   };
 
+  document.getElementById("setName").onclick = () => editName(() => showMenu("menuSettings"));
   document.querySelector('[data-go="settings"]').onclick = () => {
     showMenu("menuSettings");
+    document.getElementById("setNameVal").textContent = myName || "—";
     document.getElementById("setMusic").value = settings.music * 100;
     document.getElementById("setSfx").value = settings.sfx * 100;
     document.getElementById("setAmbient").checked = settings.ambient;
