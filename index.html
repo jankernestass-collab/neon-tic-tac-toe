@@ -1719,6 +1719,50 @@
   }
 
   /* ---- v52: phones — much cheaper boards to redraw while zooming / moving ---- */
+  /* ---- v81: card flies to the middle / Ultimate entrance / Homing lock zone ---- */
+  .playfly { position: fixed; left: 50%; top: 45%; width: 0; height: 0; z-index: 30; pointer-events: none; }
+  .playfly .gcard { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); margin: 0; transition: box-shadow .25s; }
+  .playfly.pop .gcard { box-shadow: 0 0 0 3px #ffffff, 0 0 50px 16px #7fe7ffaa, 0 18px 40px #000c; }
+  .playfly.ult.pop .gcard { box-shadow: 0 0 0 3px #fff6cc, 0 0 60px 22px #ffd84acc, 0 18px 40px #000c; }
+  .playfly .pf-ring { position: absolute; left: 0; top: 0; width: 160px; height: 160px; margin: -80px 0 0 -80px; border-radius: 50%; opacity: 0;
+    border: 4px solid #bff3ff; box-shadow: 0 0 30px #7fe7ff; }
+  .playfly.ult .pf-ring { border-color: #ffe9a8; box-shadow: 0 0 30px #ffd84a; }
+  .playfly.pop .pf-ring { animation: pfRing .6s ease-out forwards; }
+  @keyframes pfRing { from { transform: scale(.4); opacity: 1; } to { transform: scale(2.6); opacity: 0; } }
+  .ultcine { position: fixed; inset: 0; z-index: 45; pointer-events: none; display: flex; align-items: center; justify-content: center; overflow: hidden;
+    background: radial-gradient(ellipse at center, #3a2600d9 0%, #000000f0 72%); animation: ucIn .35s ease-out; }
+  .ultcine.foe { background: radial-gradient(ellipse at center, #3a0a06d9 0%, #000000f0 72%); }
+  .uc-rays { position: absolute; left: 50%; top: 50%; width: 150vmax; height: 150vmax; margin: -75vmax 0 0 -75vmax;
+    background: repeating-conic-gradient(from 0deg, #ffd84a2a 0 5deg, transparent 5deg 15deg); animation: ucSpin 7s linear infinite; }
+  .ultcine.foe .uc-rays { background: repeating-conic-gradient(from 0deg, #ff5a3c2a 0 5deg, transparent 5deg 15deg); }
+  .uc-flash { position: absolute; inset: 0; background: #fff6d8; opacity: 0; animation: ucFlash 2.4s ease-out; }
+  .ultcine.foe .uc-flash { background: #ffd0c4; }
+  .uc-box { position: relative; text-align: center; animation: ucPop 1.15s cubic-bezier(.2, 1.4, .4, 1); }
+  .uc-tag { font-family: "Black Ops One", "Segoe UI", sans-serif; letter-spacing: 12px; color: #ffd84a; font-size: 1.15rem; text-shadow: 0 0 16px #ffb800; }
+  .ultcine.foe .uc-tag { color: #ff9a7a; text-shadow: 0 0 16px #ff3a1a; }
+  .uc-icon { font-size: 120px; line-height: 1.15; filter: drop-shadow(0 0 30px #ffd84a); animation: ucIcon 1.3s ease-out; }
+  .ultcine.foe .uc-icon { filter: drop-shadow(0 0 30px #ff5a3c); }
+  .uc-name { font-family: "Black Ops One", "Segoe UI", sans-serif; font-size: 4.2rem; letter-spacing: 8px; line-height: 1.05;
+    background: linear-gradient(180deg, #fff8d8, #ffd84a 45%, #c98a00); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 4px 0 #5a3a00) drop-shadow(0 0 22px #ffb80088); }
+  .ultcine.foe .uc-name { background: linear-gradient(180deg, #ffe6de, #ff7a5c 45%, #b0200c); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 4px 0 #4a0a00) drop-shadow(0 0 22px #ff3a1a88); }
+  .uc-desc { margin-top: 10px; font-size: 1.05rem; opacity: .88; letter-spacing: 1px; }
+  .ultcine.out { animation: ucOut .5s ease-in forwards; }
+  @keyframes ucIn { from { opacity: 0; } }
+  @keyframes ucOut { to { opacity: 0; transform: scale(1.08); } }
+  @keyframes ucSpin { to { transform: rotate(360deg); } }
+  @keyframes ucFlash { 0%, 40% { opacity: 0; } 44% { opacity: .75; } 70%, 100% { opacity: 0; } }
+  @keyframes ucPop { 0% { transform: scale(2.6); opacity: 0; } 60% { transform: scale(.94); opacity: 1; } 100% { transform: scale(1); } }
+  @keyframes ucIcon { 0% { transform: scale(.2) rotate(-50deg); } 70% { transform: scale(1.25) rotate(8deg); } 100% { transform: scale(1); } }
+  body.touch .uc-name { font-size: 2.3rem; } body.touch .uc-icon { font-size: 70px; } body.touch .uc-tag { font-size: .8rem; letter-spacing: 8px; }
+  body.low-gfx .uc-rays { animation: none; }
+  .lockzone { position: absolute; width: 197px; height: 197px; z-index: 4; pointer-events: none; border-radius: 6px;
+    border: 3px dashed #ff6a4a; background: #ff6a4a14; box-shadow: 0 0 18px #ff6a4a66; animation: lockPulse 1.6s ease-in-out infinite alternate; }
+  .lockzone span { position: absolute; right: -14px; top: -16px; font-size: 26px; filter: drop-shadow(0 0 4px #000); }
+  @keyframes lockPulse { from { border-color: #ff6a4a; } to { border-color: #ffd0c0; } }
+  body.touch .lockzone { animation: none; }
+  .shipmodel.pick { cursor: grab; }
+
   /* ---- v80: the enemy's crosshair on your board (multiplayer) ---- */
   .foeaim { position: absolute; width: 38px; height: 38px; z-index: 6; pointer-events: none; display: none;
     border-radius: 50%; box-shadow: 0 0 0 3px #ff4a3c, 0 0 14px 4px #ff4a3caa, inset 0 0 10px #ff4a3c88;
@@ -1979,7 +2023,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 80</div>
+  <div class="buildtag">build 81</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -2288,7 +2332,7 @@
     repair:  { name: "Repair",       icon: "🔧", type: "tactic", desc: "Fix all damage on one of your ships",      target: "own" },
     move:    { name: "Move Ship",    icon: "⚓", type: "tactic", desc: "Move one of your ships — not onto squares the enemy already shot", target: "own" },
     nuke:    { name: "NUKE",         icon: "☢️", type: "attack", desc: "Obliterate an 11×11 area",                target: "enemy", area: 11 },
-    homing:  { name: "Homing Missile", icon: "🧭", type: "attack", desc: "Always hits a random enemy ship square",   target: "none" },
+    homing:  { name: "Homing Missile", icon: "🧭", type: "attack", desc: "Locks on: marks a 5×5 zone with an enemy ship in it and fires into it", target: "none" },
     depth:     { name: "Depth Charge",  icon: "🛢️", type: "attack", desc: "Blast a 3×3 area",                              target: "enemy" },
     broadside: { name: "Broadside",     icon: "🔱", type: "attack", desc: "5 shells in a row, left to right",              target: "enemy" },
     recon:     { name: "Recon Plane",   icon: "🔭", type: "intel",  desc: "Reveal enemy ships in a whole column",          target: "enemy" },
@@ -2338,15 +2382,15 @@
   Object.values(sides).forEach(sd => Object.keys(CARDS).forEach(k => sd.unl.add(k)));   // every card is open in the shop from the start
   // ---- ULTIMATE cards: forged from the 5 cards of a blueprint. They can't be bought, stolen or sold ----
   const ULT = {
-    orbital:  { name: "Orbital Laser", icon: "🔆", type: "attack",  target: "enemy", desc: "Burns a whole row and a whole column through one square",
+    orbital:  { name: "Orbital Laser", icon: "🔆", type: "attack",  target: "enemy", desc: "Burns 3 whole rows and 3 whole columns through one square",
                 recipe: ["volley", "broadside", "torpedo", "airstrike", "recon"] },
-    tempest:  { name: "Tempest",       icon: "🌪️", type: "attack",  target: "none",  desc: "Three 5×5 storms hit random spots on the enemy zone",
+    tempest:  { name: "Tempest",       icon: "🌪️", type: "attack",  target: "none",  desc: "Five 7×7 storms that hunt down enemy ships",
                 recipe: ["net", "depth", "gamble", "cluster", "aoe"] },
-    mutiny:   { name: "Mutiny",        icon: "⚔️", type: "tactic",  target: "none",  desc: "Take all of the enemy's cards and half their gold",
+    mutiny:   { name: "Mutiny",        icon: "⚔️", type: "tactic",  target: "none",  desc: "Take ALL of the enemy's cards and gold, and drain their charges",
                 recipe: ["pickpocket", "stealam", "jammer", "cardthief", "heist"] },
-    mirror:   { name: "Mirror Wall",   icon: "🪞", type: "defense", target: "none",  desc: "The enemy's next 3 hits on you bounce back onto their own fleet",
+    mirror:   { name: "Mirror Wall",   icon: "🪞", type: "defense", target: "none",  desc: "The enemy's next 6 hits on you bounce back onto their own fleet",
                 recipe: ["sandbags", "shield", "armor", "decoy", "irondome"] },
-    blackout: { name: "Blackout",      icon: "🌑", type: "tactic",  target: "none",  desc: "For 2 enemy turns: no cards, no shop, and they can't see what their shots hit",
+    blackout: { name: "Blackout",      icon: "🌑", type: "tactic",  target: "none",  desc: "For 3 enemy turns: no cards, no shop, and they can't see what their shots hit",
                 recipe: ["jammer", "smoke", "satellite", "evade", "sabotage"] },
   };
   Object.entries(ULT).forEach(([k, u]) => { CARDS[k] = { name: u.name, icon: u.icon, type: u.type, desc: u.desc, target: u.target }; });
@@ -2451,7 +2495,7 @@
       case "airstrike": return `A bomber hits ${v} squares down a column`;
       case "carpet": return `Bombers flatten a 3×${v} strip`;
       case "barrage": return `${v} random 3×3 blasts inside an 11×11 area`;
-      case "homing": return v === 1 ? "Always hits a random enemy ship square" : `${v} missiles, each always hits an enemy ship square`;
+      case "homing": return v === 1 ? "Locks on: marks a 5×5 zone with an enemy ship in it and fires into it" : `${v} missiles: each marks a 5×5 zone with an enemy ship in it and fires into it`;
       case "kraken": return `A sea monster hits ${v} random enemy ships`;
       case "shield": return `Protect a ${sq(v)} area of your zone for 2 enemy turns`;
       case "mines": return `Hide mines in a ${sq(v)} area of your zone — each enemy hit on one costs them 20 gold`;
@@ -2652,19 +2696,70 @@
       const lfo = ctx.createOscillator(); lfo.frequency.value = 0.09;
       const lg = ctx.createGain(); lg.gain.value = 0.08;
       lfo.connect(lg).connect(wg.gain); src.connect(lp).connect(wg).connect(music); src.start(); lfo.start();
-      // calm chords, a warm bass note and a gentle bell melody (Am - F - C - G)
-      const chords = [[220, 261.6, 329.6], [174.6, 220, 261.6], [261.6, 329.6, 392], [196, 246.9, 293.7]];
-      const BAR = 4.8, ARP = [0, 1, 2, 1, 0, 2, 1, 2];
+      // ---- the soundtrack: an 8-bar sea shanty-ish loop in A minor (Am F C G | Am F Dm E) ----
+      // layers: warm pads, a walking bass, a rippling harp arpeggio, a flute melody every other round,
+      // and in battle a soft war-drum heartbeat with a shaker
+      const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+      const CH = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62], [57, 60, 64], [53, 57, 60], [50, 53, 57], [52, 56, 59]];
+      const MEL = [
+        [[0, 76, 1.5], [1.5, 74, .5], [2, 72, 1], [3, 71, 1]], [[0, 72, 2], [2, 69, 2]],
+        [[0, 67, 1], [1, 72, 1], [2, 76, 1.5], [3.5, 74, .5]], [[0, 74, 3], [3, 71, 1]],
+        [[0, 76, 1], [1, 79, 1], [2, 81, 1.5], [3.5, 79, .5]], [[0, 77, 1.5], [1.5, 76, .5], [2, 72, 2]],
+        [[0, 74, 1], [1, 77, 1], [2, 76, 1], [3, 74, 1]], [[0, 71, 2], [2, 68, 2]],
+      ];
+      const BEAT = 60 / 82, BAR = BEAT * 4;
+      const pan = v => { try { const p = ctx.createStereoPanner(); p.pan.value = v; p.connect(music); return p; } catch (e) { return music; } };
+      const left = pan(-.35), right = pan(.35);
+      const battle = () => { try { return phase === "battle"; } catch (e) { return false; } };
+      function lead(t, f, dur, vol) {                         // soft flute: sine + a little breath, gentle vibrato
+        const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine"; o2.type = "triangle"; o.frequency.value = f; o2.frequency.value = f * 2;
+        const vib = ctx.createOscillator(), vg = ctx.createGain(); vib.frequency.value = 5.2; vg.gain.value = f * .006;
+        vib.connect(vg); vg.connect(o.frequency); vg.connect(o2.frequency);
+        const g2 = ctx.createGain(); g2.gain.value = .12;
+        g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .09); g.gain.setValueAtTime(vol, t + Math.max(.1, dur - .12));
+        g.gain.exponentialRampToValueAtTime(.0001, t + dur + .5);
+        o.connect(g); o2.connect(g2).connect(g); g.connect(music);
+        [o, o2, vib].forEach(x => { x.start(t); x.stop(t + dur + .6); });
+      }
+      function harp(t, f, vol, dest) {                         // plucked string: bright attack, quick fade
+        const o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
+        o.type = "triangle"; o.frequency.value = f;
+        lp.type = "lowpass"; lp.frequency.setValueAtTime(3200, t); lp.frequency.exponentialRampToValueAtTime(700, t + .6);
+        g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + 1.6);
+        o.connect(lp).connect(g).connect(dest); o.start(t); o.stop(t + 1.7);
+      }
+      function drum(t, vol) {                                  // low war drum
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.setValueAtTime(92, t); o.frequency.exponentialRampToValueAtTime(42, t + .35);
+        g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + .5);
+        o.connect(g).connect(music); o.start(t); o.stop(t + .55);
+        noise(t, .12, "lowpass", 900, 200, vol * .25, .7, .004, true, music);
+      }
       let bar = 0, next = ctx.currentTime + 0.2;
       setInterval(() => {
-        while (next < ctx.currentTime + 1.5) {
-          const ch = chords[bar % 4];
-          ch.forEach(f => pad(next, BAR, f));
-          tone(next, BAR + .5, ch[0] / 2, 0, .1, "sine", .4, music);
-          ARP.forEach((n, k) => { if (k % 2 === 0 || bar % 2) bell(next + k * BAR / 8, ch[n] * 2, 1.4, .03, music); });
+        while (next < ctx.currentTime + 1.6) {
+          const k = bar % 8, ch = CH[k].map(mtof), round = Math.floor(bar / 8), fight = battle();
+          // pads (two slightly detuned voices = a wide, soft chorus)
+          ch.forEach(f => pad(next, BAR, f * 1.0015));
+          // walking bass: root on 1, fifth on 3 (and a pickup note into the next chord in battle)
+          tone(next, BEAT * 1.9, ch[0] / 2, 0, .1, "sine", .02, music);
+          tone(next + BEAT * 2, BEAT * 1.9, ch[2] / 2, 0, .075, "sine", .02, music);
+          if (fight) tone(next + BEAT * 3.5, BEAT * .45, ch[1] / 2, 0, .05, "triangle", .01, music);
+          // harp: up-and-down arpeggio over two octaves, panned left/right
+          const arp = [ch[0] * 2, ch[1] * 2, ch[2] * 2, ch[0] * 4, ch[2] * 2, ch[1] * 2, ch[0] * 2, ch[2]];
+          arp.forEach((f, n) => { if (fight || n % 2 === 0 || round % 2) harp(next + n * BEAT / 2, f, n === 0 ? .035 : .022, n % 2 ? right : left); });
+          // flute melody every other round of 8 bars (an octave lower and quieter on phones' small speakers is fine too)
+          if (round % 2 === 1) MEL[k].forEach(([b, m, len]) => lead(next + b * BEAT, mtof(m), len * BEAT, .05));
+          // battle: war drums on 1 and 3 (plus a double hit at the end of each 4 bars) and a soft shaker
+          if (fight) {
+            drum(next, .16); drum(next + BEAT * 2, .11);
+            if (k % 4 === 3) { drum(next + BEAT * 3, .09); drum(next + BEAT * 3.5, .12); }
+            for (let n = 0; n < 8; n++) noise(next + n * BEAT / 2 + BEAT / 4, .05, "highpass", 7000, 6000, n % 2 ? .016 : .01, .8, .004, false, music);
+          }
           bar++; next += BAR;
         }
-      }, 300);
+      }, 250);
     }
     return {
       init,
@@ -2754,11 +2849,24 @@
     document.getElementById(sd.zone).appendChild(el);
     sd.marks[j] = { kind, el, born: turn };
   }
-  const BURN_ROUNDS = 3;                       // hit flames go out after this many rounds
+  // hit flames keep burning as long as a ship is still on that square — if it sailed away (Move / Evade) the fire goes out
   function coolFlames() {
-    ["me", "bot"].forEach(n => Object.values(sides[n].marks).forEach(m => {
-      if (m.kind === "hit" && m.el && !m.el.classList.contains("cold") && turn - (m.born || 0) >= BURN_ROUNDS) m.el.classList.add("cold");
-    }));
+    ["me", "bot"].forEach(n => { const sd = sides[n]; Object.keys(sd.marks).forEach(j => {
+      const m = sd.marks[j];
+      if (m.kind === "hit" && m.el) m.el.classList.toggle("cold", sd.grid[+j] === -1);
+    }); });
+  }
+  // Homing Missile: the 5×5 zone it found stays marked on the enemy board for 3 of your turns
+  const lockZones = [];
+  function lockZone(T, r0, c0) {
+    const el = document.createElement("div"); el.className = "lockzone";
+    el.style.left = (10 + c0 * 39 - 3) + "px"; el.style.top = (10 + r0 * 39 - 3) + "px";
+    el.innerHTML = "<span>🧭</span>";
+    document.getElementById(T.zone).appendChild(el);
+    lockZones.push({ el, born: turn });
+  }
+  function ageLockZones() {
+    for (let k = lockZones.length - 1; k >= 0; k--) if (turn - lockZones[k].born >= 3) { lockZones[k].el.remove(); lockZones.splice(k, 1); }
   }
   function flash(sd, list, cls, ms = 650) {
     list.forEach(j => sd.cells[j].classList.add(cls));
@@ -3084,7 +3192,7 @@
     const [r, c] = rc(i);
     switch (key) {
       case "volley": return horiz ? rect(r, r, c - 1, c + 1) : rect(r - 1, r + 1, c, c);
-      case "orbital": return [...new Set([...rect(r, r, 0, N - 1), ...rect(0, N - 1, c, c)])];
+      case "orbital": return [...new Set([...rect(r - 1, r + 1, 0, N - 1), ...rect(0, N - 1, c - 1, c + 1)])];
       case "net": return rect(r, r + 1, c, c + 1);
       case "spyglass": return area(i, val(sd, "spyglass"));
       case "aoe": return area(i, val(sd, "aoe"));
@@ -3114,7 +3222,7 @@
     Sound.play("boom", res.includes("sunk"));
     list.forEach((j, k) => setTimeout(() => {
       if (res[k] === "hit" || res[k] === "sunk") fxBoom(T, j, res[k] === "sunk");
-      else if (res[k] === "miss") fxSplash(T, j);
+      else if (res[k] === "miss" && (list.length < 120 || k % 4 === 0)) fxSplash(T, j);
     }, 30 + rand(250)));
     return res;
   }
@@ -3145,9 +3253,22 @@
   }
 
   // a card's ability, with its animation
+  async function ultCinema(A, key) {
+    const u = ULT[key], mine = A === sides.me;
+    const el = document.createElement("div"); el.className = "ultcine" + (mine ? "" : " foe");
+    el.innerHTML = `<div class="uc-rays"></div><div class="uc-flash"></div><div class="uc-box"><div class="uc-tag">${mine ? "ULTIMATE" : foeName().toUpperCase() + " · ULTIMATE"}</div>` +
+                   `<div class="uc-icon">${u.icon}</div><div class="uc-name">${u.name.toUpperCase()}</div><div class="uc-desc">${u.desc}</div></div>`;
+    document.body.appendChild(el);
+    Sound.play("riser", 1.1, 3);
+    setTimeout(() => { Sound.play("reveal", 3); Sound.play("boom", true); shake(); }, 1050);
+    await wait(2400);
+    el.classList.add("out"); setTimeout(() => el.remove(), 550);
+    await wait(250);
+  }
   async function playCard(A, key, opts) {
     actionCharge = 0;
     const T = other(A), who = A === sides.me ? "You" : mode === "mp" && oppName ? oppName : "Enemy", name = CARDS[key].name;
+    if (isUlt(key)) await ultCinema(A, key);
     if (key === "aoe") {
       const size = val(A, "aoe"), list = area(opts.at, size);
       Sound.play("shot"); fxShell(T, opts.at);
@@ -3328,31 +3449,41 @@
       await wait(500);
       return `${who}: ${name} — ` + summary(res);
     }
-    if (key === "tempest") {                                    // three 5×5 storms, seeded so both screens agree
+    if (key === "tempest") {                                    // five 7×7 storms that home in on ships, seeded so both screens agree
       const all = [];
-      for (let n = 0; n < 3; n++) { const c = clampCenter(lrand(N * N), 5); all.push(...await blast(T, area(c, 5), c, 5)); await wait(350); }
+      for (let n = 0; n < 5; n++) {
+        const ships = alive(T);
+        let c;
+        if (ships.length) {
+          const sh = ships[lrand(ships.length)], j = sh.cells[lrand(sh.cells.length)], [r, cc] = rc(j);
+          c = clampCenter(Math.max(0, Math.min(N - 1, r + lrand(5) - 2)) * N + Math.max(0, Math.min(N - 1, cc + lrand(5) - 2)), 7);
+        } else c = clampCenter(lrand(N * N), 7);
+        all.push(...await blast(T, area(c, 7), c, 7)); await wait(300);
+      }
       return `${who}: ${name} — ` + summary(all);
     }
     if (key === "mutiny") {
-      const took = T.inv.filter(c => !isUlt(c)), g = Math.floor(T.gold / 2);
+      const took = T.inv.filter(c => !isUlt(c)), g = T.gold;
       T.inv = T.inv.filter(isUlt); A.inv.push(...took);
       T.gold -= g; A.gold += g;
+      T.charge = 0;
       Sound.play("whoosh"); for (let k = 0; k < 4; k++) setTimeout(() => Sound.play("coin"), 150 + k * 110);
       renderPanel(); renderUpgrades(true); renderFleet();
       await wait(700);
-      return `${who}: ${name} — took ${took.length} card${took.length === 1 ? "" : "s"} and ${g} gold`;
+      if (T === sides.me) renderCharges();
+      return `${who}: ${name} — took ${took.length} card${took.length === 1 ? "" : "s"}, ${g} gold and every charge`;
     }
     if (key === "mirror") {
-      A.mirror = (A.mirror || 0) + 3;
+      A.mirror = (A.mirror || 0) + 6;
       Sound.play("upgrade"); renderFleet();
       await wait(500);
-      return `${who}: ${name} — the next 3 enemy hits bounce back`;
+      return `${who}: ${name} — the next 6 enemy hits bounce back`;
     }
     if (key === "blackout") {
-      T.blackoutTurns = 2;
+      T.blackoutTurns = 3;
       Sound.play("full"); renderFleet();
       await wait(500);
-      return `${who}: ${name} — ${T === sides.me ? "you are" : "the enemy is"} blacked out for 2 turns`;
+      return `${who}: ${name} — ${T === sides.me ? "you are" : "the enemy is"} blacked out for 3 turns`;
     }
     if (key === "depth") {
       const n = val(A, "depth") >= 5 ? 12 : 5;              // 5 random squares of the 3×3 (12 of the 5×5 when upgraded)
@@ -3502,16 +3633,23 @@
       if (!targets.length) return `${who}: ${name} — no target`;
       const picks = lshuffle(targets).slice(0, val(A, "homing")), res = [];
       for (const j of picks) {
-        const [x, y] = center(j);
+        // a 5×5 zone that really holds this ship square — not centred on it, so you still have to search inside it
+        const [r, c] = rc(j), r0 = Math.max(0, Math.min(N - 5, r - lrand(5))), c0 = Math.max(0, Math.min(N - 5, c - lrand(5)));
+        const zone = rect(r0, r0 + 4, c0, c0 + 4), open = zone.filter(k => !shotAt(T, k));
+        const aim = lrand(100) < 35 || !open.length ? j : open[lrand(open.length)];   // sometimes it finds the ship, otherwise it lands somewhere in the zone
+        if (A === sides.me) lockZone(T, r0, c0);
+        Sound.play("ping"); flash(T, zone, "flash-scan", 900);
+        await wait(550);
+        const [x, y] = center(aim);
         Sound.play("whoosh");
         fx(T, "homing", x, y, 700);
         await wait(650);
-        const r = strike(T, j); res.push(r);
-        hitFx(T, j, r);
+        const rr = strike(T, aim); res.push(rr);
+        hitFx(T, aim, rr);
         await wait(250);
       }
       await wait(300);
-      return `${who}: ${name} — ` + summary(res);
+      return `${who}: ${name} — locked on: ${picks.length > 1 ? "a ship is inside each marked 5×5" : "a ship is inside the marked 5×5"} · ` + summary(res);
     }
     if (key === "flare") {
       const hidden = alive(T).filter(sh => sh.cells.some((j, seg) => !sh.hits.has(seg) && !(A === sides.me && T.marks[j] && T.marks[j].kind === "detect")));
@@ -3603,7 +3741,7 @@
       A.shields.push({ cells: all, turns: 1 });
       renderShields(A);
       Sound.play("repair");
-      fxWave(A, (N >> 1) * N + (N >> 1), 50, "shieldwave");
+      if (A === sides.me) fxWave(A, (N >> 1) * N + (N >> 1), 50, "shieldwave");
       await wait(700);
       return `${who}: ${name} — every attack is blocked next turn`;
     }
@@ -3618,7 +3756,7 @@
       A.shields.push({ cells: new Set(cells), turns: 2 });
       Sound.play("repair");
       renderShields(A);
-      fxWave(A, opts.at, CARDS.shield.area, "shieldwave");
+      if (A === sides.me) fxWave(A, opts.at, CARDS.shield.area, "shieldwave");
       await wait(600);
       return `${who}: ${name} — an area is protected for 2 enemy turns`;
     }
@@ -3666,6 +3804,7 @@
 
   function renderShields(sd) {
     sd.cells.forEach(c => c.classList.remove("shielded"));
+    if (sd !== sides.me) { document.getElementById(sd.zone).classList.remove("domed"); return; }   // you never see where the enemy's shields are
     document.getElementById(sd.zone).classList.toggle("domed", sd.shields.some(sh => sh.cells.size === N * N));
     sd.shields.forEach(sh => { if (sh.cells.size < N * N) sh.cells.forEach(j => sd.cells[j].classList.add("shielded")); });
   }
@@ -3844,7 +3983,8 @@
       sd.charge++;
       if (who === "me") Sound.play(sd.charge % MAX_CHARGE === 0 ? "full" : "charge", ((sd.charge - 1) % MAX_CHARGE) + 1);
     }
-    if (who === "me") { turn++; Sound.play("turn"); coolFlames(); }
+    if (who === "me") { turn++; Sound.play("turn"); ageLockZones(); }
+    coolFlames();
     const w = document.getElementById("who");
     w.textContent = "TURN " + Math.max(1, turn) + " · " + (who === "me" ? "YOUR TURN" : mode === "mp" ? foeName().toUpperCase() + "'S TURN" : "ENEMY TURN");
     w.className = "who " + who;
@@ -3899,14 +4039,35 @@
     await wait(700);
     nextTurn("bot");
   }
+  // the played card flies from your hand to the middle of the screen, flares up, then its effect starts
+  async function flyCard(key, rect) {
+    const el = document.createElement("div"); el.className = "playfly" + (isUlt(key) ? " ult" : "");
+    el.innerHTML = cardHTML(key) + '<i class="pf-ring"></i>';
+    document.body.appendChild(el);
+    const card = el.querySelector(".gcard"), cw = card.offsetWidth || 150;
+    const cx = innerWidth / 2, cy = innerHeight * 0.45;
+    const from = rect ? `translate(${rect.left + rect.width / 2 - cx}px, ${rect.top + rect.height / 2 - cy}px) scale(${Math.max(.3, rect.width / cw)})`
+                      : `translate(0px, ${innerHeight * 0.4}px) scale(.6)`;
+    Sound.play("flip");
+    try {
+      el.animate([{ transform: from, opacity: 1 }, { transform: "translate(0px, 0px) scale(1.3)", opacity: 1, offset: .42 },
+                  { transform: "translate(0px, 0px) scale(1.24)", opacity: 1, offset: .78 }, { transform: "translate(0px, 0px) scale(1.65)", opacity: 0 }],
+                 { duration: 1050, easing: "cubic-bezier(.25, .8, .3, 1)", fill: "forwards" });
+    } catch (e) {}
+    setTimeout(() => { el.classList.add("pop"); Sound.play("whoosh"); }, 430);
+    await wait(820);                                   // the effect starts as the card fades away
+    setTimeout(() => el.remove(), 350);
+  }
   async function myCard(idx, opts) {
     const key = sides.me.inv[idx];
+    const srcEl = document.querySelector(`.hand .slot[data-k="${idx}"] .gcard`), srcRect = srcEl ? srcEl.getBoundingClientRect() : null;
     busy = true; active = -1; moving = null; clearAim(); clearPick();
     sides.me.inv.splice(idx, 1);
     stats.me.cards++; myPlayed.push(key);
     renderPanel();
     const seed = newSeed();
     if (mode === "mp") Net.send({ t: "act", a: "card", key, opts: serOpts(opts), seed });
+    await flyCard(key, srcRect);
     setLog(await playSeeded(sides.me, key, opts, seed));
     if (checkOver()) return;
     if (!cardEndsTurn(sides.me, key)) {      // Double Shot / Card Rush: your turn keeps going
@@ -4736,7 +4897,7 @@
       }
       panelBody.appendChild(start);
       const oppNote = mode === "mp" ? (mp.oppReady ? " · <b class='okc'>Opponent is ready</b>" : " · Opponent is placing ships…") : "";
-      panelHint.innerHTML = (!allPlaced ? "Press <kbd>R</kbd> to rotate · click your board to place · ships can't touch, not even corners" : "🎉 Fleet ready — let's go!") + oppNote;
+      panelHint.innerHTML = (!allPlaced ? "Press <kbd>R</kbd> to rotate · click your board to place · click a placed ship to move it · ships can't touch, not even corners" : "🎉 Fleet ready — click a ship to move it, or start!") + oppNote;
       return;
     }
     const mine = whose === "me" && !busy && phase === "battle";
@@ -4878,6 +5039,11 @@
     const { zone, i } = hover;
     if (i < 0 || (drag && moved > 5)) return;
     const me = sides.me, bot = sides.bot;
+    if (phase === "place" && zone === "zone1" && !mp.myReady && me.grid[i] !== -1) {   // hovering a placed ship: it can be picked up
+      const sh = me.ships[me.grid[i]];
+      if (sh && sh.model) { picked = sh; sh.model.classList.add("pick"); }
+      return;
+    }
     if (phase === "place" && zone === "zone1" && selected >= 0) {
       const list = footprint(FLEET[selected].size, horizontal, i);
       const ok = fits(me, list);
@@ -4929,12 +5095,27 @@
     if (!onZone || onZone !== hover.zone) return;
     act(onZone, hover.i);
   });
+  // placement: take a ship off the board again so it can be put somewhere else
+  function pickUpShip(ship) {
+    const me = sides.me;
+    if (!ship) return;
+    ship.cells.forEach(j => me.grid[j] = -1);
+    if (ship.model) ship.model.remove();
+    me.ships.splice(me.ships.indexOf(ship), 1);
+    me.ships.forEach((s, k) => { s.id = k; s.cells.forEach(j => me.grid[j] = k); });     // ship numbers stay 0, 1, 2 …
+    const k = FLEET.findIndex(f => f.size === ship.size);
+    FLEET[k].count++; selected = k; horizontal = ship.horiz;
+    Sound.play("select"); fxSplash(me, ship.cells[0]);
+    renderPanel(); refreshHover();
+  }
   // do whatever a click on square i of a board means right now (place / shoot / use card)
   function act(onZone, i) {
     const me = sides.me;
 
     if (phase === "place") {
-      if (onZone !== "zone1" || selected < 0 || mp.myReady) return;
+      if (onZone !== "zone1" || mp.myReady) return;
+      if (me.grid[i] !== -1) { pickUpShip(me.ships[me.grid[i]]); return; }   // clicked a placed ship: pick it back up
+      if (selected < 0) return;
       const list = footprint(FLEET[selected].size, horizontal, i);
       if (!fits(me, list)) return;
       const ship = addShip(me, FLEET[selected].size, horizontal, i);
