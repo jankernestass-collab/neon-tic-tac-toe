@@ -1719,6 +1719,18 @@
   }
 
   /* ---- v52: phones — much cheaper boards to redraw while zooming / moving ---- */
+  /* ---- v80: the enemy's crosshair on your board (multiplayer) ---- */
+  .foeaim { position: absolute; width: 38px; height: 38px; z-index: 6; pointer-events: none; display: none;
+    border-radius: 50%; box-shadow: 0 0 0 3px #ff4a3c, 0 0 14px 4px #ff4a3caa, inset 0 0 10px #ff4a3c88;
+    transition: left .09s linear, top .09s linear; }
+  .foeaim.on { display: block; animation: foePulse 1s ease-in-out infinite alternate; }
+  .foeaim::before, .foeaim::after { content: ""; position: absolute; background: #ff4a3c; }
+  .foeaim::before { left: 50%; top: -10px; bottom: -10px; width: 2px; margin-left: -1px; }
+  .foeaim::after { top: 50%; left: -10px; right: -10px; height: 2px; margin-top: -1px; }
+  .foeaim span { position: absolute; left: 30px; top: -22px; font-size: 22px; filter: drop-shadow(0 0 4px #000); }
+  @keyframes foePulse { from { transform: scale(.92); } to { transform: scale(1.12); } }
+  body.touch .foeaim { transition: none; }
+
   /* ---- v79: shop ---- */
   #menuShop { width: 640px !important; }
   .lk-coins { align-self: center; font-family: "Black Ops One", "Segoe UI", sans-serif; color: #ffe45c; font-size: 1.3rem; letter-spacing: 2px;
@@ -1967,7 +1979,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 79</div>
+  <div class="buildtag">build 80</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -2319,8 +2331,8 @@
   const RARITY = {
     common:    { label: "COMMON",    weight: 50, cards: ["satellite", "plunder", "depth", "broadside", "supply", "smoke", "gamble", "pickpocket", "volley", "net", "firecracker", "spyglass", "sandbags"] },
     rare:      { label: "RARE",      weight: 30, cards: ["scan", "torpedo", "recon", "cluster", "repair", "shield", "airstrike", "sabotage", "decoy", "armor", "cross", "chain", "evade", "jammer", "move", "stealam"] },
-    epic:      { label: "EPIC",      weight: 15, cards: ["aoe", "flare", "homing", "double", "barrage", "carpet", "irondome", "mines", "rush", "cardthief", "stealpro"] },
-    legendary: { label: "LEGENDARY", weight: 5,  cards: ["nuke", "kraken", "rocket", "heist"] },
+    epic:      { label: "EPIC",      weight: 15, cards: ["aoe", "flare", "homing", "double", "barrage", "irondome", "mines", "rush", "cardthief", "stealpro"] },
+    legendary: { label: "LEGENDARY", weight: 5,  cards: ["nuke", "kraken", "rocket", "heist", "carpet"] },
   };
   const rarityOf = key => ULT[key] ? "ultimate" : Object.keys(RARITY).find(r => RARITY[r].cards.includes(key));
   Object.values(sides).forEach(sd => Object.keys(CARDS).forEach(k => sd.unl.add(k)));   // every card is open in the shop from the start
@@ -2991,7 +3003,11 @@
     ship.hits.add(seg);
     if (T === sides.me && !ship.decoy) botMem.hits.add(j);
     if (ship.decoy) {                                          // fooled! no gold for a decoy
-      if (ship.hits.size === ship.size) { ship.sunk = true; if (ship.model) ship.model.remove(); ship.cells.forEach(k => T.grid[k] = -1); }
+      if (ship.hits.size === ship.size) {
+        ship.sunk = true; if (ship.model) ship.model.remove();
+        ship.cells.forEach(k => { T.grid[k] = -1; setMark(T, k, "miss"); });   // no debris: the fake ship just vanishes
+        fxSplash(T, ship.cells[1] !== undefined ? ship.cells[1] : ship.cells[0]);
+      }
       return "hit";
     }
     if (!friendlyFire) { earnGold(other(T), j); st.hits++; gainCharge(other(T)); }
@@ -3804,6 +3820,7 @@
   }
   function nextTurn(who) {
     whose = who; busy = false; active = -1; moving = null;
+    hideFoeAim(); aimSent = "";
     const sd = sides[who];
     sd.extraShots = 0; sd.shotsOnly = false; sd.cardsLeft = 0;
     const wasBlack = sd.blacked;                                 // Blackout: counts down at the start of the victim's turns
@@ -4111,8 +4128,9 @@
   const PRICE = { common: 30, rare: 60, epic: 120, legendary: 220 };
   const HAND_MAX = 3;                                       // most cards you can hold (Deep Pockets adds more)
   const handMax = sd => HAND_MAX + val(sd, "pockets");
-  // selling gives back half of what the card costs in the shop now (legendaries cost more each time you buy one)
-  const sellValue = (key, sd = sides.me) => { const r = rarityOf(key); return Math.floor((PRICE[r] + (r === "legendary" ? PRICE[r] * ((sd.bought || {})[key] || 0) : 0)) / 2); };
+  // selling gives back half of what the card costs in the shop now (legendaries cost more each time you buy one) — commons only a fifth
+  const SELL_SHARE = { common: 0.2, rare: 0.5, epic: 0.5, legendary: 0.5 };
+  const sellValue = (key, sd = sides.me) => { const r = rarityOf(key); return Math.floor((PRICE[r] + (r === "legendary" ? PRICE[r] * ((sd.bought || {})[key] || 0) : 0)) * (SELL_SHARE[r] || 0.5)); };
   const TURN_INCOME = 5;                                    // a little gold every turn
   // legendaries get pricier every time that player buys one (+100% of the base price each time)
   const haggle = (g, sd) => sd ? Math.round(g * (1 - val(sd, "haggler") / 100)) : g;      // Haggler passive
@@ -4827,7 +4845,35 @@
   function clearPick() { if (picked) { picked.model && picked.model.classList.remove("pick"); picked = null; } }
   function mark(sd, j, cls) { sd.cells[j].classList.add(cls); aimed.push([sd, j]); }
 
+  // ---- multiplayer: tell the opponent where I'm aiming (they see a red crosshair on their board) ----
+  let aimSent = "", aimTimer = 0, aimLast = 0;
+  function sendAim() {
+    if (mode !== "mp" || phase !== "battle" || whose !== "me") return;
+    const j = hover.zone === "zone2" ? hover.i : -1, k = active >= 0 ? sides.me.inv[active] || null : null;
+    const sig = j + "|" + k;
+    if (sig === aimSent) return;
+    clearTimeout(aimTimer);
+    const go = () => { aimSent = sig; aimLast = performance.now(); try { Net.send({ t: "aim", j, k }); } catch (e) {} };
+    const wait = 90 - (performance.now() - aimLast);          // at most ~11 updates a second
+    if (wait <= 0) go(); else aimTimer = setTimeout(() => { if (sig === (hover.zone === "zone2" ? hover.i : -1) + "|" + (active >= 0 ? sides.me.inv[active] || null : null)) go(); }, wait);
+  }
+  let foeAimEl = null, foeAimHide = 0;
+  function showFoeAim(j, k) {
+    if (!foeAimEl) { foeAimEl = document.createElement("div"); foeAimEl.className = "foeaim"; }
+    clearTimeout(foeAimHide);
+    if (!(Number.isInteger(j) && j >= 0 && j < N * N) || phase !== "battle" || whose !== "bot") { foeAimEl.classList.remove("on"); return; }
+    const z = document.getElementById("zone1");
+    if (foeAimEl.parentNode !== z) z.appendChild(foeAimEl);
+    const [r, c] = rc(j);
+    foeAimEl.style.left = (10 + c * 39) + "px"; foeAimEl.style.top = (10 + r * 39) + "px";
+    foeAimEl.innerHTML = k && CARDS[k] ? `<span>${CARDS[k].icon}</span>` : "";
+    foeAimEl.classList.add("on");
+    foeAimHide = setTimeout(() => foeAimEl.classList.remove("on"), 5000);   // they stopped moving / left the board
+  }
+  const hideFoeAim = () => { if (foeAimEl) foeAimEl.classList.remove("on"); };
+
   function refreshHover() {
+    sendAim();
     clearAim(); clearPick();
     const { zone, i } = hover;
     if (i < 0 || (drag && moved > 5)) return;
@@ -5615,6 +5661,7 @@
     else if (m.t === "welcome" && !Net.state.isHost) { oppName = cleanName(m.name); Look.opp = cleanLook(m.look); applyLook(); Acct.pair(m.match, m.uid); goPlacement(); }
     else if (m.t === "ready") { mp.oppReady = true; mp.oppFleet = m.fleet; renderPanel(); maybeStartMP(); }
     else if (m.t === "bye") opponentLeft();
+    else if (m.t === "aim") showFoeAim(m.j, typeof m.k === "string" ? m.k : null);
     else if (m.t === "act") mp.queue = mp.queue.then(() => replay(m)).catch(e => console.error(e));
   });
   Net.onOpponentLeft(() => opponentLeft());
