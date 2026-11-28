@@ -1719,6 +1719,19 @@
   }
 
   /* ---- v52: phones — much cheaper boards to redraw while zooming / moving ---- */
+  /* ---- v82: quick match ---- */
+  .mbtn.qm { background: linear-gradient(180deg, #2a9fd8, #135d92) !important; border-color: #9fe6ff !important; box-shadow: 0 0 18px #5ad0ff55 !important; }
+  .qm-radar { position: relative; width: 120px; height: 120px; margin: 4px auto 0; border-radius: 50%;
+    background: radial-gradient(circle, #0d4a78 0 30%, #062a48 70%); border: 2px solid #7fd8ff66; box-shadow: 0 0 24px #5ad0ff44 inset; }
+  .qm-radar i { position: absolute; inset: 0; border-radius: 50%; border: 2px solid #7fe7ff; opacity: 0; animation: qmPing 2.4s ease-out infinite; }
+  .qm-radar i:nth-child(2) { animation-delay: .8s; } .qm-radar i:nth-child(3) { animation-delay: 1.6s; }
+  .qm-radar b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: normal; }
+  .qm-radar::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: conic-gradient(from 0deg, #7fe7ff66, transparent 70deg); animation: qmSweep 2s linear infinite; }
+  @keyframes qmPing { from { transform: scale(.3); opacity: .9; } to { transform: scale(1.35); opacity: 0; } }
+  @keyframes qmSweep { to { transform: rotate(360deg); } }
+  .qm-time { text-align: center; font-family: "Black Ops One", "Segoe UI", sans-serif; font-size: 1.6rem; letter-spacing: 3px; color: #cfefff; }
+  #qmStatus small { opacity: .7; }
+
   /* ---- v81: card flies to the middle / Ultimate entrance / Homing lock zone ---- */
   .playfly { position: fixed; left: 50%; top: 45%; width: 0; height: 0; z-index: 30; pointer-events: none; }
   .playfly .gcard { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); margin: 0; transition: box-shadow .25s; }
@@ -2023,7 +2036,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 81</div>
+  <div class="buildtag">build 82</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -2062,6 +2075,7 @@
           <button class="d-med" data-lvl="medium">MEDIUM</button>
           <button class="d-hard" data-lvl="hard">HARD</button>
         </div>
+        <button class="mbtn qm" data-go="quick"><span>⚡</span>QUICK MATCH</button>
         <button class="mbtn" data-go="host"><span>🛰️</span>HOST</button>
         <button class="mbtn" data-go="join"><span>🔗</span>JOIN</button>
         <button class="mbtn" data-go="shop"><span>🛒</span>SHOP</button>
@@ -2095,6 +2109,14 @@
         <button class="mbtn" id="nameBtn"><span>⚓</span>CONTINUE</button>
         <div class="m-status" id="nameStatus"></div>
         <button class="mbtn small" data-back="1">BACK</button>
+      </div>
+
+      <div class="menu" id="menuQuick">
+        <div class="m-title">QUICK MATCH</div>
+        <div class="qm-radar"><i></i><i></i><i></i><b>⚓</b></div>
+        <div class="qm-time" id="qmTime">0:00</div>
+        <div class="m-status" id="qmStatus"></div>
+        <button class="mbtn small" data-back="cancel-quick">CANCEL</button>
       </div>
 
       <div class="menu" id="menuJoin">
@@ -5819,6 +5841,7 @@
       if (conn) { try { conn.close(); } catch (e) {} }
       if (peerObj) { try { peerObj.destroy(); } catch (e) {} }
       named = null; conn = null; peerObj = null; transport = null; opp = null;
+      outSeq = 0; inSeq = 0; pending = []; buffer = {}; state.connected = false;
     }
     return {
       state, getRoom, open, send, close,
@@ -6142,6 +6165,8 @@
       coins: () => prof ? prof.coins | 0 : 0,
       owns: (slot, id) => !lookOf(slot, id).price || !!(prof && (prof.owned || []).includes(slot + "." + id)),
       async buy(slot, id) { gotProfile(await rpc("buy_item", { p_item: slot + "." + id })); },
+      mmSearch: () => rpc("mm_search", { p_name: myName || null }),
+      mmCancel: () => on && prof ? rpc("mm_cancel", {}).catch(() => {}) : Promise.resolve(),
       async equip(slot, id) { gotProfile(await rpc("equip_item", { p_item: slot + "." + id })); },
       makeId: () => Array.from({ length: 16 }, () => "abcdefghijkmnpqrstuvwxyz23456789"[rand(32)]).join(""),
       pair(id, opp) { matchId = typeof id === "string" ? id.slice(0, 40) : null; oppUid = UUID.test(opp || "") ? opp : null; },
@@ -6204,6 +6229,75 @@
       st.textContent = netError(e);
     }
   }
+  // ---- QUICK MATCH: wait in a queue on the server; the next player to search gets paired with you ----
+  const QM = { on: false, timer: 0, clock: 0, t0: 0, phase: "" };
+  async function stopQuick() {
+    QM.on = false; clearTimeout(QM.timer); clearInterval(QM.clock);
+    await Acct.mmCancel();
+    if (QM.phase === "host" || QM.phase === "join") await Net.close();
+    QM.phase = "";
+  }
+  async function quickMatch() {
+    showMenu("menuQuick");
+    const st = document.getElementById("qmStatus"), tm = document.getElementById("qmTime");
+    QM.on = true; QM.phase = "search"; QM.t0 = performance.now();
+    clearInterval(QM.clock);
+    QM.clock = setInterval(() => { const s = Math.floor((performance.now() - QM.t0) / 1000); tm.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }, 250);
+    st.innerHTML = '<span class="dots">Connecting</span>';
+    await Acct.whenReady(8000);
+    if (!QM.on) return;
+    if (!Acct.online()) { st.textContent = "Quick match needs an internet connection — try HOST / JOIN instead."; QM.on = false; clearInterval(QM.clock); return; }
+    searchLoop();
+  }
+  async function searchLoop() {
+    if (!QM.on) return;
+    const st = document.getElementById("qmStatus");
+    let r = null;
+    try { r = await Acct.mmSearch(); } catch (e) { console.warn("mm_search:", e.message); }
+    if (!QM.on) return;
+    if (r && (r.status === "host" || r.status === "join")) {
+      QM.phase = r.status;
+      Sound.play("full");
+      st.innerHTML = `Opponent found: <b>${cleanName(r.opp)}</b><br><span class="dots">Connecting</span>`;
+      const ok = r.status === "host" ? await qmHost(r.room) : await qmJoin(r.room);
+      if (ok || !QM.on) return;
+      st.innerHTML = '<span class="dots">They left — searching again</span>';
+      QM.phase = "search";
+    } else {
+      const n = r && r.searching ? r.searching : 0;
+      st.innerHTML = r ? `<span class="dots">Searching for an opponent</span><br><small>${n > 1 ? n + " players searching" : "you're first in the queue"}</small>`
+                       : '<span class="dots">Reconnecting</span>';
+    }
+    QM.timer = setTimeout(searchLoop, 1300 + Math.random() * 500);
+  }
+  async function qmHost(room) {
+    try { await Net.open(room, true); } catch (e) { await Net.close(); return false; }
+    mode = "mp";
+    for (let k = 0; k < 40 && QM.on; k++) {                 // 20 s for the other player to arrive
+      await wait(500);
+      if (!document.body.classList.contains("in-menu")) { QM.on = false; clearInterval(QM.clock); return true; }
+    }
+    await Net.close(); mode = "bot";
+    return false;
+  }
+  async function qmJoin(room) {
+    for (let k = 0; k < 4 && QM.on; k++) {                   // the host may still be opening the room
+      try {
+        await Net.open(room, false);
+        mode = "mp";
+        Net.send({ t: "hello", name: myName, uid: Acct.uid(), look: { board: Look.me.board, ship: Look.me.ship } });
+        for (let w = 0; w < 30 && QM.on; w++) {
+          await wait(500);
+          if (!document.body.classList.contains("in-menu")) { QM.on = false; clearInterval(QM.clock); return true; }
+        }
+        await Net.close(); mode = "bot";
+        return false;
+      } catch (e) { await Net.close(); await wait(1200); }
+    }
+    return false;
+  }
+  document.querySelector('[data-go="quick"]').onclick = () => askName(quickMatch);
+
   document.querySelector('[data-go="join"]').onclick = () => askName(() => {
     showMenu("menuJoin");
     document.getElementById("joinStatus").textContent = "";
@@ -6320,6 +6414,7 @@
   document.querySelector('[data-go="quit"]').onclick = () => showMenu("menuQuit");
   document.querySelectorAll(".home [data-back]").forEach(b => b.onclick = async () => {
     if (b.dataset.back === "cancel-host") { await Net.close(); mode = "bot"; }
+    if (b.dataset.back === "cancel-quick") { await stopQuick(); mode = "bot"; }
     showMenu("menuMain");
   });
 

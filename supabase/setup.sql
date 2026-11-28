@@ -246,3 +246,56 @@ revoke all on function public.equip_item(text)      from public, anon;
 grant execute on function public.my_profile(text)   to authenticated;
 grant execute on function public.buy_item(text)     to authenticated;
 grant execute on function public.equip_item(text)   to authenticated;
+
+-- =====================================================================
+--  BATTLESHIPS — quick match (step 3). Safe to run again.
+--  Players who press QUICK MATCH wait in this queue; the next one to search is paired with the longest-waiting one.
+-- =====================================================================
+create table if not exists public.mm_queue (
+  player       uuid primary key references auth.users(id) on delete cascade,
+  name         text not null default 'Captain',
+  joined_at    timestamptz not null default now(),
+  last_seen    timestamptz not null default now(),
+  room         text,          -- set when someone picked you: join this room
+  partner_name text
+);
+alter table public.mm_queue enable row level security;
+-- no policies: only the functions below touch it
+
+-- search (call every ~1.5 s while searching). Returns {status: wait|host|join, room, opp, searching}
+create or replace function public.mm_search(p_name text default null)
+returns json language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); mine mm_queue; other mm_queue; code text;
+begin
+  if me is null then raise exception 'not signed in'; end if;
+  delete from mm_queue where last_seen < now() - interval '60 seconds';
+  insert into mm_queue (player, name) values (me, bs_clean_name(p_name))
+    on conflict (player) do update set last_seen = now();
+  select * into mine from mm_queue where player = me for update;
+  if mine.room is not null then                         -- someone already picked me: I join their room
+    delete from mm_queue where player = me;
+    return json_build_object('status', 'join', 'room', mine.room, 'opp', mine.partner_name);
+  end if;
+  select * into other from mm_queue
+    where player <> me and room is null and last_seen > now() - interval '6 seconds'
+    order by joined_at limit 1 for update skip locked;
+  if found then                                         -- I found someone: I host, they join
+    select string_agg(substr('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 1 + floor(random() * 32)::int, 1), '') into code from generate_series(1, 5);
+    update mm_queue set room = code, partner_name = mine.name where player = other.player;
+    delete from mm_queue where player = me;
+    return json_build_object('status', 'host', 'room', code, 'opp', other.name);
+  end if;
+  return json_build_object('status', 'wait',
+    'searching', (select count(*) from mm_queue where room is null and last_seen > now() - interval '6 seconds'));
+end $$;
+
+create or replace function public.mm_cancel()
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  delete from mm_queue where player = auth.uid();
+end $$;
+
+revoke all on function public.mm_search(text) from public, anon;
+revoke all on function public.mm_cancel()     from public, anon;
+grant execute on function public.mm_search(text) to authenticated;
+grant execute on function public.mm_cancel()     to authenticated;
