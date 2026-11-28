@@ -1719,6 +1719,139 @@
   }
 
   /* ---- v52: phones — much cheaper boards to redraw while zooming / moving ---- */
+  /* =====================================================================
+     v85 — LOBBY: top bar, player card, play menu, bot play, ranks page, icons & name tags
+     ===================================================================== */
+  .home { padding-top: 64px; box-sizing: border-box; }
+  .home .home-badge, .home .home-title, .home .home-sub { display: none !important; }
+  .lobbybar { position: absolute; left: 0; right: 0; top: 0; height: 64px; z-index: 5; display: flex; align-items: center; gap: 22px; padding: 0 22px;
+    background: linear-gradient(180deg, #020d1cf2, #031a33d9); border-bottom: 1px solid #9fe6ff30; box-shadow: 0 8px 30px #0008; }
+  .lobbybar::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: linear-gradient(90deg, transparent, #5ad0e8aa, #ffc93caa, #5ad0e8aa, transparent); }
+  .lb-logo { font-family: "Black Ops One", "Segoe UI", sans-serif; font-size: 1.5rem; letter-spacing: 4px; white-space: nowrap; }
+  .lb-logo .t1 { background: linear-gradient(180deg, #ffffff, #9fd4ff 55%, #3a7bb8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lb-logo .t2 { background: linear-gradient(180deg, #ffe9a8, #ff9a3c 60%, #b8401a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lb-nav { display: flex; align-items: stretch; height: 100%; gap: 4px; }
+  .lb-play, .lb-tab { font: inherit; cursor: pointer; border: none; color: #d8ecff; letter-spacing: 4px; font-family: "Black Ops One", "Segoe UI", sans-serif; }
+  .lb-play { align-self: center; padding: 10px 34px; margin-right: 14px; font-size: 1.15rem; color: #1a0e00; border-radius: 6px;
+    background: linear-gradient(180deg, #ffd36a, #ff9a3c 60%, #d86a18); box-shadow: 0 0 22px #ff9a3c66, inset 0 1px 0 #ffffffaa;
+    clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); transition: filter .15s, transform .15s; }
+  .lb-play:hover { filter: brightness(1.12); transform: translateY(-1px); }
+  .lb-tab { background: none; padding: 0 16px; font-size: .95rem; position: relative; opacity: .8; transition: opacity .15s, color .15s; }
+  .lb-tab:hover { opacity: 1; color: #fff; }
+  .lb-tab.on { opacity: 1; color: #fff; }
+  .lb-tab.on::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; background: #5ad0e8; box-shadow: 0 0 10px #5ad0e8; }
+  .lb-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .lobbybar .wallet { display: flex !important; margin: 0 !important; padding: 6px 16px; gap: 10px; }
+  .lobbybar .wallet .w-rec, .lobbybar .wallet .w-rank { display: none; }
+  .lobbybar .w-coins { font-size: 1.05rem; }
+  .lb-icon { width: 40px; height: 40px; border-radius: 50%; border: 1px solid #9fe6ff44; background: #06223f; color: #d8ecff; font-size: 1.2rem; cursor: pointer;
+    display: grid; place-items: center; transition: transform .2s, background .2s; }
+  .lb-icon:hover { background: #0d3a66; transform: rotate(30deg); }
+  .lb-icon.on { border-color: #5ad0e8; box-shadow: 0 0 12px #5ad0e888; }
+  /* PLAY menu */
+  .playdrop { position: absolute; top: 70px; left: 220px; display: flex; gap: 12px; padding: 12px; border-radius: 14px; background: #031a33f2; border: 1px solid #9fe6ff40;
+    box-shadow: 0 20px 50px #000c; opacity: 0; transform: translateY(-10px); pointer-events: none; transition: opacity .2s, transform .2s; z-index: 6; }
+  .playdrop.open { opacity: 1; transform: none; pointer-events: auto; }
+  .pd-tile { width: 210px; height: 150px; border-radius: 12px; cursor: pointer; color: #fff; font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    border: 1px solid #ffffff33; transition: transform .15s, box-shadow .15s; }
+  .pd-tile:hover { transform: translateY(-3px); }
+  .pd-tile i { font-style: normal; font-size: 2.4rem; line-height: 1; }
+  .pd-tile i svg { width: 64px; height: 64px; }
+  .pd-tile b { font-family: "Black Ops One", "Segoe UI", sans-serif; letter-spacing: 4px; font-size: 1.15rem; font-weight: normal; }
+  .pd-tile small { opacity: .8; font-size: .78rem; }
+  .pd-tile.qm { background: linear-gradient(160deg, #2a9fd8, #0b3a66); box-shadow: 0 0 24px #5ad0ff33; }
+  .pd-tile.qm:hover { box-shadow: 0 0 30px #5ad0ffaa; }
+  .pd-tile.rk { background: linear-gradient(160deg, #b8862a, #3a2504); box-shadow: 0 0 24px #ffc84a33; }
+  .pd-tile.rk:hover { box-shadow: 0 0 30px #ffc84aaa; }
+  /* BOT PLAY (right side) */
+  .botplay { position: absolute; right: 40px; top: 50%; transform: translateY(-40%); z-index: 4; width: 240px; display: flex; flex-direction: column; gap: 8px; }
+  .home:not([data-view="menuMain"]) .botplay { display: none; }
+  .bp-main { cursor: pointer; font: inherit; color: #fff; padding: 16px; border-radius: 12px; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 12px; text-align: left;
+    background: linear-gradient(160deg, #1f5a3a, #08261a); border: 1px solid #8dffb066; box-shadow: 0 0 22px #8dffb022; transition: transform .15s, box-shadow .15s; }
+  .bp-main:hover { transform: translateY(-2px); box-shadow: 0 0 28px #8dffb066; }
+  .bp-main i { grid-row: 1 / 3; font-style: normal; font-size: 2.2rem; align-self: center; }
+  .bp-main b { font-family: "Black Ops One", "Segoe UI", sans-serif; letter-spacing: 3px; font-size: 1.15rem; font-weight: normal; }
+  .bp-main small { opacity: .75; font-size: .78rem; }
+  .botplay .diff { max-height: none !important; margin: 0 !important; overflow: visible; }
+  /* PLAYER CARD */
+  #menuMain { width: auto !important; padding: 0 !important; background: none !important; border: none !important; box-shadow: none !important; }
+  #menuMain::before { display: none; }
+  .pcard { --rc: #a9b3bd; position: relative; width: 330px; padding: 18px 20px 16px; border-radius: 18px; display: flex; flex-direction: column; align-items: center; gap: 12px;
+    background: linear-gradient(180deg, #0c3a66e6, #041a33f2 55%, #020c18f5); border: 1px solid color-mix(in srgb, var(--rc) 55%, #9fe6ff 10%);
+    box-shadow: 0 30px 70px #000c, 0 0 40px color-mix(in srgb, var(--rc) 22%, transparent), inset 0 1px 0 #ffffff26; overflow: hidden; }
+  .pc-glow { position: absolute; left: -20%; right: -20%; top: -30%; height: 60%; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--rc) 35%, transparent), transparent 70%); }
+  .pc-tag { position: relative; z-index: 1; cursor: pointer; font: inherit; border: none; }
+  .pc-tag i { font-style: normal; font-size: .8rem; opacity: .6; margin-left: 8px; }
+  .pc-tag:hover i { opacity: 1; }
+  .pc-icon { position: relative; z-index: 1; }
+  .pc-rank { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; position: relative; z-index: 1; }
+  .pc-emblem svg { width: 92px; height: 92px; filter: drop-shadow(0 6px 10px #000a) drop-shadow(0 0 14px color-mix(in srgb, var(--rc) 50%, transparent)); }
+  .pc-rname { font-family: "Black Ops One", "Segoe UI", sans-serif; letter-spacing: 5px; font-size: 1.25rem; color: var(--rc); text-shadow: 0 0 14px color-mix(in srgb, var(--rc) 60%, transparent); }
+  .pc-bar { width: 80%; height: 8px; border-radius: 5px; background: #00000088; border: 1px solid #ffffff22; overflow: hidden; }
+  .pc-bar s { display: block; height: 100%; width: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--rc) 55%, #000), var(--rc)); transition: width .6s; }
+  .pc-sp { font-size: .78rem; opacity: .8; letter-spacing: 1px; }
+  .pc-stats { display: flex; gap: 18px; justify-content: center; width: 100%; padding-top: 10px; border-top: 1px solid #ffffff18; font-size: .9rem; position: relative; z-index: 1; }
+  .pc-stats span { display: flex; flex-direction: column; align-items: center; }
+  .pc-stats small { font-size: .6rem; letter-spacing: 2px; opacity: .6; }
+  .pc-stats em { font-style: normal; white-space: nowrap; }
+  body:not(.touch) .lb-right { margin-right: 104px; }
+  /* profile icons */
+  .picon { --b1: #2a8fc8; --b2: #0b3a66; display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, var(--b1), var(--b2) 75%); border: 3px solid #e8f4ff; box-shadow: 0 0 0 3px #00000066, 0 6px 16px #000a, inset 0 -6px 12px #0006; }
+  .picon i { font-style: normal; font-size: 34px; line-height: 1; filter: drop-shadow(0 3px 3px #0008); }
+  .picon.big { width: 150px; height: 150px; border-width: 4px; box-shadow: 0 0 0 4px #00000066, 0 0 0 7px color-mix(in srgb, var(--rc, #9fe6ff) 70%, transparent), 0 14px 30px #000c, inset 0 -12px 24px #0006; }
+  .picon.big i { font-size: 80px; }
+  /* name tags */
+  .ntag { display: inline-flex; align-items: center; justify-content: center; min-width: 200px; padding: 8px 22px; border-radius: 8px; color: #fff; position: relative; overflow: hidden;
+    font-family: "Black Ops One", "Segoe UI", sans-serif; letter-spacing: 3px; font-size: 1.15rem; white-space: nowrap;
+    clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0 50%); }
+  .ntag > span { position: relative; z-index: 1; }
+  .tag-classic { background: linear-gradient(180deg, #2a3d52, #121e2c); box-shadow: inset 0 0 0 2px #8cc8e4; }
+  .tag-ocean { background: linear-gradient(90deg, #0a5d8a, #2ab0d8, #0a5d8a); box-shadow: inset 0 0 0 2px #bff3ff; }
+  .tag-ocean::before { content: ""; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20'%3E%3Cpath d='M0 14 q10 -8 20 0 q10 8 20 0' fill='none' stroke='%23ffffff' stroke-opacity='.25' stroke-width='2'/%3E%3C/svg%3E"); }
+  .tag-arctic { background: linear-gradient(180deg, #ffffff, #bfe6f6); color: #0a3a5c; box-shadow: inset 0 0 0 2px #6ab8dc; }
+  .tag-royal { background: linear-gradient(180deg, #8a5ae0, #3a1680); box-shadow: inset 0 0 0 2px #ffd84a; color: #fff6d8; }
+  .tag-lava { background: linear-gradient(90deg, #5a0e06, #ff6a2a, #5a0e06); box-shadow: inset 0 0 0 2px #ffb08a; text-shadow: 0 0 8px #ffd0a0; }
+  .tag-neon { background: #020a14; box-shadow: inset 0 0 0 2px #00e5ff, inset 0 0 14px #00e5ff88; color: #b8fbff; text-shadow: 0 0 6px #00e5ff, 0 0 14px #00e5ff; }
+  .tag-pirate { background: repeating-linear-gradient(135deg, #14141a 0 10px, #1e1e26 10px 20px); box-shadow: inset 0 0 0 2px #c8c8d0; }
+  .tag-pirate::before, .tag-pirate::after { content: "☠"; position: absolute; top: 50%; transform: translateY(-50%); font-size: .9em; opacity: .7; }
+  .tag-pirate::before { left: 16px; } .tag-pirate::after { right: 16px; }
+  .tag-gold { background: linear-gradient(180deg, #fff0a8, #e0b23c 55%, #8a6612); color: #3a2500; box-shadow: inset 0 0 0 2px #fff6d6; text-shadow: 0 1px 0 #fff4c4; }
+  .tag-gold::before { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -50%; background: linear-gradient(100deg, transparent, #ffffffcc, transparent); animation: tagShine 2.6s ease-in-out infinite; }
+  @keyframes tagShine { 0% { left: -50%; } 60%, 100% { left: 120%; } }
+  /* shop previews for icons + tags */
+  .lk-iconprev, .lk-tagprev { height: 74px; display: flex; align-items: center; justify-content: center; width: 100%; }
+  .lk-tagprev .ntag { min-width: 0; font-size: .72rem; padding: 6px 14px; letter-spacing: 1px; max-width: 100%; }
+  #lkTabs button { font-size: .72rem; letter-spacing: 2px; }
+  /* rank chips/emblems elsewhere */
+  .rankchip .rc-em svg { width: 26px; height: 26px; vertical-align: middle; }
+  .rankchip.big .rc-em svg { width: 34px; height: 34px; }
+  /* RANKS page */
+  #menuRanks { width: 760px !important; }
+  .rk-sub { text-align: center; opacity: .85; font-size: .9rem; }
+  .rk-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .rk-item { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border-radius: 12px; background: #041a33cc; border: 1px solid #ffffff1c; text-align: center; }
+  .rk-item.me { border-color: var(--rc); box-shadow: 0 0 18px color-mix(in srgb, var(--rc) 45%, transparent), inset 0 0 18px color-mix(in srgb, var(--rc) 20%, transparent); }
+  .rk-em svg { width: 78px; height: 78px; filter: drop-shadow(0 5px 8px #000a); }
+  .rk-name { font-family: "Black Ops One", "Segoe UI", sans-serif; letter-spacing: 3px; color: var(--rc); font-size: .95rem; }
+  .rk-info { font-size: .7rem; opacity: .85; } .rk-from { font-size: .62rem; opacity: .55; }
+  .rk-you { position: absolute; top: 6px; right: 6px; font-size: .6rem; font-weight: bold; letter-spacing: 1px; padding: 2px 6px; border-radius: 6px; background: var(--rc); color: #10141a; }
+  .rk-rules { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; padding: 10px 14px; border-radius: 12px; background: #00000040; font-size: .82rem; }
+  .rk-rules .g { color: #8dffb0; } .rk-rules .r { color: #ff7a5c; }
+  /* phones (landscape) */
+  body.touch .home { padding-top: 44px; }
+  body.touch .lobbybar { height: 44px; gap: 8px; padding: 0 10px 0 120px; }
+  body.touch .lb-logo { display: none; }
+  body.touch .lb-play { padding: 6px 18px; font-size: .85rem; margin-right: 4px; letter-spacing: 3px; }
+  body.touch .lb-tab { padding: 0 9px; font-size: .7rem; letter-spacing: 2px; }
+  body.touch .lobbybar .wallet { padding: 3px 10px; } body.touch .lobbybar .w-coins { font-size: .85rem; }
+  body.touch .lb-icon { width: 30px; height: 30px; font-size: .95rem; }
+  body.touch .playdrop { top: 48px; left: 110px; transform-origin: 0 0; scale: .7; }
+  body.touch .botplay { right: 12px; width: 230px; transform: translateY(-40%) scale(.68); transform-origin: 100% 50%; }
+  body.touch .bp-main b { white-space: nowrap; }
+  body.touch.in-menu .soundbtn, body.touch.in-menu .fsbtn { top: 6px !important; }
+
   /* ---- v84: ranked ---- */
   .mbtn.rk { background: linear-gradient(180deg, #b8862a, #6e4a0c) !important; border-color: #ffe08a !important; box-shadow: 0 0 18px #ffc84a55 !important; }
   .w-rank { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; color: var(--rc); letter-spacing: 1px; }
@@ -1739,7 +1872,7 @@
   .erk-tag { font-family: "Black Ops One", "Segoe UI", sans-serif; letter-spacing: 6px; font-size: 1.4rem; color: var(--rc); text-shadow: 0 0 16px var(--rc); animation: titleDrop .8s cubic-bezier(.2, 1.4, .4, 1) .9s both; }
   .endrank.demo .erk-tag { color: #ff7a5c; text-shadow: none; }
   .erk-row { display: flex; align-items: center; justify-content: center; gap: 10px; font-family: "Black Ops One", "Segoe UI", sans-serif; letter-spacing: 2px; }
-  .erk-ic { font-size: 1.6rem; } .erk-name { font-size: 1.25rem; color: var(--rc); }
+  .erk-ic { font-size: 1.6rem; } .erk-ic svg { width: 46px; height: 46px; vertical-align: middle; filter: drop-shadow(0 3px 5px #000a); } .erk-name { font-size: 1.25rem; color: var(--rc); }
   .erk-sp.plus { color: #8dffb0; } .erk-sp.minus { color: #ff7a5c; }
   .erk-bar { height: 10px; margin: 8px 0 4px; border-radius: 6px; background: #00000066; overflow: hidden; border: 1px solid #ffffff22; }
   .erk-bar s { display: block; height: 100%; width: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--rc) 60%, #000), var(--rc)); transition: width .85s cubic-bezier(.3, .8, .3, 1); }
@@ -2073,7 +2206,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 84</div>
+  <div class="buildtag">build 85</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -2099,33 +2232,66 @@
     <div class="embers"></div>
     <div class="radar"><i></i></div>
     <div class="home-fog"></div>
+    <div class="lobbybar">
+      <div class="lb-logo"><span class="t1">BATTLE</span><span class="t2">SHIPS</span></div>
+      <nav class="lb-nav">
+        <button class="lb-play" data-go="play">PLAY</button>
+        <button class="lb-tab" data-go="join" data-view="menuJoin">JOIN</button>
+        <button class="lb-tab" data-go="host" data-view="menuHost">HOST</button>
+        <button class="lb-tab" data-go="shop" data-view="menuShop">SHOP</button>
+        <button class="lb-tab" data-go="ranks" data-view="menuRanks">RANKS</button>
+      </nav>
+      <div class="lb-right">
+        <div class="wallet show" id="wallet" title="Coins from multiplayer games"><span class="w-coins">🪙 <b id="wCoins">0</b></span><span class="w-rec" id="wRec"></span><span class="w-rank" id="wRank"></span></div>
+        <button class="lb-icon" data-go="settings" data-view="menuSettings" title="Settings">⚙</button>
+        <button class="lb-icon" data-go="quit" data-view="menuQuit" title="Quit">⏻</button>
+      </div>
+      <div class="playdrop" id="playDrop">
+        <button class="pd-tile qm" data-go="quick"><i>⚡</i><b>QUICK PLAY</b><small>Casual · find anyone</small></button>
+        <button class="pd-tile rk" data-go="ranked"><i id="pdEmblem"></i><b>RANKED</b><small id="pdRank">Climb the ranks</small></button>
+      </div>
+    </div>
+    <div class="botplay" id="botPlay">
+      <button class="bp-main" data-go="bots"><i>🤖</i><b>BOT PLAY</b><small>Practice offline</small></button>
+      <div class="diff open" id="diff">
+        <button class="d-easy" data-lvl="easy">EASY</button>
+        <button class="d-med" data-lvl="medium">MEDIUM</button>
+        <button class="d-hard" data-lvl="hard">HARD</button>
+      </div>
+    </div>
     <div class="home-inner">
-      <div class="home-badge">⚓</div>
-      <div class="home-title"><span class="t1">BATTLE</span><span class="t2">SHIPS</span></div>
-      <div class="home-sub"><i></i>NAVAL WARFARE · CARDS · UPGRADES<i></i></div>
-      <div class="wallet" id="wallet" title="Coins from multiplayer games"><span class="w-coins">🪙 <b id="wCoins">0</b> <small>COINS</small></span><span class="w-rec" id="wRec"></span><span class="w-rank" id="wRank"></span></div>
-
       <div class="menu show" id="menuMain">
-        <button class="mbtn primary" data-go="bots"><span>⚔️</span>PLAY VS BOTS</button>
-        <div class="diff" id="diff">
-          <button class="d-easy" data-lvl="easy">EASY</button>
-          <button class="d-med" data-lvl="medium">MEDIUM</button>
-          <button class="d-hard" data-lvl="hard">HARD</button>
+        <div class="pcard" id="pcard">
+          <div class="pc-glow"></div>
+          <button class="pc-tag" id="pcTag" title="Change your name"><span id="pcName">Captain</span><i>✎</i></button>
+          <div class="pc-icon" id="pcIcon"></div>
+          <div class="pc-rank">
+            <div class="pc-emblem" id="pcEmblem"></div>
+            <div class="pc-rname" id="pcRName">IRON 1</div>
+            <div class="pc-bar"><s id="pcBar"></s></div>
+            <div class="pc-sp" id="pcSP">0/100 SP</div>
+          </div>
+          <div class="pc-stats" id="pcStats"></div>
         </div>
-        <button class="mbtn qm" data-go="quick"><span>⚡</span>QUICK MATCH</button>
-        <button class="mbtn rk" data-go="ranked"><span>🏆</span>RANKED</button>
-        <button class="mbtn" data-go="host"><span>🛰️</span>HOST</button>
-        <button class="mbtn" data-go="join"><span>🔗</span>JOIN</button>
-        <button class="mbtn" data-go="shop"><span>🛒</span>SHOP</button>
-        <button class="mbtn" data-go="settings"><span>⚙️</span>SETTINGS</button>
-        <button class="mbtn" data-go="quit"><span>⏻</span>QUIT</button>
+      </div>
+
+      <div class="menu" id="menuRanks">
+        <div class="m-title">RANKS</div>
+        <div class="rk-sub">Win ranked games to earn <b>SP</b> (Ship Points) and climb from Iron to Admiral.</div>
+        <div class="rk-grid" id="rkGrid"></div>
+        <div class="rk-rules">
+          <div><b class="g">+25 SP</b> for a ranked win</div><div><b class="r">−20 SP</b> for a ranked loss</div>
+          <div><b>3 divisions</b> per tier, <b>100 SP</b> each</div><div>You can drop a division, <b>never a tier</b></div>
+          <div><b>Captain:</b> 500 SP to become Admiral</div><div>Quitting counts as a loss · games under 90 s don't count</div>
+        </div>
+        <button class="mbtn small" data-back="1">BACK</button>
       </div>
 
       <div class="menu" id="menuShop">
         <div class="m-title">SHOP</div>
         <div class="lk-coins">🪙 <b id="lkCoins">0</b> <small>COINS</small></div>
         <div class="lk-tabs" id="lkTabs">
-          <button data-tab="board" class="on">BOARDS</button><button data-tab="sea">SEAS</button><button data-tab="ship">SHIPS</button>
+          <button data-tab="icon" class="on">ICONS</button><button data-tab="tag">NAME TAGS</button><button data-tab="board">BOARDS</button><button data-tab="sea">SEAS</button><button data-tab="ship">SHIPS</button>
         </div>
         <div class="lk-grid" id="lkGrid"></div>
         <div class="m-status" id="lkStatus"></div>
@@ -3024,7 +3190,7 @@
   }
   function renderFleet(justSunk) {
     const el = document.getElementById("fleet"), mine = document.getElementById("myfleet");
-    el.innerHTML = fleetPanelHTML(sides.bot, mode === "mp" && oppName ? oppName.toUpperCase() + "'S FLEET" : "ENEMY FLEET", "their", typeof enemyPlayed !== "undefined" ? enemyPlayed : [], justSunk);
+    el.innerHTML = fleetPanelHTML(sides.bot, mode === "mp" && oppName ? (Look.opp ? lookOf("icon", Look.opp.icon).e + " " : "") + oppName.toUpperCase() + "'S FLEET" : "ENEMY FLEET", "their", typeof enemyPlayed !== "undefined" ? enemyPlayed : [], justSunk);
     mine.innerHTML = fleetPanelHTML(sides.me, "YOUR FLEET", "your", myPlayed, justSunk);
     el.querySelectorAll(".eh").forEach(e => { e.onmouseenter = () => showPreview(e.dataset.k, sides.bot, "ENEMY USED"); e.onmouseleave = hidePreview; });
     mine.querySelectorAll(".eh").forEach(e => { e.onmouseenter = () => showPreview(e.dataset.k, sides.me, "YOU USED"); e.onmouseleave = hidePreview; });
@@ -5293,7 +5459,28 @@
       { id: "gold",    name: "Gold",    price: 1000 },
     ],
   };
-  const LOOK_DEFAULT = { board: "classic", sea: "classic", ship: "steel" };
+  LOOKS.icon = [
+    { id: "anchor",  name: "Anchor",  price: 0,   e: "⚓", bg: ["#2a8fc8", "#0b3a66"] },
+    { id: "shark",   name: "Shark",   price: 100, e: "🦈", bg: ["#5aa7c8", "#123a52"] },
+    { id: "compass", name: "Compass", price: 120, e: "🧭", bg: ["#e0b060", "#5a3a10"] },
+    { id: "whale",   name: "Whale",   price: 150, e: "🐋", bg: ["#4ad0e8", "#0a4a6a"] },
+    { id: "parrot",  name: "Parrot",  price: 200, e: "🦜", bg: ["#7ee07a", "#1a5a2a"] },
+    { id: "octopus", name: "Kraken",  price: 250, e: "🐙", bg: ["#ff7ab0", "#5a1040"] },
+    { id: "trident", name: "Trident", price: 300, e: "🔱", bg: ["#5ae3d0", "#0a4a50"] },
+    { id: "skull",   name: "Pirate",  price: 350, e: "☠️", bg: ["#6a6a7a", "#0a0a12"] },
+    { id: "bomb",    name: "Bomb",    price: 350, e: "💣", bg: ["#ff9a5a", "#4a1408"] },
+    { id: "ghost",   name: "Ghost Ship", price: 400, e: "👻", bg: ["#b8c8ff", "#2a2a6a"] },
+    { id: "dragon",  name: "Sea Dragon", price: 500, e: "🐉", bg: ["#8aff8a", "#0a4a2a"] },
+    { id: "crown",   name: "Crown",   price: 800, e: "👑", bg: ["#ffe58a", "#7a4a00"] },
+  ];
+  LOOKS.tag = [
+    { id: "classic", name: "Classic", price: 0 },   { id: "ocean", name: "Ocean", price: 120 }, { id: "arctic", name: "Arctic", price: 150 },
+    { id: "royal", name: "Royal", price: 250 },     { id: "lava", name: "Lava", price: 300 },   { id: "neon", name: "Neon", price: 400 },
+    { id: "pirate", name: "Pirate", price: 450 },   { id: "gold", name: "Gold", price: 700 },
+  ];
+  const LOOK_DEFAULT = { board: "classic", sea: "classic", ship: "steel", icon: "anchor", tag: "classic" };
+  const iconHTML = (id, cls = "") => { const t = lookOf("icon", id); return `<span class="picon ${cls}" style="--b1:${t.bg[0]};--b2:${t.bg[1]}"><i>${t.e}</i></span>`; };
+  const tagHTML = (id, name) => `<span class="ntag tag-${lookOf("tag", id).id}"><span>${name}</span></span>`;
   const lookOf = (slot, id) => LOOKS[slot].find(x => x.id === id) || LOOKS[slot][0];
   // what you wear, and what your multiplayer opponent wears (they send it when you connect)
   const Look = { me: { ...LOOK_DEFAULT }, opp: null };
@@ -5334,6 +5521,7 @@
     Look.me = cleanLook(look);
     try { localStorage.setItem("bs-look", JSON.stringify(Look.me)); } catch (e) {}
     applyLook(); renderPanel();
+    if (typeof renderLobby === "function") renderLobby();
   }
 
   function shipSVG(size, skin) {
@@ -5899,7 +6087,7 @@
       Look.opp = cleanLook(m.look); applyLook();
       const match = Acct.makeId(); Acct.pair(match, m.uid);
       oppIsBot = !!m.bot; oppRp = Number.isFinite(m.rp) ? m.rp : null;
-      Net.send({ t: "welcome", name: myName, uid: Acct.uid(), match, bot: BOTMODE, rp: Acct.rank(), look: { board: Look.me.board, ship: Look.me.ship } });
+      Net.send({ t: "welcome", name: myName, uid: Acct.uid(), match, bot: BOTMODE, rp: Acct.rank(), look: { board: Look.me.board, ship: Look.me.ship, icon: Look.me.icon, tag: Look.me.tag } });
       goPlacement();
     }
     else if (m.t === "welcome" && !Net.state.isHost) { oppIsBot = !!m.bot; oppRp = Number.isFinite(m.rp) ? m.rp : null; oppName = cleanName(m.name); Look.opp = cleanLook(m.look); applyLook(); Acct.pair(m.match, m.uid); goPlacement(); }
@@ -5964,6 +6152,10 @@
   function showMenu(id) {
     document.querySelectorAll(".home .menu").forEach(m => m.classList.toggle("show", m.id === id));
     home.classList.toggle("shopping", id === "menuShop");
+    home.dataset.view = id;
+    document.querySelectorAll(".lobbybar [data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === id));
+    const pd = document.getElementById("playDrop"); if (pd) pd.classList.remove("open");
+    if (id === "menuMain" && typeof renderLobby === "function") renderLobby();
   }
   // ---- a pretend battle playing behind the menu (only visuals, no game state is touched) ----
   const Demo = { on: false, timers: [], zones: [] };
@@ -6121,10 +6313,43 @@
   //  stored as one number (rank points): tier = RP/300, division = RP%300/100 + 1, SP = RP%100; Captain from 2100, Admiral from 2600
   // =====================================================================
   const TIERS = [
-    { name: "Iron", icon: "⚙️", c: "#a9b3bd" }, { name: "Bronze", icon: "🥉", c: "#d88b45" }, { name: "Silver", icon: "🥈", c: "#d8e2ec" },
-    { name: "Gold", icon: "🥇", c: "#ffd84a" }, { name: "Platinum", icon: "💠", c: "#5fe3d0" }, { name: "Diamond", icon: "💎", c: "#8ec5ff" },
-    { name: "Mastership", icon: "⚓", c: "#c98bff" }, { name: "Captain", icon: "🎖️", c: "#ff9a6a" }, { name: "Admiral", icon: "👑", c: "#ffe9a8" },
+    { name: "Iron", icon: "⚙️", c: "#a9b3bd", c1: "#d9e0e6", c2: "#46515c" }, { name: "Bronze", icon: "🥉", c: "#d88b45", c1: "#f6c08a", c2: "#6e3410" },
+    { name: "Silver", icon: "🥈", c: "#d8e2ec", c1: "#ffffff", c2: "#71808f" }, { name: "Gold", icon: "🥇", c: "#ffd84a", c1: "#fff0a8", c2: "#9a6a06" },
+    { name: "Platinum", icon: "💠", c: "#5fe3d0", c1: "#c4fff4", c2: "#0f7069" }, { name: "Diamond", icon: "💎", c: "#8ec5ff", c1: "#dcefff", c2: "#2550b0" },
+    { name: "Mastership", icon: "⚓", c: "#c98bff", c1: "#efd8ff", c2: "#4e1f92" }, { name: "Captain", icon: "🎖️", c: "#ff9a6a", c1: "#ffd2b8", c2: "#9a2f0c" },
+    { name: "Admiral", icon: "👑", c: "#ffe9a8", c1: "#fffbe8", c2: "#a87a08" },
   ];
+  // rank emblems: a shield in the tier's colours with its own mark (chevrons → star → gem → anchor → ship's wheel → crown)
+  function emblemSVG(t, div = 0) {
+    const T = TIERS[t], g = "emg" + t, w = "emw" + t;
+    const ink = `fill="#fffdf6" stroke="${T.c2}" stroke-width="2.2" stroke-linejoin="round"`;
+    const chev = y => `<path d="M30 ${y + 10} L50 ${y} L70 ${y + 10} L70 ${y + 18} L50 ${y + 8} L30 ${y + 18} Z" ${ink}/>`;
+    const star = (cx, cy, r) => { let d = ""; for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * .45 : r; d += (k ? "L" : "M") + (cx + rr * Math.cos(a)).toFixed(1) + " " + (cy + rr * Math.sin(a)).toFixed(1) + " "; } return `<path d="${d}Z" ${ink}/>`; };
+    const marks = [
+      chev(40),
+      chev(32) + chev(48),
+      chev(26) + chev(40) + chev(54),
+      star(50, 47, 20),
+      `<circle cx="50" cy="47" r="22" fill="none" stroke="#fffdf6" stroke-width="3" opacity=".85"/>` + star(50, 47, 16),
+      `<path d="M50 24 L68 40 L50 72 L32 40 Z" ${ink}/><path d="M32 40 L68 40 M50 24 L42 40 L50 72 L58 40 Z" fill="none" stroke="${T.c2}" stroke-width="1.6"/>`,
+      `<circle cx="50" cy="28" r="5" fill="none" stroke="#fffdf6" stroke-width="4"/><path d="M50 33 V68 M38 42 H62 M30 56 Q34 70 50 70 Q66 70 70 56" fill="none" stroke="#fffdf6" stroke-width="5" stroke-linecap="round"/><path d="M26 58 L32 52 L36 60 Z M74 58 L68 52 L64 60 Z" fill="#fffdf6"/>`,
+      `<circle cx="50" cy="47" r="15" fill="none" stroke="#fffdf6" stroke-width="5"/><circle cx="50" cy="47" r="5" fill="#fffdf6"/>` +
+        Array.from({ length: 8 }, (_, k) => { const a = k * Math.PI / 4; return `<path d="M${50 + 5 * Math.cos(a)} ${47 + 5 * Math.sin(a)} L${50 + 25 * Math.cos(a)} ${47 + 25 * Math.sin(a)}" stroke="#fffdf6" stroke-width="4" stroke-linecap="round"/>`; }).join(""),
+      `<path d="M28 58 L30 34 L40 46 L50 28 L60 46 L70 34 L72 58 Z" ${ink}/><circle cx="50" cy="28" r="3.5" fill="#fffdf6"/><circle cx="30" cy="34" r="3" fill="#fffdf6"/><circle cx="70" cy="34" r="3" fill="#fffdf6"/>` + star(50, 68, 7),
+    ];
+    const wings = t >= 7 ? `<path d="M14 30 Q-2 44 4 66 Q10 56 18 54 Q8 64 12 78 Q20 66 26 62 Z" fill="url(#${w})" stroke="${T.c2}" stroke-width="1.5"/>` +
+                           `<path d="M86 30 Q102 44 96 66 Q90 56 82 54 Q92 64 88 78 Q80 66 74 62 Z" fill="url(#${w})" stroke="${T.c2}" stroke-width="1.5"/>` : "";
+    const pips = div ? Array.from({ length: 3 }, (_, k) => `<path d="M${38 + k * 12} 84 l4 -4 l4 4 l-4 4 Z" fill="${k < div ? "#fffdf6" : "#00000055"}" stroke="${T.c2}" stroke-width="1"/>`).join("") : "";
+    return `<svg viewBox="-4 -2 108 104" class="emblem"><defs>` +
+      `<linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.c1}"/><stop offset=".55" stop-color="${T.c}"/><stop offset="1" stop-color="${T.c2}"/></linearGradient>` +
+      `<linearGradient id="${w}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.c1}"/><stop offset="1" stop-color="${T.c2}"/></linearGradient></defs>` +
+      wings +
+      `<path d="M50 4 L88 18 L84 56 Q78 82 50 96 Q22 82 16 56 L12 18 Z" fill="url(#${g})" stroke="${T.c2}" stroke-width="3"/>` +
+      `<path d="M50 11 L81 23 L78 55 Q73 76 50 88 Q27 76 22 55 L19 23 Z" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="2"/>` +
+      `<path d="M50 4 L88 18 L86 36 Q50 26 14 36 L12 18 Z" fill="#ffffff" opacity=".16"/>` +
+      marks[t] + pips + `</svg>`;
+  }
+  const rankEmblem = rp => { const k = rankOf(rp); return emblemSVG(k.t, k.cap === 100 ? Math.floor((Math.max(0, rp) % 300) / 100) + 1 : 0); };
   function rankOf(rp) {
     rp = Math.max(0, rp | 0);
     if (rp >= 2600) return { t: 8, ...TIERS[8], label: "Admiral", sp: rp - 2600, cap: 0 };
@@ -6133,7 +6358,7 @@
     return { t, ...TIERS[t], label: TIERS[t].name + " " + d, sp: rp % 100, cap: 100 };
   }
   const spText = k => k.cap ? `${k.sp}/${k.cap} SP` : `${k.sp} SP`;
-  const rankChip = (rp, cls = "") => { const k = rankOf(rp); return `<span class="rankchip ${cls}" style="--rc:${k.c}"><i>${k.icon}</i>${k.label}</span>`; };
+  const rankChip = (rp, cls = "") => { const k = rankOf(rp); return `<span class="rankchip ${cls}" style="--rc:${k.c}"><i class="rc-em">${rankEmblem(rp)}</i>${k.label}</span>`; };
   let rankedGame = false, oppRp = null;
 
   applyLook();
@@ -6210,6 +6435,7 @@
       prof = p; renderWallet();
       if (p && p.equipped && typeof p.equipped === "object") setMyLook(p.equipped);   // the server knows what you wear
       if (typeof renderLookShop === "function") renderLookShop();
+      if (typeof renderLobby === "function") renderLobby();
     }
     const ready = !on ? Promise.resolve(false)
       : rpc("my_profile", { p_name: myName || null }).then(p => { gotProfile(p); return true; })
@@ -6234,7 +6460,7 @@
       box.style.setProperty("--rc", b.c);
       const pct = k => k.cap ? Math.min(100, k.sp / k.cap * 100) : 100;
       box.innerHTML = (up ? `<div class="erk-tag">PROMOTED!</div>` : down ? `<div class="erk-tag">DEMOTED</div>` : "") +
-        `<div class="erk-row"><span class="erk-ic">${(up || down ? a : b).icon}</span><span class="erk-name">${(up || down ? a : b).label}</span>` +
+        `<div class="erk-row"><span class="erk-ic">${rankEmblem(up || down ? from : to)}</span><span class="erk-name">${(up || down ? a : b).label}</span>` +
         `<span class="erk-sp ${d > 0 ? "plus" : "minus"}">${d > 0 ? "+" + d : d < 0 ? "−" + Math.abs(d) : "±0"} SP</span></div>` +
         `<div class="erk-bar"><s style="width:${pct(a)}%"></s></div><div class="erk-txt">${spText(a)}</div>`;
       const bar = box.querySelector(".erk-bar s"), txt = box.querySelector(".erk-txt");
@@ -6242,7 +6468,7 @@
         if (up || down) {                                        // fill to the end (or empty), then switch to the new rank
           bar.style.width = up ? "100%" : "0%";
           setTimeout(() => {
-            box.querySelector(".erk-ic").textContent = b.icon; box.querySelector(".erk-name").textContent = b.label;
+            box.querySelector(".erk-ic").innerHTML = rankEmblem(to); box.querySelector(".erk-name").textContent = b.label;
             bar.style.transition = "none"; bar.style.width = (up ? 0 : 100) + "%"; void bar.offsetWidth; bar.style.transition = "";
             bar.style.width = pct(b) + "%"; txt.textContent = spText(b);
             Sound.play(up ? "reveal" : "lose", up ? 3 : undefined); if (up) shake();
@@ -6260,6 +6486,7 @@
       async buy(slot, id) { gotProfile(await rpc("buy_item", { p_item: slot + "." + id })); },
       mmSearch: ranked => rpc("mm_search", { p_name: myName || null, p_ranked: !!ranked, p_any: BOTMODE }),
       rank: () => prof ? prof.rank_points | 0 : 0,
+      profile: () => prof,
       mmCancel: () => on && prof ? rpc("mm_cancel", {}).catch(() => {}) : Promise.resolve(),
       async equip(slot, id) { gotProfile(await rpc("equip_item", { p_item: slot + "." + id })); },
       makeId: () => Array.from({ length: 16 }, () => "abcdefghijkmnpqrstuvwxyz23456789"[rand(32)]).join(""),
@@ -6323,6 +6550,41 @@
       st.textContent = netError(e);
     }
   }
+  // ---- LOBBY: player card, play menu, ranks page ----
+  function renderLobby() {
+    const rp = Acct.rank(), k = rankOf(rp), card = document.getElementById("pcard");
+    if (!card) return;
+    card.style.setProperty("--rc", k.c);
+    document.getElementById("pcTag").className = "pc-tag ntag tag-" + Look.me.tag;
+    document.getElementById("pcName").textContent = myName || "Captain";
+    document.getElementById("pcIcon").innerHTML = iconHTML(Look.me.icon, "big");
+    document.getElementById("pcEmblem").innerHTML = rankEmblem(rp);
+    document.getElementById("pcRName").textContent = k.label.toUpperCase();
+    document.getElementById("pcBar").style.width = (k.cap ? Math.min(100, k.sp / k.cap * 100) : 100) + "%";
+    document.getElementById("pcSP").textContent = Acct.online() ? spText(k) : Acct.on ? "Connecting…" : "Offline — ranks need internet";
+    const pr = Acct.profile && Acct.profile();
+    document.getElementById("pcStats").innerHTML = pr
+      ? `<span><em><b>${pr.wins}</b>W · <b>${pr.losses}</b>L</em><small>ALL GAMES</small></span><span><em><b>${pr.ranked_wins || 0}</b>W · <b>${pr.ranked_losses || 0}</b>L</em><small>RANKED</small></span>`
+      : `<span><small>PLAY ONLINE TO TRACK YOUR STATS</small></span>`;
+    document.getElementById("pdEmblem").innerHTML = rankEmblem(rp);
+    document.getElementById("pdRank").textContent = k.label + " · " + spText(k);
+  }
+  function renderRanks() {
+    const mine = rankOf(Acct.rank()).t;
+    document.getElementById("rkGrid").innerHTML = TIERS.map((T, t) => {
+      const info = t < 7 ? "3 divisions · 100 SP each" : t === 7 ? "500 SP to Admiral" : "The very top · SP keeps counting";
+      const from = t < 7 ? t * 300 : t === 7 ? 2100 : 2600;
+      return `<div class="rk-item${t === mine ? " me" : ""}" style="--rc:${T.c}"><div class="rk-em">${emblemSVG(t, t < 7 ? 3 : 0)}</div>` +
+             `<div class="rk-name">${T.name.toUpperCase()}</div><div class="rk-info">${info}</div><div class="rk-from">from ${from} SP total</div>` +
+             (t === mine ? `<div class="rk-you">YOU</div>` : "") + `</div>`;
+    }).join("");
+  }
+  document.querySelector('[data-go="ranks"]').onclick = () => { renderRanks(); showMenu("menuRanks"); };
+  document.querySelector('[data-go="play"]').onclick = e => { e.stopPropagation(); renderLobby(); document.getElementById("playDrop").classList.toggle("open"); Sound.play("select"); };
+  document.addEventListener("click", e => { if (!e.target.closest("#playDrop, [data-go='play']")) document.getElementById("playDrop").classList.remove("open"); });
+  document.getElementById("pcTag").onclick = () => askName(() => showMenu("menuMain"), true);
+  renderLobby();
+
   // ---- QUICK MATCH: wait in a queue on the server; the next player to search gets paired with you ----
   const QM = { on: false, timer: 0, clock: 0, t0: 0, phase: "" };
   async function stopQuick() {
@@ -6384,7 +6646,7 @@
       try {
         await Net.open(room, false);
         mode = "mp";
-        Net.send({ t: "hello", name: myName, uid: Acct.uid(), bot: BOTMODE, rp: Acct.rank(), look: { board: Look.me.board, ship: Look.me.ship } });
+        Net.send({ t: "hello", name: myName, uid: Acct.uid(), bot: BOTMODE, rp: Acct.rank(), look: { board: Look.me.board, ship: Look.me.ship, icon: Look.me.icon, tag: Look.me.tag } });
         for (let w = 0; w < 30 && QM.on; w++) {
           await wait(500);
           if (!document.body.classList.contains("in-menu")) { QM.on = false; clearInterval(QM.clock); return true; }
@@ -6454,7 +6716,7 @@
       await Acct.whenReady();
       await Net.open(code, false);
       mode = "mp";
-      Net.send({ t: "hello", name: myName, uid: Acct.uid(), bot: BOTMODE, rp: Acct.rank(), look: { board: Look.me.board, ship: Look.me.ship } });
+      Net.send({ t: "hello", name: myName, uid: Acct.uid(), bot: BOTMODE, rp: Acct.rank(), look: { board: Look.me.board, ship: Look.me.ship, icon: Look.me.icon, tag: Look.me.tag } });
       st.innerHTML = '<span class="dots">Waiting for the host</span>';
     } catch (e) {
       st.textContent = netError(e, true);
@@ -6471,8 +6733,10 @@
   document.getElementById("joinCode").addEventListener("keydown", e => { if (e.key === "Enter") doJoin(); });
 
   // ---- SHOP ----
-  let lookTab = "board", lookConfirm = null, lookBusy = false;
+  let lookTab = "icon", lookConfirm = null, lookBusy = false;
   function lookPreview(slot, it) {
+    if (slot === "icon") return `<div class="lk-iconprev">${iconHTML(it.id)}</div>`;
+    if (slot === "tag") return `<div class="lk-tagprev">${tagHTML(it.id, myName || "Captain")}</div>`;
     if (slot === "ship") return `<div class="lk-ship">${shipSVG(4, it.id).replace('preserveAspectRatio="none"', "")}</div>`;
     if (slot === "board") {
       const d = it.deep || ["#34c4dc", "#1590bd", "#0b5f97", "#063f6c"], rim = it.rim || "#8cc8e4", edge = it.edge || "#d4f1ff";

@@ -470,3 +470,35 @@ revoke all on function public.mm_search(text, boolean, boolean) from public, ano
 grant execute on function public.start_match(text, uuid, boolean) to authenticated;
 grant execute on function public.finish_match(text, boolean, boolean) to authenticated;
 grant execute on function public.mm_search(text, boolean, boolean) to authenticated;
+
+-- =====================================================================
+--  BATTLESHIPS — shop v2: profile icons and name tags (step 5). Safe to run again.
+-- =====================================================================
+create or replace function public.bs_items() returns jsonb language sql immutable as $$
+  select '{
+    "board.toxic": 150, "board.glacier": 150, "board.midnight": 250, "board.royal": 300, "board.lava": 400, "board.gold": 800,
+    "sea.tropical": 120, "sea.arctic": 150, "sea.night": 200, "sea.sunset": 300, "sea.abyss": 400,
+    "ship.navy": 100, "ship.desert": 150, "ship.arctic": 150, "ship.crimson": 250, "ship.stealth": 350, "ship.neon": 500, "ship.gold": 1000,
+    "icon.shark": 100, "icon.compass": 120, "icon.whale": 150, "icon.parrot": 200, "icon.octopus": 250, "icon.trident": 300,
+    "icon.skull": 350, "icon.bomb": 350, "icon.ghost": 400, "icon.dragon": 500, "icon.crown": 800,
+    "tag.ocean": 120, "tag.arctic": 150, "tag.royal": 250, "tag.lava": 300, "tag.neon": 400, "tag.pirate": 450, "tag.gold": 700
+  }'::jsonb
+$$;
+create or replace function public.bs_free_item(p text) returns boolean language sql immutable as $$
+  select p in ('board.classic', 'sea.classic', 'ship.steel', 'icon.anchor', 'tag.classic')
+$$;
+create or replace function public.equip_item(p_item text)
+returns json language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); slot text := split_part(coalesce(p_item, ''), '.', 1);
+begin
+  if me is null then raise exception 'not signed in'; end if;
+  if slot not in ('board', 'sea', 'ship', 'icon', 'tag') then raise exception 'unknown item'; end if;
+  if not bs_free_item(p_item) and not exists (select 1 from owned_items where player = me and item = p_item) then
+    raise exception 'not owned';
+  end if;
+  insert into profiles (id) values (me) on conflict (id) do nothing;
+  update profiles set equipped = equipped || jsonb_build_object(slot, p_item) where id = me;
+  return bs_profile_json(me);
+end $$;
+revoke all on function public.equip_item(text) from public, anon;
+grant execute on function public.equip_item(text) to authenticated;
