@@ -1,0 +1,8 @@
+{
+  "name": "battleships",
+  "productName": "Battleships",
+  "version": "1.0.0",
+  "description": "Battleships",
+  "main": "main.js",
+  "private": true
+}

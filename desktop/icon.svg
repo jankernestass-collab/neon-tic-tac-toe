@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#1d4f86"/><stop offset=".6" stop-color="#0a2346"/><stop offset="1" stop-color="#030b18"/></radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a3"/><stop offset=".5" stop-color="#f2b640"/><stop offset="1" stop-color="#a86a14"/></linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a7fc0"/><stop offset="1" stop-color="#0a2a50"/></linearGradient>
+    <clipPath id="c"><circle cx="256" cy="256" r="216"/></clipPath>
+  </defs>
+  <circle cx="256" cy="256" r="244" fill="url(#gold)"/>
+  <circle cx="256" cy="256" r="226" fill="#061226"/>
+  <circle cx="256" cy="256" r="216" fill="url(#bg)"/>
+  <g clip-path="url(#c)">
+    <circle cx="352" cy="150" r="34" fill="#fff4cf" opacity=".9"/>
+    <rect x="0" y="300" width="512" height="220" fill="url(#sea)"/>
+    <path d="M0 312 q32 -10 64 0 t64 0 t64 0 t64 0 t64 0 t64 0 t64 0 t64 0" fill="none" stroke="#9fe0ff" stroke-opacity=".5" stroke-width="4"/>
+    <g fill="#08101c">
+      <path d="M70 300 L96 336 L410 336 L446 300 Z"/>
+      <path d="M118 300 V280 H200 V258 H246 V214 H262 V258 H290 V280 H376 V300 Z"/>
+      <rect x="251" y="170" width="6" height="46"/><rect x="232" y="184" width="44" height="4"/>
+      <path d="M300 282 L350 276 L350 282 L300 288 Z M150 282 L100 278 L100 284 L150 288 Z"/>
+    </g>
+    <circle cx="254" cy="170" r="4" fill="#ff5a3c"/>
+  </g>
+  <g stroke="#ff4a3a" stroke-width="10" fill="none" opacity=".95">
+    <circle cx="256" cy="256" r="150" stroke-dasharray="70 48" />
+  </g>
+  <g stroke="#ff4a3a" stroke-width="10" stroke-linecap="round">
+    <line x1="256" y1="70" x2="256" y2="126"/><line x1="256" y1="386" x2="256" y2="442"/>
+    <line x1="70" y1="256" x2="126" y2="256"/><line x1="386" y1="256" x2="442" y2="256"/>
+  </g>
+</svg>

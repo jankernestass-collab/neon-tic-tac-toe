@@ -2311,7 +2311,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 87</div>
+  <div class="buildtag">build 88</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -2463,7 +2463,8 @@
 
       <div class="menu" id="menuQuit">
         <div class="m-title">THANKS FOR PLAYING!</div>
-        <div class="m-status">You can close this tab any time — see you on the high seas. ⚓</div>
+        <div class="m-status" id="quitText">You can close this tab any time — see you on the high seas. ⚓</div>
+        <button class="mbtn" id="quitApp" style="display:none">QUIT GAME</button>
         <button class="mbtn small" data-back="1">BACK TO MENU</button>
       </div>
     </div>
@@ -6979,6 +6980,10 @@
   document.getElementById("setFlat").onchange = e => { settings.flat = e.target.checked; applySettings(); };
   document.getElementById("setShake").onchange = e => { settings.shake = e.target.checked; applySettings(); };
   document.querySelector('[data-go="quit"]').onclick = () => showMenu("menuQuit");
+  if (window.desktop) {
+    document.getElementById("quitText").textContent = "See you on the high seas. ⚓";
+    const q = document.getElementById("quitApp"); q.style.display = ""; q.onclick = () => window.desktop.quit();
+  }
   document.querySelectorAll(".home [data-back]").forEach(b => b.onclick = async () => {
     if (b.dataset.back === "cancel-host") { await Net.close(); mode = "bot"; }
     if (b.dataset.back === "cancel-quick") { await stopQuick(); mode = "bot"; }
@@ -7044,7 +7049,11 @@
   const fsb = document.getElementById("fsbtn"), tip = document.getElementById("fstip");
   const canFs = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
   const isFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
-  fsb.onclick = e => {
+  const DESK = window.desktop || null;          // the desktop (Steam) app: its window does full screen, and QUIT closes the game
+  if (DESK) {
+    fsb.onclick = e => { e.stopPropagation(); DESK.toggleFullscreen(); };
+    DESK.onFullscreen(on => { fsb.textContent = on ? "🗗" : "⛶"; setTimeout(() => { try { fitCamera(); } catch (x) {} }, 300); });
+  } else fsb.onclick = e => {
     e.stopPropagation();
     if (!canFs) { tip.classList.toggle("show"); setTimeout(() => tip.classList.remove("show"), 7000); return; }
     if (isFs()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
