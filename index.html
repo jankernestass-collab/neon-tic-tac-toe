@@ -1719,6 +1719,33 @@
   }
 
   /* ---- v52: phones — much cheaper boards to redraw while zooming / moving ---- */
+  /* ---- v91: Power Points + END TURN ---- */
+  .ppbar { position: absolute; right: calc(50% + 100px); top: -46px; white-space: nowrap; display: none; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; border-radius: 12px;
+    background: linear-gradient(180deg, #0c2f5aee, #04162cf0); border: 1px solid #7fd8ff88; box-shadow: 0 6px 16px #0008, inset 0 1px 0 #ffffff22; }
+  .ppbar.show { display: flex; }
+  .ppbar b { font: 1.35rem "Black Ops One", sans-serif; color: #bff0ff; text-shadow: 0 0 10px #4cc3ff; min-width: 18px; text-align: center; }
+  .ppbar .pp-l { font-size: .62rem; letter-spacing: 2px; color: #8fcfee; margin-right: 2px; }
+  .pp-gems { display: flex; gap: 4px; }
+  .pp-gems i { width: 13px; height: 13px; transform: rotate(45deg); border-radius: 3px; background: #0a2440; border: 1px solid #3d7fae; transition: background .25s, box-shadow .25s; }
+  .pp-gems i.on { background: radial-gradient(circle at 35% 30%, #e8fbff, #4cc9ff 45%, #1677c4); border-color: #bff0ff; box-shadow: 0 0 8px #4cc9ffaa; }
+  .pp-gems i.bonus { background: radial-gradient(circle at 35% 30%, #fff8d6, #ffc93c 45%, #c7840e); border-color: #ffe9a3; box-shadow: 0 0 8px #ffc93caa; }
+  .pp-gems i.lock { opacity: .55; border-style: dashed; border-color: #6aa6cf; }
+  .endturn { position: absolute; left: calc(50% + 100px); top: -50px; white-space: nowrap; display: none; cursor: pointer; padding: 9px 20px; border-radius: 12px; font: 1rem "Black Ops One", sans-serif; letter-spacing: 2px;
+    color: #fff; background: linear-gradient(180deg, #ffb347, #e0701c); border: 1px solid #ffe2b0; box-shadow: 0 6px 16px #0008, inset 0 1px 0 #ffffffaa; transition: transform .15s, filter .15s; }
+  .endturn.show { display: block; }
+  .endturn:hover:not(:disabled) { transform: translateY(-2px) scale(1.04); filter: brightness(1.1); }
+  .endturn:active:not(:disabled) { transform: scale(.95); }
+  .endturn:disabled { filter: grayscale(1) brightness(.6); cursor: default; }
+  .endturn.ready { animation: endPulse 1.2s ease-in-out infinite; }
+  @keyframes endPulse { 50% { box-shadow: 0 0 26px #ffb347, inset 0 1px 0 #ffffffaa; transform: scale(1.06); } }
+  .gcard .gc-cost { position: absolute; left: 5px; top: 5px; z-index: 3; width: 26px; height: 26px; filter: none !important; display: grid; place-items: center;
+    font: .95rem "Black Ops One", sans-serif; color: #fff; text-shadow: 0 1px 2px #000; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #c8f2ff, #2a9de0 55%, #0d4f8a); border: 2px solid #e6f8ff; box-shadow: 0 2px 6px #0009; }
+  .modepill.basic.used { opacity: .55; filter: grayscale(.6); }
+  body.touch > .ppbar { position: fixed; right: auto; left: 8px; top: auto; bottom: 70px; z-index: 40; padding: 4px 9px; gap: 5px; }
+  body.touch > .ppbar b { font-size: 1rem; } body.touch > .ppbar .pp-gems i { width: 10px; height: 10px; }
+  body.touch > .endturn { position: fixed; left: auto; right: 8px; top: auto; bottom: 118px; z-index: 40; padding: 8px 14px; font-size: .85rem; }
+
   .slot .ultwait { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 4; pointer-events: none; white-space: nowrap;
     background: #1a1040ee; color: #ffe45c; border: 1px solid #ffe45c66; border-radius: 6px; padding: 2px 6px; font-size: .6rem; letter-spacing: 1px; }
 
@@ -2271,6 +2298,8 @@
   <div class="turnbar" id="turnbar"><div class="who" id="who"></div><div class="log" id="log"></div></div>
 
   <div class="panel">
+    <div class="ppbar" id="ppbar"></div>
+    <button class="endturn" id="endTurn">END TURN</button>
     <h2 id="panelTitle">PLACE SHIPS</h2>
     <div id="panelBody"></div>
     <div class="rotate-hint" id="panelHint"></div>
@@ -2314,7 +2343,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 90</div>
+  <div class="buildtag">build 91</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -2483,7 +2512,7 @@
 
 <script>
   const N = 40;                                 // board is N × N squares (both players must have the same)
-  const PROTO = N + "-r90";                     // board size + rules version: both players must match
+  const PROTO = N + "-r91";                     // board size + rules version: both players must match
   // phones get a flat top-down view: tilted 3D boards make phone browsers (iPhone Safari) run out of memory
   const PHONE = matchMedia("(pointer: coarse)").matches;
   let flatView = false;                         // Settings → Flat view
@@ -2652,6 +2681,17 @@
   const FLEET_DEF = FLEET.map(f => [f.size, f.count]);
   const FLEET_TOTAL = FLEET.reduce((t, f) => t + f.count, 0);
   const MAX_CHARGE = 4;          // 4 charges = one card pick
+  // POWER POINTS: every card costs PP. Max PP grows by 1 each turn up to 6; up to 3 unused PP carry over to the next turn.
+  const PP_MAX = 6, PP_CARRY = 3;
+  const COST = {
+    satellite: 1, plunder: 1, depth: 2, broadside: 2, supply: 1, smoke: 1, gamble: 2, pickpocket: 1, volley: 1, net: 1, firecracker: 1, spyglass: 1, sandbags: 1,
+    scan: 2, torpedo: 2, recon: 2, cluster: 3, repair: 2, shield: 2, airstrike: 3, sabotage: 2, decoy: 2, armor: 2, cross: 2, chain: 2, evade: 2, jammer: 2, move: 1, stealam: 1,
+    aoe: 3, flare: 3, homing: 3, double: 2, barrage: 4, irondome: 3, mines: 2, rush: 0, cardthief: 2, stealpro: 2,
+    nuke: 6, kraken: 4, rocket: 5, heist: 3, carpet: 5,
+    orbital: 6, tempest: 6, mutiny: 4,
+  };
+  const cardCost = k => COST[k] !== undefined ? COST[k] : 2;
+  function spendPP(A, key) { A.pp = Math.max(0, (A.pp || 0) - cardCost(key)); }
   const CHARGE_CAP = 999;        // extra charges carry over
   const HIT_CHARGE_MAX = 3;      // one shot or card earns at most +3 charges from hits
   let actionCharge = 0;
@@ -2705,7 +2745,7 @@
     heist:     { name: "Heist",         icon: "💼", type: "tactic", desc: "Steal half of the enemy's gold", target: "none" },
     cardthief: { name: "Card Thief",    icon: "🧲", type: "tactic", desc: "Steal a random card from the enemy's hand", target: "none" },
     jammer:    { name: "Jammer",        icon: "📵", type: "tactic", desc: "Destroy a random card in the enemy's hand", target: "none" },
-    rush:      { name: "Card Rush",     icon: "🃏", type: "tactic", desc: "Play 2 more cards this turn", target: "none" },
+    rush:      { name: "Card Rush",     icon: "🃏", type: "tactic", desc: "Get +2 PP this turn", target: "none" },
     rocket:    { name: "Rocket Strike", icon: "🚀", type: "attack", desc: "Blast a 7×7 area — but 13% chance it misfires onto your own fleet", target: "enemy" },
     kraken:    { name: "KRAKEN",        icon: "🐙", type: "attack", desc: "5 random 2×2 grabs — at least one lands on a ship", target: "none" },
     flare:   { name: "Flare",        icon: "🔦", type: "intel",  desc: "Reveal one whole hidden enemy ship",       target: "none" },
@@ -2739,6 +2779,7 @@
   };
   Object.entries(ULT).forEach(([k, u]) => { CARDS[k] = { name: u.name, icon: u.icon, type: u.type, desc: u.desc, target: u.target }; });
   const isUlt = k => !!ULT[k];
+  Object.values(sides).forEach(sd => Object.assign(sd, { pp: 0, ppMax: 0, shotsLeft: 0 }));
   const ULT_UNLOCK = 15;                       // the ULTIMATE panel opens on your 15th turn
   const ULT_WAIT = 2;                          // a forged Ultimate can be played 2 turns after it was forged
   const ultWait = (sd, k) => isUlt(k) ? Math.max(0, ((sd.ultReady || {})[k] || 0) - (sd.turns || 0)) : 0;
@@ -2765,7 +2806,7 @@
     haggler:    { name: "Haggler",        icon: "🏷️", type: "tactic" },
     lucky:      { name: "Lucky Charm",    icon: "🍀", type: "intel" },
   };
-  const PASSIVE_MAX = 5;                         // 5 tiers each
+  const PASSIVE_MAX = 3;                         // 3 tiers each
   const PASSIVE_TURNS = { 1: 5, 2: 5, 3: 6, 4: 6, 5: 7 };    // turns to wait for each tier
   const passiveTier = sd => Math.min(...Object.keys(PASSIVES).map(k => level(sd, k)));    // what everyone is at now
   const passiveWait = sd => PASSIVE_TURNS[passiveTier(sd) + 1] || 0;
@@ -2851,7 +2892,7 @@
       case "plunder": return `Get ${v} gold right away`;
       case "supply": return `Get ${v} charges right away`;
       case "recon": return v === 1 ? "Reveal enemy ships in a whole column" : `Reveal enemy ships in ${v} whole columns`;
-      case "double": return `Fire ${v} basic shots this turn (no cards until they're done)`;
+      case "double": return `+${v - 1} basic shot${v > 2 ? "s" : ""} this turn`;
       case "nuke": return `Obliterate a ${sq(v)} area`;
       case "sabotage": return `Enemy loses 2 charges · steal ${v} of their gold`;
       case "gamble": return `50% chance: blast a ${sq(v)} area · 50%: nothing`;
@@ -3495,15 +3536,9 @@
   const revealedShips = sd => alive(sd).filter(sh => sh.hits.size > 0 || sh.cells.some(j => isRevealed(sd, j)));
   const canMoveTo = (sd, ship, list) => fits(sd, list, ship.id) && list.every(j => ship.cells.includes(j) || !shotAt(sd, j));
 
-  // Card Rush: the next 2 cards don't end your turn. Double Shot: fire its shots (no more cards until they're done).
-  function cardEndsTurn(A, key) {
-    if (key === "double") { A.cardsLeft = 0; A.shotsOnly = true; return false; }
-    if (A.cardsLeft > 0) { A.cardsLeft--; return A.cardsLeft === 0; }
-    if (key === "rush") { A.cardsLeft = 2; return false; }
-    return true;
-  }
+  // with Power Points, playing a card never ends your turn: END TURN (or the clock) does
   function canUse(sd, key) {
-    if (sd.shotsOnly) return false;                     // Double Shot: shoot first
+    if (cardCost(key) > (sd.pp || 0)) return false;     // not enough Power Points
     if (ultWait(sd, key)) return false;                 // a freshly forged Ultimate is still charging up
     if (key === "move" || key === "armor" || key === "sandbags") return alive(sd).length > 0;
     if (key === "repair") return alive(sd).some(s => s.hits.size > 0);
@@ -3785,7 +3820,8 @@
     if (key === "rush") {
       Sound.play("full");
       await wait(400);
-      return `${who}: ${name} — ${A === sides.me ? "play 2 more cards this turn!" : "the enemy can play 2 more cards!"}`;
+      A.pp = (A.pp || 0) + 2; if (A === sides.me) renderPP();
+      return `${who}: ${name} — +2 PP this turn!`;
     }
 
     if (key === "orbital") {                                    // a whole row + a whole column
@@ -4013,9 +4049,9 @@
       return `${who}: ${name} — revealed ${shown.map(sh => "a " + sh.size + "-square ship").join(" and ")}`;
     }
     if (key === "double") {
-      A.extraShots += val(A, "double") - 1;
+      A.shotsLeft = (A.shotsLeft || 0) + val(A, "double") - 1;
       Sound.play("full");
-      return `${who}: ${name} — ${val(A, "double")} shots this turn!`;
+      return `${who}: ${name} — +${val(A, "double") - 1} basic shot this turn!`;
     }
     if (key === "plunder") {
       A.gold += val(A, "plunder");
@@ -4313,6 +4349,10 @@
     const income = TURN_INCOME + val(sd, "warchest");
     sd.gold += income; stats[sd.name].gold += income;   // same on both screens in multiplayer
     sd.turns = (sd.turns || 0) + 1;
+    const leftPP = Math.min(PP_CARRY, sd.pp || 0);                       // up to 3 unused PP carry over
+    sd.ppMax = Math.min(PP_MAX, (sd.ppMax || 0) + 1);
+    sd.pp = sd.ppMax + leftPP;
+    sd.shotsLeft = 1;                                                    // one free basic shot per turn
     if (!sd.offers || sd.turns % RESTOCK_TURNS === 1) rollOffers(sd);   // the shop restocks every 2 turns
     sd.rerolls = 0;                                                      // reroll price goes back to 10 each turn
     const oc = val(sd, "overcharge");
@@ -4371,17 +4411,24 @@
 
   // my actions --------------------------------------------------------
   async function myShot(j) {
+    if (!(sides.me.shotsLeft > 0)) return;
+    sides.me.shotsLeft--;
     busy = true; clearAim(); renderPanel(); renderUpgrades();
     if (mode === "mp") Net.send({ t: "act", a: "shot", j });
     setLog(await shoot(sides.me, j));
     if (checkOver()) return;
-    if (sides.me.extraShots > 0) {
-      sides.me.extraShots--; busy = false;
-      renderPanel(); renderUpgrades(); refreshHover();
-      return;
-    }
-    await wait(700);
-    nextTurn("bot");
+    busy = false;
+    renderPanel(); renderUpgrades(); refreshHover();
+  }
+  // END TURN: hand the turn to the other side
+  async function myEndTurn() {
+    if (phase !== "battle" || whose !== "me" || busy) return;
+    if (sides.me.inv.length > handMax(sides.me)) { setLog("Too many cards — sell some first"); Sound.play("deny"); nudgeHand(); return; }
+    busy = true; active = -1; moving = null; clearAim(); clearPick(); closeShop();
+    Sound.play("select"); renderPanel(); renderUpgrades();
+    if (mode === "mp") Net.send({ t: "act", a: "end" });
+    await wait(300);
+    if (phase === "battle") nextTurn("bot");
   }
   // the played card flies from your hand to the middle of the screen, flares up, then its effect starts
   async function flyCard(key, rect) {
@@ -4406,7 +4453,7 @@
     const key = sides.me.inv[idx];
     const srcEl = document.querySelector(`.hand .slot[data-k="${idx}"] .gcard`), srcRect = srcEl ? srcEl.getBoundingClientRect() : null;
     busy = true; active = -1; moving = null; clearAim(); clearPick();
-    sides.me.inv.splice(idx, 1);
+    sides.me.inv.splice(idx, 1); spendPP(sides.me, key);
     stats.me.cards++; myPlayed.push(key);
     renderPanel();
     const seed = newSeed();
@@ -4414,16 +4461,29 @@
     await flyCard(key, srcRect);
     setLog(await playSeeded(sides.me, key, opts, seed));
     if (checkOver()) return;
-    if (!cardEndsTurn(sides.me, key)) {      // Double Shot / Card Rush: your turn keeps going
-      busy = false;
-      renderPanel(); renderUpgrades(); refreshHover();
-      return;
-    }
-    await wait(700);
-    nextTurn("bot");                         // playing a card uses your turn
+    busy = false;                            // your turn keeps going: more cards, your shot, then END TURN
+    renderPanel(); renderUpgrades(); refreshHover();
   }
 
   // charges / draw pop-up -------------------------------------------------
+  // Power Points bar (left above the cards) + END TURN button (right)
+  function renderPP() {
+    const bar = document.getElementById("ppbar"), et = document.getElementById("endTurn"), me = sides.me;
+    if (document.body.classList.contains("touch") && bar.parentNode !== document.body) { document.body.appendChild(bar); document.body.appendChild(et); }   // phones: pinned to the screen edges
+    const on = phase === "battle";
+    bar.classList.toggle("show", on); et.classList.toggle("show", on);
+    if (!on) return;
+    const pp = me.pp || 0, mx = me.ppMax || 0, extra = Math.max(0, pp - mx);
+    let g = "";
+    for (let k = 0; k < PP_MAX; k++) g += `<i class="${k >= mx ? "lock" : k < Math.min(pp, mx) ? "on" : ""}"></i>`;
+    for (let k = 0; k < extra; k++) g += `<i class="on bonus"></i>`;
+    bar.innerHTML = `<b>${pp}</b><span class="pp-l">PP</span><div class="pp-gems">${g}</div>`;
+    bar.title = `Power Points: ${pp} (max ${mx} this turn, grows to ${PP_MAX}) · up to ${PP_CARRY} unused PP carry over`;
+    const mine = whose === "me" && !busy;
+    et.disabled = !mine;
+    const canPlay = me.inv.some(k => canUse(me, k));
+    et.classList.toggle("ready", mine && !(me.shotsLeft > 0) && !canPlay);
+  }
   function renderCharges() {
     const c = sides.me.charge;
     document.getElementById("chargeVal").innerHTML = c > MAX_CHARGE ? `${MAX_CHARGE}<small class="extra">+${c - MAX_CHARGE}</small>` : c;
@@ -4439,7 +4499,7 @@
     const rar = rarityOf(key);
     const bp = sd === sides.me && sides.me.bp && !isUlt(key) && bpCanAdd(sides.me, key)
       ? `<div class="gc-bp" title="Needed for your ${ULT[sides.me.bp.key].name}">${ULT[sides.me.bp.key].icon}</div>` : "";
-    return `<div class="gcard ${c.type} r-${rar}">${bp}<div class="gc-rar">${rar === "ultimate" ? "ULTIMATE" : RARITY[rar].label}</div><div class="gc-name">${c.name}</div><div class="gc-art">${c.icon}</div>` +
+    return `<div class="gcard ${c.type} r-${rar}">${bp}<div class="gc-cost" title="Costs ${cardCost(key)} PP">${cardCost(key)}</div><div class="gc-rar">${rar === "ultimate" ? "ULTIMATE" : RARITY[rar].label}</div><div class="gc-name">${c.name}</div><div class="gc-art">${c.icon}</div>` +
            `<div class="gc-type">${c.type.toUpperCase()}${UPGRADES[key] && level(sd, key) ? " · LV " + (level(sd, key) + 1) : ""}</div>` +
            `<div class="gc-text${txtCls(cardDesc(sd, key))}">${cardDesc(sd, key)}</div></div>`;
   };
@@ -4470,6 +4530,7 @@
     setTimeout(() => el.remove(), 600);
     await wait(250);
   }
+  document.getElementById("endTurn").onclick = e => { e.stopPropagation(); myEndTurn(); };
   document.getElementById("shopClose").onclick = closeShop;
   document.querySelectorAll(".shop-tabs button").forEach(b => b.onclick = () => { shopTab = b.dataset.tab; Sound.play("select"); renderShop(); });
   document.getElementById("shop").addEventListener("mousedown", e => { if (e.target.id === "shop") closeShop(); });
@@ -4631,7 +4692,7 @@
 
   // shop -----------------------------------------------------------------
   const PRICE = { common: 30, rare: 60, epic: 120, legendary: 220 };
-  const HAND_MAX = 3;                                       // most cards you can hold (Deep Pockets adds more)
+  const HAND_MAX = 5;                                       // most cards you can hold (Deep Pockets adds more)
   const handMax = sd => HAND_MAX + val(sd, "pockets");
   // selling gives back half of what the card costs in the shop now (legendaries cost more each time you buy one) — commons only a fifth
   const SELL_SHARE = { common: 0.2, rare: 0.5, epic: 0.5, legendary: 0.5 };
@@ -4974,6 +5035,7 @@
     }
     trimHand(A);
     if (A.blacked) {                                           // blacked out: no cards, no shop — just a blind shot
+      A.shotsLeft = 0;
       setLog(await shoot(A, randomUnshot()));
       if (checkOver()) return;
       await wait(700); nextTurn("me"); return;
@@ -5000,14 +5062,38 @@
       if (k) { if (k === A.saveFor) A.saveFor = null; A.gold -= costOf(k); offerOf(k).sold = true; noteBuy(A, k); A.inv.push(k); trimHand(A); setLog("Enemy bought a card from the shop"); await wait(600); }
     }
     trimHand(A);
-    // maybe play a card first
+    // spend Power Points: play cards while it can afford a good one
+    for (let plays = 0; plays < 8; plays++) {
+      const { idx, opts } = botChoose(A, smart);
+      if (idx < 0) break;
+      if (botLevel === "easy" && !isUlt(A.inv[idx]) && Math.random() < 0.5) break;          // easy bots often forget their cards
+      const key = A.inv.splice(idx, 1)[0];
+      spendPP(A, key); renderFleet();
+      await showEnemyCard(key);
+      setLog(await playCard(A, key, opts));
+      if (checkOver()) return;
+      await wait(600);
+    }
+    // then its free shot(s)
+    while (A.shotsLeft > 0) {
+      A.shotsLeft--;
+      const t = Math.random() < smart ? botTarget() : -1;
+      setLog(await shoot(A, t >= 0 ? t : randomUnshot()));
+      if (checkOver()) return;
+      await wait(500);
+    }
+    await wait(400);
+    nextTurn("me");
+  }
+  // the bot's choice of the next card to play (only cards it can pay for)
+  function botChoose(A, smart) {
     const hot = Math.random() < smart ? botTarget() : -1;
     const badly = alive(A).find(s => s.hits.size > 0 && s.hits.size >= s.size / 2);
     const damaged = alive(A).sort((a, b) => b.hits.size - a.hits.size).find(s => s.hits.size > 0);
-    const pick = k => A.inv.indexOf(k);
+    const pick = k => { const i = A.inv.indexOf(k); return i >= 0 && canUse(A, k) ? i : -1; };
     let idx = -1, opts = null;
     const damagedAny = alive(A).filter(s => s.hits.size > 0).sort((a, b) => b.hits.size - a.hits.size)[0];
-    const ultK = A.inv.find(k => isUlt(k) && !ultWait(A, k));
+    const ultK = A.inv.find(k => isUlt(k) && canUse(A, k));
     if (ultK) { idx = pick(ultK); opts = ultK === "orbital" ? { at: hot >= 0 ? hot : randomUnshot() } : {}; }
     else if (pick("repair") >= 0 && badly) { idx = pick("repair"); opts = { ship: badly }; }
     else if (pick("plunder") >= 0) { idx = pick("plunder"); opts = {}; }
@@ -5044,7 +5130,7 @@
       if (opts) idx = pick("decoy");
     }
     if (idx < 0) {
-      if (pick("rush") >= 0 && A.inv.length >= 3 && !(A.cardsLeft > 0)) { idx = pick("rush"); opts = {}; }
+      if (pick("rush") >= 0 && A.inv.length >= 2) { idx = pick("rush"); opts = {}; }
       if (idx < 0) for (const k of ["kraken", "chain", "barrage", "carpet", "cross", "airstrike", "gamble", "depth", "broadside", "satellite", "recon", "supply", "sabotage"]) {
         if (pick(k) < 0) continue;
         if ((k === "satellite" || k === "recon") && hot >= 0) continue;
@@ -5052,7 +5138,7 @@
       }
     }
     if (idx < 0 && A.inv.length > 3) {
-      const k = A.inv.find(c => CARDS[c].target === "none" || c === "irondome");
+      const k = A.inv.find(c => (CARDS[c].target === "none" || c === "irondome") && canUse(A, c));
       if (k) { idx = pick(k); opts = {}; }
     }
     if (idx < 0 && damagedAny && pick("move") >= 0) {
@@ -5062,27 +5148,8 @@
       }
       if (opts) idx = pick("move");
     }
-    if (idx >= 0 && botLevel === "easy" && !isUlt(A.inv[idx]) && Math.random() < 0.5) idx = -1;           // easy bots often forget their cards
-    if (idx >= 0) {
-      const key = A.inv.splice(idx, 1)[0];
-      await showEnemyCard(key);
-      setLog(await playCard(A, key, opts));
-      if (checkOver()) return;
-      await wait(700);
-      if (!cardEndsTurn(A, key)) { if (key !== "double") return botTurn(); }    // Card Rush: keep playing cards
-      else { nextTurn("me"); return; }
-    }
-    // then fire one shot
-    do {
-      const t = Math.random() < smart ? botTarget() : -1;
-      setLog(await shoot(A, t >= 0 ? t : randomUnshot()));
-      if (checkOver()) return;
-      if (A.extraShots > 0) await wait(500);
-    } while (A.extraShots-- > 0);
-    await wait(700);
-    nextTurn("me");
+    return { idx, opts };
   }
-
   // =====================================================================
   //  BOTTOM PANEL
   // =====================================================================
@@ -5185,7 +5252,7 @@
       keys.map(k => {
         const lv = level(me, k);
         return `<div class="ptile ${lv ? "on" : "off"}${pop === k ? " pop" : ""}" data-k="${k}"><div class="pt-icon">${PASSIVES[k].icon}</div><div class="pt-name">${PASSIVES[k].name}</div>` +
-               `<div class="pt-pips">${[1, 2, 3, 4, 5].map(n => `<i class="${n <= lv ? "on" : ""}"></i>`).join("")}</div></div>`;
+               `<div class="pt-pips">${Array.from({ length: PASSIVE_MAX }, (_, n) => n + 1).map(n => `<i class="${n <= lv ? "on" : ""}"></i>`).join("")}</div></div>`;
       }).join("") + `</div>` +
       `<div class="pas-next">${allMax ? "Every passive is at tier 5" : tier === 0 ? `Every ${every} turns: a new passive` : `Every ${every} turns: a tier ${tier + 1} upgrade`}</div>`;
     renderUlt();
@@ -5203,6 +5270,7 @@
   function hidePreview() { document.getElementById("cardPreview").classList.remove("show"); }
   const placeCounts = {};
   function renderPanel() {
+    renderPP();
     hidePreview();
     panelBody.innerHTML = "";
     if (phase === "place") {
@@ -5257,7 +5325,7 @@
     if (phase === "battle" && whose === "me" && !over) {
       if (armed) modeHTML = `<div class="modepill card r-${rarityOf(inv[active])}"><span class="mp-ic">${CARDS[inv[active]].icon}</span>USING <b>${CARDS[inv[active]].name.toUpperCase()}</b><button class="mp-x" title="Cancel (Esc)">✕</button></div>`;
       else if (sides.me.blacked) modeHTML = `<div class="modepill basic black"><span class="mp-ic">🌑</span><b>BLACKOUT</b><small>basic attacks only · results hidden</small></div>`;
-      else modeHTML = `<div class="modepill basic"><span class="mp-ic">🎯</span><b>BASIC ATTACK</b>${sides.me.shotsOnly ? "<small>Double Shot</small>" : "<small>or pick a card</small>"}</div>`;
+      else modeHTML = `<div class="modepill basic${sides.me.shotsLeft > 0 ? "" : " used"}"><span class="mp-ic">🎯</span><b>FREE SHOT</b><small>${sides.me.shotsLeft > 1 ? sides.me.shotsLeft + " left" : sides.me.shotsLeft ? "once this turn" : "used"}</small></div>`;
     }
     top.innerHTML = over
       ? `<div class="sellbar"><b>SELL CARDS</b><span class="hcount over">${inv.length}/${handMax(sides.me)}</span><small>${mine ? "tap a card to sell it · " : ""}sell ${inv.length - handMax(sides.me)} to keep playing</small></div>`
@@ -5310,9 +5378,7 @@
     else if (whose !== "me") panelHint.textContent = "Enemy is taking its turn…";
     else if (busy) panelHint.textContent = "…";
     else if (over) panelHint.textContent = `Too many cards! Tap a card to sell it — ${inv.length - handMax(sides.me)} to go`;
-    else if (active < 0) panelHint.textContent = sides.me.shotsOnly ? `🎯 Double Shot — fire ${sides.me.extraShots + 1} more shot${sides.me.extraShots ? "s" : ""}` :
-      sides.me.cardsLeft > 0 ? `⚡ Card Rush — play ${sides.me.cardsLeft} more card${sides.me.cardsLeft > 1 ? "s" : ""} (shooting ends your turn)` :
-      "Fire at the enemy zone · or play a card (a card uses your turn)";
+    else if (active < 0) panelHint.textContent = (sides.me.shotsLeft > 0 ? "Fire your free shot · " : "") + "play cards with your PP · then END TURN";
     else {
       const key = inv[active];
       if (key === "repair") panelHint.textContent = "Click one of your damaged ships";
@@ -5400,8 +5466,8 @@
     const key = active >= 0 ? me.inv[active] : null;
     if (zone === "zone2") {
       if (key) cardCells(me, key, i).forEach(j => mark(bot, j, CARDS[key].type === "intel" ? "aim-scan" : "aim"));
-      else shotCells(me, i).forEach(j => j !== i && mark(bot, j, "aim"));
-      mark(bot, i, "aim-c");
+      else if (me.shotsLeft > 0) shotCells(me, i).forEach(j => j !== i && mark(bot, j, "aim"));
+      if (key || me.shotsLeft > 0) mark(bot, i, "aim-c");
     } else if (zone === "zone1" && whose === "me" && !busy) {
       if (key === "repair") {
         const ship = shipAt(me, i);
@@ -5479,6 +5545,7 @@
 
     if (!key) {                                   // plain shot
       if (onZone !== "zone2") return;
+      if (!(me.shotsLeft > 0)) { setLog("You already fired this turn — play cards or press END TURN"); Sound.play("deny"); return; }
       // you may fire at your old hit marks again (a ship might have been repaired) — only misses and sunk ships are off-limits
       const done = j => { const m = sides.bot.marks[j]; if (!m) return false; if (m.kind === "miss") return true; const sh = shipAt(sides.bot, j); return m.kind === "hit" && (!sh || sh.sunk); };
       if (shotCells(me, i).every(done)) { setLog("You already fired there"); return; }
@@ -6261,19 +6328,19 @@
     if (m.a === "shop") { B.gold -= m.cost; if (m.key) { B.inv.push(m.key); noteBuy(B, m.key); } renderFleet(); setLog("Opponent bought a card from the shop"); return; }
     if (m.a === "card") {
       { const i = B.inv.indexOf(m.key); if (i >= 0) B.inv.splice(i, 1); }
+      spendPP(B, m.key); renderFleet();
       await showEnemyCard(m.key);
       setLog(await playSeeded(B, m.key, deserOpts(m.opts || {}, B), m.seed));
-      if (checkOver()) return;
-      if (cardEndsTurn(B, m.key)) { await wait(700); nextTurn("me"); }
+      checkOver();
       return;
     }
     if (m.a === "shot") {
+      B.shotsLeft = Math.max(0, (B.shotsLeft || 0) - 1);
       setLog(await shoot(B, m.j));
-      if (checkOver()) return;
-      if (B.extraShots > 0) { B.extraShots--; return; }
-      await wait(600);
-      nextTurn("me");
+      checkOver();
+      return;
     }
+    if (m.a === "end") { await wait(300); if (phase === "battle") nextTurn("me"); return; }
   }
 
   // =====================================================================
@@ -6871,7 +6938,7 @@
       if (pop.classList.contains("show")) { const f = pop.querySelector(".flip"); if (f) f.click(); return; }   // charges: take a card
       if (sides.me.inv.length > handMax(sides.me)) { sellCard(0); return; }
       botBusy = true;
-      setTimeout(() => { botBusy = false; if (phase === "battle" && whose === "me" && !busy) myShot(botAim()); }, 900 + Math.random() * 900);
+      setTimeout(() => { botBusy = false; if (phase === "battle" && whose === "me" && !busy) { if (sides.me.shotsLeft > 0) myShot(botAim()); else myEndTurn(); } }, 900 + Math.random() * 900);
     }, 400);
   }
 
