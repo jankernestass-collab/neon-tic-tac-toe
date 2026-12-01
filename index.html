@@ -55,8 +55,8 @@
   .zone {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(50, 38px);
-    grid-template-rows: repeat(50, 38px);
+    grid-template-columns: repeat(40, 38px);
+    grid-template-rows: repeat(40, 38px);
     gap: 1px; padding: 10px; border-radius: 16px;
     background:
       linear-gradient(90deg, #0a4d80 1px, transparent 1px) 9px 0 / 39px 39px,
@@ -2311,7 +2311,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 88</div>
+  <div class="buildtag">build 89</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -2479,7 +2479,7 @@
   </div>
 
 <script>
-  const N = 50;
+  const N = 40;                                 // board is N × N squares (both players must have the same)
   // phones get a flat top-down view: tilted 3D boards make phone browsers (iPhone Safari) run out of memory
   const PHONE = matchMedia("(pointer: coarse)").matches;
   let flatView = false;                         // Settings → Flat view
@@ -6199,12 +6199,16 @@
   const deserOpts = (o, sd) => ({ at: o.at, horiz: o.horiz, ship: o.ship !== undefined ? sd.ships[o.ship] : undefined });
 
   Net.onMessage(m => {
+    if ((m.t === "hello" || m.t === "welcome") && m.n !== N) {   // the other player runs an older game with a different board size
+      if (m.t === "hello") Net.send({ t: "bye" });
+      versionMismatch(); return;
+    }
     if (m.t === "hello" && Net.state.isHost) {
       oppName = cleanName(m.name);
       Look.opp = cleanLook(m.look); applyLook();
       const match = Acct.makeId(); Acct.pair(match, m.uid);
       oppIsBot = !!m.bot; oppRp = Number.isFinite(m.rp) ? m.rp : null;
-      Net.send({ t: "welcome", name: myName, uid: Acct.uid(), match, bot: BOTMODE, rp: Acct.rank(), look: { board: Look.me.board, ship: Look.me.ship, icon: Look.me.icon, tag: Look.me.tag } });
+      Net.send({ t: "welcome", n: N, name: myName, uid: Acct.uid(), match, bot: BOTMODE, rp: Acct.rank(), look: { board: Look.me.board, ship: Look.me.ship, icon: Look.me.icon, tag: Look.me.tag } });
       goPlacement();
     }
     else if (m.t === "welcome" && !Net.state.isHost) { oppIsBot = !!m.bot; oppRp = Number.isFinite(m.rp) ? m.rp : null; oppName = cleanName(m.name); Look.opp = cleanLook(m.look); applyLook(); Acct.pair(m.match, m.uid); goPlacement(); }
@@ -6214,6 +6218,15 @@
     else if (m.t === "act") mp.queue = mp.queue.then(() => replay(m)).catch(e => console.error(e));
   });
   Net.onOpponentLeft(() => opponentLeft());
+
+  function versionMismatch() {
+    if (typeof stopQuick === "function") try { stopQuick(); } catch (e) {}
+    phase = "over"; busy = true;
+    const t = document.getElementById("endText");
+    t.textContent = "DIFFERENT GAME VERSION"; t.style.color = "#ffe45c";
+    setLog("You and your opponent have different versions of the game — both of you refresh (or update) and try again");
+    document.getElementById("overlay").style.display = "flex";
+  }
 
   function opponentLeft() {
     if (phase === "over") return;
@@ -6808,7 +6821,7 @@
       try {
         await Net.open(room, false);
         mode = "mp";
-        Net.send({ t: "hello", name: myName, uid: Acct.uid(), bot: BOTMODE, rp: Acct.rank(), look: { board: Look.me.board, ship: Look.me.ship, icon: Look.me.icon, tag: Look.me.tag } });
+        Net.send({ t: "hello", n: N, name: myName, uid: Acct.uid(), bot: BOTMODE, rp: Acct.rank(), look: { board: Look.me.board, ship: Look.me.ship, icon: Look.me.icon, tag: Look.me.tag } });
         for (let w = 0; w < 30 && QM.on; w++) {
           await wait(500);
           if (!document.body.classList.contains("in-menu")) { QM.on = false; clearInterval(QM.clock); return true; }
@@ -6879,7 +6892,7 @@
       await Acct.whenReady();
       await Net.open(code, false);
       mode = "mp";
-      Net.send({ t: "hello", name: myName, uid: Acct.uid(), bot: BOTMODE, rp: Acct.rank(), look: { board: Look.me.board, ship: Look.me.ship, icon: Look.me.icon, tag: Look.me.tag } });
+      Net.send({ t: "hello", n: N, name: myName, uid: Acct.uid(), bot: BOTMODE, rp: Acct.rank(), look: { board: Look.me.board, ship: Look.me.ship, icon: Look.me.icon, tag: Look.me.tag } });
       st.innerHTML = '<span class="dots">Waiting for the host</span>';
     } catch (e) {
       st.textContent = netError(e, true);
