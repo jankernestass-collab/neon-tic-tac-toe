@@ -1719,6 +1719,9 @@
   }
 
   /* ---- v52: phones — much cheaper boards to redraw while zooming / moving ---- */
+  .slot .ultwait { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 4; pointer-events: none; white-space: nowrap;
+    background: #1a1040ee; color: #ffe45c; border: 1px solid #ffe45c66; border-radius: 6px; padding: 2px 6px; font-size: .6rem; letter-spacing: 1px; }
+
   /* =====================================================================
      v86 — lobby scene (night fleet under the moon) + immersive buttons
      ===================================================================== */
@@ -2276,7 +2279,7 @@
   <div class="charges" id="charges">
     <h3>CHARGES</h3>
     <div class="val" id="chargeVal">0</div>
-    <div class="pips" id="pips"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="pips" id="pips"><i></i><i></i><i></i><i></i></div>
     <div class="cta">PICK A CARD!</div>
   </div>
 
@@ -2311,7 +2314,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 89</div>
+  <div class="buildtag">build 90</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -2480,6 +2483,7 @@
 
 <script>
   const N = 40;                                 // board is N × N squares (both players must have the same)
+  const PROTO = N + "-r90";                     // board size + rules version: both players must match
   // phones get a flat top-down view: tilted 3D boards make phone browsers (iPhone Safari) run out of memory
   const PHONE = matchMedia("(pointer: coarse)").matches;
   let flatView = false;                         // Settings → Flat view
@@ -2647,7 +2651,7 @@
                   { size: 3, count: 4 }, { size: 2, count: 5 }, { size: 1, count: 6 } ];
   const FLEET_DEF = FLEET.map(f => [f.size, f.count]);
   const FLEET_TOTAL = FLEET.reduce((t, f) => t + f.count, 0);
-  const MAX_CHARGE = 5;          // 5 charges = one card pick
+  const MAX_CHARGE = 4;          // 4 charges = one card pick
   const CHARGE_CAP = 999;        // extra charges carry over
   const HIT_CHARGE_MAX = 3;      // one shot or card earns at most +3 charges from hits
   let actionCharge = 0;
@@ -2670,22 +2674,22 @@
 
   const CARDS = {
     aoe:     { name: "AOE Strike",   icon: "💥", type: "attack", desc: "Blast a 5×5 area",                         target: "enemy", area: 5 },
-    scan:    { name: "Sonar Scan",   icon: "📡", type: "intel",  desc: "Reveal enemy ships in a 9×9 area",         target: "enemy", area: 9 },
+    scan:    { name: "Sonar Scan",   icon: "📡", type: "intel",  desc: "Reveal enemy ships in a 7×7 area",         target: "enemy", area: 7 },
     torpedo: { name: "Torpedo",      icon: "🌊", type: "attack", desc: "Runs along a row and hits the first ship", target: "row" },
     cluster: { name: "Cluster Bomb", icon: "🎆", type: "attack", desc: "10 random hits in a 7×7 area",             target: "enemy", area: 7 },
     repair:  { name: "Repair",       icon: "🔧", type: "tactic", desc: "Fix all damage on one of your ships",      target: "own" },
     move:    { name: "Move Ship",    icon: "⚓", type: "tactic", desc: "Move one of your ships — not onto squares the enemy already shot", target: "own" },
-    nuke:    { name: "NUKE",         icon: "☢️", type: "attack", desc: "Obliterate an 11×11 area",                target: "enemy", area: 11 },
+    nuke:    { name: "NUKE",         icon: "☢️", type: "attack", desc: "Obliterate a 9×9 area",                   target: "enemy", area: 9 },
     homing:  { name: "Homing Missile", icon: "🧭", type: "attack", desc: "Locks on: marks a 5×5 zone with an enemy ship in it and fires into it", target: "none" },
     depth:     { name: "Depth Charge",  icon: "🛢️", type: "attack", desc: "Blast a 3×3 area",                              target: "enemy" },
     broadside: { name: "Broadside",     icon: "🔱", type: "attack", desc: "5 shells in a row, left to right",              target: "enemy" },
     recon:     { name: "Recon Plane",   icon: "🔭", type: "intel",  desc: "Reveal enemy ships in a whole column",          target: "enemy" },
     supply:    { name: "Supply Drop",   icon: "📦", type: "tactic", desc: "Get 2 charges right away",                      target: "none" },
-    airstrike: { name: "Air Strike",    icon: "🛩️", type: "attack", desc: "A bomber hits 15 squares down a column",        target: "enemy" },
+    airstrike: { name: "Air Strike",    icon: "🛩️", type: "attack", desc: "A bomber hits 12 squares down a column",        target: "enemy" },
     sabotage:  { name: "Sabotage",      icon: "🕵️", type: "tactic", desc: "Enemy loses 2 charges · steal 40 of their gold", target: "none" },
     satellite: { name: "Spy Satellite", icon: "🛰️", type: "intel",  desc: "Scan 3 random 3×3 spots — ships inside them get revealed",     target: "none" },
     barrage:   { name: "Barrage",       icon: "🔥", type: "attack", desc: "3 random 3×3 blasts inside an 11×11 area",      target: "enemy" },
-    carpet:    { name: "Carpet Bomb",   icon: "💣", type: "attack", desc: "Bombers flatten a 3×15 strip",                 target: "enemy" },
+    carpet:    { name: "Carpet Bomb",   icon: "💣", type: "attack", desc: "Bombers flatten a 3×12 strip",                 target: "enemy" },
     gamble:    { name: "Gamble",        icon: "🎲", type: "attack", desc: "50% chance: blast a 5×5 area · 50%: nothing", target: "enemy" },
     cross:     { name: "Cross Strike",  icon: "✚",  type: "attack", desc: "Hits a + shape, 4 squares in every direction", target: "enemy" },
     chain:     { name: "Chain Reaction",icon: "⛓️", type: "attack", desc: "Fire at a square — if it hits a ship, up to 3 squares of that ship blow up", target: "enemy" },
@@ -2702,8 +2706,8 @@
     cardthief: { name: "Card Thief",    icon: "🧲", type: "tactic", desc: "Steal a random card from the enemy's hand", target: "none" },
     jammer:    { name: "Jammer",        icon: "📵", type: "tactic", desc: "Destroy a random card in the enemy's hand", target: "none" },
     rush:      { name: "Card Rush",     icon: "🃏", type: "tactic", desc: "Play 2 more cards this turn", target: "none" },
-    rocket:    { name: "Rocket Strike", icon: "🚀", type: "attack", desc: "Blast a 7×7 area — but 30% chance it misfires onto your own fleet", target: "enemy" },
-    kraken:    { name: "KRAKEN",        icon: "🐙", type: "attack", desc: "A sea monster hits 2 random enemy ships", target: "none" },
+    rocket:    { name: "Rocket Strike", icon: "🚀", type: "attack", desc: "Blast a 7×7 area — but 13% chance it misfires onto your own fleet", target: "enemy" },
+    kraken:    { name: "KRAKEN",        icon: "🐙", type: "attack", desc: "5 random 2×2 grabs — at least one lands on a ship", target: "none" },
     flare:   { name: "Flare",        icon: "🔦", type: "intel",  desc: "Reveal one whole hidden enemy ship",       target: "none" },
     double:  { name: "Double Shot",  icon: "⚡", type: "tactic", desc: "Fire 2 shots this turn",                   target: "none" },
     smoke:     { name: "Smoke Screen",  icon: "🌫️", type: "defense", desc: "Erase everything the enemy has revealed about your ships", target: "none" },
@@ -2728,18 +2732,16 @@
   const ULT = {
     orbital:  { name: "Orbital Laser", icon: "🔆", type: "attack",  target: "enemy", desc: "Burns 3 whole rows and 3 whole columns through one square",
                 recipe: ["volley", "broadside", "torpedo", "airstrike", "recon"] },
-    tempest:  { name: "Tempest",       icon: "🌪️", type: "attack",  target: "none",  desc: "Five 7×7 storms that hunt down enemy ships",
+    tempest:  { name: "Tempest",       icon: "🌪️", type: "attack",  target: "none",  desc: "8 storms hit random 4×4 areas of the enemy zone",
                 recipe: ["net", "depth", "gamble", "cluster", "aoe"] },
     mutiny:   { name: "Mutiny",        icon: "⚔️", type: "tactic",  target: "none",  desc: "Take ALL of the enemy's cards and gold, and drain their charges",
                 recipe: ["pickpocket", "stealam", "jammer", "cardthief", "heist"] },
-    mirror:   { name: "Mirror Wall",   icon: "🪞", type: "defense", target: "none",  desc: "The enemy's next 6 hits on you bounce back onto their own fleet",
-                recipe: ["sandbags", "shield", "armor", "decoy", "irondome"] },
-    blackout: { name: "Blackout",      icon: "🌑", type: "tactic",  target: "none",  desc: "For 3 enemy turns: no cards, no shop, and they can't see what their shots hit",
-                recipe: ["jammer", "smoke", "satellite", "evade", "sabotage"] },
   };
   Object.entries(ULT).forEach(([k, u]) => { CARDS[k] = { name: u.name, icon: u.icon, type: u.type, desc: u.desc, target: u.target }; });
   const isUlt = k => !!ULT[k];
   const ULT_UNLOCK = 15;                       // the ULTIMATE panel opens on your 15th turn
+  const ULT_WAIT = 2;                          // a forged Ultimate can be played 2 turns after it was forged
+  const ultWait = (sd, k) => isUlt(k) ? Math.max(0, ((sd.ultReady || {})[k] || 0) - (sd.turns || 0)) : 0;
 
   // game-logic randomness is seeded per action, so both players' screens stay identical
   let LR = Math.random;
@@ -2776,17 +2778,17 @@
     haggler:   { name: "Haggler",        base: 0,  levels: [{ v: 10 }, { v: 20 }, { v: 30 }, { v: 40 }, { v: 50 }] },
     lucky:     { name: "Lucky Charm",    base: 0,  levels: [{ v: 1 }, { v: 2 }, { v: 3 }, { v: 4 }, { v: 5 }] },
     aoe:       { name: "AOE Strike",     base: 5,  levels: [{ v: 7 }, { v: 9 }] },
-    scan:      { name: "Sonar Scan",     base: 9,  levels: [{ v: 11 }, { v: 13 }] },
+    scan:      { name: "Sonar Scan",     base: 7,  levels: [{ v: 9 }, { v: 11 }] },
     cluster:   { name: "Cluster Bomb",   base: 10, levels: [{ v: 15 }, { v: 20 }] },
     torpedo:   { name: "Torpedo",        base: 1,  levels: [{ v: 2 }, { v: 3 }] },
     repair:    { name: "Repair",         base: 1,  levels: [{ v: 2 }] },
     depth:     { name: "Depth Charge",   base: 3,  levels: [{ v: 5 }] },
     broadside: { name: "Broadside",      base: 5,  levels: [{ v: 7 }, { v: 9 }] },
-    airstrike: { name: "Air Strike",     base: 15, levels: [{ v: 21 }, { v: 27 }] },
-    carpet:    { name: "Carpet Bomb",    base: 15, levels: [{ v: 19 }, { v: 23 }] },
+    airstrike: { name: "Air Strike",     base: 12, levels: [{ v: 16 }, { v: 20 }] },
+    carpet:    { name: "Carpet Bomb",    base: 12, levels: [{ v: 15 }, { v: 18 }] },
     barrage:   { name: "Barrage",        base: 3,  levels: [{ v: 4 }, { v: 5 }] },
     homing:    { name: "Homing Missile", base: 1,  levels: [{ v: 2 }, { v: 3 }] },
-    kraken:    { name: "KRAKEN",         base: 2,  levels: [{ v: 3 }] },
+    kraken:    { name: "KRAKEN",         base: 5,  levels: [{ v: 7 }] },
     shield:    { name: "Shield",         base: 5,  levels: [{ v: 7 }, { v: 9 }] },
     mines:     { name: "Sea Mines",      base: 5,  levels: [{ v: 7 }] },
     armor:     { name: "Armor Plating",  base: 2,  levels: [{ v: 3 }, { v: 4 }] },
@@ -2796,7 +2798,7 @@
     supply:    { name: "Supply Drop",    base: 2,  levels: [{ v: 3 }] },
     recon:     { name: "Recon Plane",    base: 1,  levels: [{ v: 3 }] },
     double:    { name: "Double Shot",    base: 2,  levels: [{ v: 3 }] },
-    nuke:      { name: "NUKE",           base: 11, levels: [{ v: 13 }] },
+    nuke:      { name: "NUKE",           base: 9,  levels: [{ v: 11 }] },
     sabotage:  { name: "Sabotage",       base: 40, levels: [{ v: 70 }] },
     gamble:    { name: "Gamble",         base: 5,  levels: [{ v: 7 }] },
     pickpocket:{ name: "Steal",          base: 30, levels: [{ v: 45 }, { v: 60 }] },
@@ -2840,7 +2842,7 @@
       case "carpet": return `Bombers flatten a 3×${v} strip`;
       case "barrage": return `${v} random 3×3 blasts inside an 11×11 area`;
       case "homing": return v === 1 ? "Locks on: marks a 5×5 zone with an enemy ship in it and fires into it" : `${v} missiles: each marks a 5×5 zone with an enemy ship in it and fires into it`;
-      case "kraken": return `A sea monster hits ${v} random enemy ships`;
+      case "kraken": return `${v} random 2×2 grabs — at least one lands on a ship`;
       case "shield": return `Protect a ${sq(v)} area of your zone for 2 enemy turns`;
       case "mines": return `Hide mines in a ${sq(v)} area of your zone — each enemy hit on one costs them 20 gold`;
       case "armor": return `One of your ships ignores the next ${v} hits`;
@@ -2862,7 +2864,7 @@
       case "sandbags": return `One of your ships ignores the next hit`;
       case "cardthief": return v === 1 ? "Steal a random card from the enemy's hand" : `Steal ${v} random cards from the enemy's hand`;
       case "jammer": return v === 1 ? "Destroy a random card in the enemy's hand" : `Destroy ${v} random cards in the enemy's hand`;
-      case "rocket": return `Blast a ${sq(v)} area — but 30% chance it misfires onto your own fleet`;
+      case "rocket": return `Blast a ${sq(v)} area — but 13% chance it misfires onto your own fleet`;
       case "cross": return `Hits a + shape, ${v} squares in every direction`;
       case "chain": return `Fire at a square — if it hits a ship, up to ${v} squares of that ship blow up`;
     }
@@ -3502,6 +3504,7 @@
   }
   function canUse(sd, key) {
     if (sd.shotsOnly) return false;                     // Double Shot: shoot first
+    if (ultWait(sd, key)) return false;                 // a freshly forged Ultimate is still charging up
     if (key === "move" || key === "armor" || key === "sandbags") return alive(sd).length > 0;
     if (key === "repair") return alive(sd).some(s => s.hits.size > 0);
     return true;
@@ -3720,7 +3723,7 @@
     if (key === "nuke") return nuke(A, T, opts.at, who);
     if (key === "rocket") {
       const size = val(A, "rocket");
-      const misfire = LR() < 0.3;
+      const misfire = LR() < 0.13;
       let side = T, at = opts.at;
       if (misfire) {                                          // it turns around and comes down on your own fleet
         side = A;
@@ -3793,16 +3796,11 @@
       await wait(500);
       return `${who}: ${name} — ` + summary(res);
     }
-    if (key === "tempest") {                                    // five 7×7 storms that home in on ships, seeded so both screens agree
+    if (key === "tempest") {                                    // 8 storms on random 4×4 areas, seeded so both screens agree
       const all = [];
-      for (let n = 0; n < 5; n++) {
-        const ships = alive(T);
-        let c;
-        if (ships.length) {
-          const sh = ships[lrand(ships.length)], j = sh.cells[lrand(sh.cells.length)], [r, cc] = rc(j);
-          c = clampCenter(Math.max(0, Math.min(N - 1, r + lrand(5) - 2)) * N + Math.max(0, Math.min(N - 1, cc + lrand(5) - 2)), 7);
-        } else c = clampCenter(lrand(N * N), 7);
-        all.push(...await blast(T, area(c, 7), c, 7)); await wait(300);
+      for (let n = 0; n < 8; n++) {
+        const r0 = lrand(N - 3), c0 = lrand(N - 3);
+        all.push(...await blast(T, rect(r0, r0 + 3, c0, c0 + 3), (r0 + 1) * N + c0 + 1, 4)); await wait(150);
       }
       return `${who}: ${name} — ` + summary(all);
     }
@@ -3954,21 +3952,23 @@
       return `${who}: ${name} — ` + summary(res);
     }
     if (key === "kraken") {
-      // one unhit square on each of 2 different ships
-      const ships = lshuffle(alive(T).filter(sh => sh.cells.some((j, seg) => !sh.hits.has(seg) && !shielded(T, j)))).slice(0, val(A, "kraken"));
-      const list = ships.map(sh => { const free = sh.cells.filter((j, seg) => !sh.hits.has(seg) && !shielded(T, j)); return free[lrand(free.length)]; });
-      if (!list.length) return `${who}: ${name} — found nothing to grab`;
+      // random 2×2 grabs; the first one is sure to land on a ship square that isn't hit yet
+      const grabs = [], live = [];
+      alive(T).forEach(sh => sh.cells.forEach((j, seg) => { if (!sh.hits.has(seg) && !shielded(T, j)) live.push(j); }));
+      if (live.length) { const [r, c] = rc(live[lrand(live.length)]); grabs.push([Math.max(0, Math.min(N - 2, r - lrand(2))), Math.max(0, Math.min(N - 2, c - lrand(2)))]); }
+      while (grabs.length < val(A, "kraken")) grabs.push([lrand(N - 1), lrand(N - 1)]);
+      lshuffle(grabs);
       Sound.play("kraken"); shake();
       const res = [];
-      for (const j of list) {
-        const [x, y] = center(j);
-        fx(T, "whirl", x, y, 1400);
-        const t = fx(T, "tentacle", x, y, 1400); t.textContent = "🐙";
-        await wait(350);
-        const r = strike(T, j); res.push(r); hitFx(T, j, r); fxSplash(T, j);
-        await wait(200);
+      for (const [r0, c0] of grabs) {
+        const list = rect(r0, r0 + 1, c0, c0 + 1), [x, y] = center(r0 * N + c0);
+        fx(T, "whirl", x + 19.5, y + 19.5, 1400);
+        const t = fx(T, "tentacle", x + 19.5, y + 19.5, 1400); t.textContent = "🐙";
+        await wait(300);
+        for (const j of list) { const rr = strike(T, j); res.push(rr); hitFx(T, j, rr); if (rr === "miss") fxSplash(T, j); }
+        await wait(220);
       }
-      await wait(600);
+      await wait(500);
       return `${who}: ${name} — ` + summary(res);
     }
     if (key === "homing") {
@@ -5007,7 +5007,7 @@
     const pick = k => A.inv.indexOf(k);
     let idx = -1, opts = null;
     const damagedAny = alive(A).filter(s => s.hits.size > 0).sort((a, b) => b.hits.size - a.hits.size)[0];
-    const ultK = A.inv.find(isUlt);
+    const ultK = A.inv.find(k => isUlt(k) && !ultWait(A, k));
     if (ultK) { idx = pick(ultK); opts = ultK === "orbital" ? { at: hot >= 0 ? hot : randomUnshot() } : {}; }
     else if (pick("repair") >= 0 && badly) { idx = pick("repair"); opts = { ship: badly }; }
     else if (pick("plunder") >= 0) { idx = pick("plunder"); opts = {}; }
@@ -5098,7 +5098,7 @@
     const i = sd.inv.indexOf(card); if (i < 0) return null;
     const n = ULT[sd.bp.key].recipe.findIndex((r, m) => r === card && !sd.bp.slots[m]);
     sd.inv.splice(i, 1); sd.bp.slots[n] = true;
-    if (sd.bp.slots.every(Boolean)) { const u = sd.bp.key; sd.inv.push(u); sd.bp = null; sd.forged = (sd.forged || 0) + 1; return u; }
+    if (sd.bp.slots.every(Boolean)) { const u = sd.bp.key; sd.inv.push(u); sd.bp = null; sd.forged = (sd.forged || 0) + 1; (sd.ultReady = sd.ultReady || {})[u] = (sd.turns || 0) + ULT_WAIT; return u; }
     return "added";
   }
   function myBpAdd(k) {
@@ -5123,7 +5123,7 @@
   function forgeFx(u) {
     setLog(`🔥 ULTIMATE FORGED: ${ULT[u].name}!`);
     const el = document.createElement("div"); el.className = "pasaward forge";
-    el.innerHTML = `<div class="pa-tag">ULTIMATE FORGED!</div>${cardHTML(u)}<div class="pa-sub">It's in your hand</div>`;
+    el.innerHTML = `<div class="pa-tag">ULTIMATE FORGED!</div>${cardHTML(u)}<div class="pa-sub">It's in your hand · you can play it in ${ULT_WAIT} turns</div>`;
     document.body.appendChild(el);
     Sound.play("reveal", 3); Sound.play("full"); shake();
     setTimeout(() => {
@@ -5162,7 +5162,7 @@
     let ov = document.getElementById("bpov");
     if (!ov) { ov = document.createElement("div"); ov.id = "bpov"; ov.className = "bpov"; document.body.appendChild(ov); }
     ov.innerHTML = `<div class="bp-box"><button class="bp-x">✕</button><h2>CHOOSE AN ULTIMATE BLUEPRINT</h2>` +
-      `<p>Add the 5 cards from its recipe to forge it. <b>You can't switch</b> until it's forged.</p><div class="bp-row">` +
+      `<p>Add the 5 cards from its recipe to forge it. <b>You can't switch</b> until it's forged. A forged Ultimate can be played ${ULT_WAIT} turns after you forge it.</p><div class="bp-row">` +
       Object.keys(ULT).map((k, n) => `<div class="bp-item" data-k="${k}" style="--i:${n}">${cardHTML(k)}<div class="bp-rec">` +
         ULT[k].recipe.map(r => `<span title="${CARDS[r].name}">${CARDS[r].icon}<small>${CARDS[r].name}</small></span>`).join("") +
         `</div><button class="bp-go">BUILD THIS</button></div>`).join("") + `</div></div>`;
@@ -5274,7 +5274,8 @@
       const slot = document.createElement("div");
       slot.className = "slot" + (k === active ? " sel" : "") + (over ? " selling" : !ok ? " off" : " ready") + (newCard && k === inv.length - 1 ? " new" : "");
       const ult = isUlt(key), forBp = mine && !ult && bpCanAdd(sides.me, key);
-      slot.innerHTML = cardHTML(key) + (ult ? "" : over ? `<div class="sellbadge">+${sellValue(key)} 🪙</div>`
+      const uw = ult ? ultWait(sides.me, key) : 0;
+      slot.innerHTML = cardHTML(key) + (uw ? `<div class="ultwait">⏳ READY IN ${uw} TURN${uw > 1 ? "S" : ""}</div>` : "") + (ult ? "" : over ? `<div class="sellbadge">+${sellValue(key)} 🪙</div>`
                      : mine ? `<button class="sellbtn" title="Sell this card (doesn't use your turn)"><span class="sl-l">SELL </span>+${sellValue(key)} 🪙</button>` : "") +
                      (forBp ? `<button class="addbp" title="Put this card into your ULTIMATE blueprint (doesn't use your turn)">✨ ADD TO ${ULT[sides.me.bp.key].icon}</button>` : "");
       if (forBp) slot.classList.add("bpmatch");
@@ -6199,7 +6200,7 @@
   const deserOpts = (o, sd) => ({ at: o.at, horiz: o.horiz, ship: o.ship !== undefined ? sd.ships[o.ship] : undefined });
 
   Net.onMessage(m => {
-    if ((m.t === "hello" || m.t === "welcome") && m.n !== N) {   // the other player runs an older game with a different board size
+    if ((m.t === "hello" || m.t === "welcome") && m.n !== PROTO) {   // the other player runs an older game with a different board size
       if (m.t === "hello") Net.send({ t: "bye" });
       versionMismatch(); return;
     }
@@ -6208,7 +6209,7 @@
       Look.opp = cleanLook(m.look); applyLook();
       const match = Acct.makeId(); Acct.pair(match, m.uid);
       oppIsBot = !!m.bot; oppRp = Number.isFinite(m.rp) ? m.rp : null;
-      Net.send({ t: "welcome", n: N, name: myName, uid: Acct.uid(), match, bot: BOTMODE, rp: Acct.rank(), look: { board: Look.me.board, ship: Look.me.ship, icon: Look.me.icon, tag: Look.me.tag } });
+      Net.send({ t: "welcome", n: PROTO, name: myName, uid: Acct.uid(), match, bot: BOTMODE, rp: Acct.rank(), look: { board: Look.me.board, ship: Look.me.ship, icon: Look.me.icon, tag: Look.me.tag } });
       goPlacement();
     }
     else if (m.t === "welcome" && !Net.state.isHost) { oppIsBot = !!m.bot; oppRp = Number.isFinite(m.rp) ? m.rp : null; oppName = cleanName(m.name); Look.opp = cleanLook(m.look); applyLook(); Acct.pair(m.match, m.uid); goPlacement(); }
@@ -6821,7 +6822,7 @@
       try {
         await Net.open(room, false);
         mode = "mp";
-        Net.send({ t: "hello", n: N, name: myName, uid: Acct.uid(), bot: BOTMODE, rp: Acct.rank(), look: { board: Look.me.board, ship: Look.me.ship, icon: Look.me.icon, tag: Look.me.tag } });
+        Net.send({ t: "hello", n: PROTO, name: myName, uid: Acct.uid(), bot: BOTMODE, rp: Acct.rank(), look: { board: Look.me.board, ship: Look.me.ship, icon: Look.me.icon, tag: Look.me.tag } });
         for (let w = 0; w < 30 && QM.on; w++) {
           await wait(500);
           if (!document.body.classList.contains("in-menu")) { QM.on = false; clearInterval(QM.clock); return true; }
@@ -6892,7 +6893,7 @@
       await Acct.whenReady();
       await Net.open(code, false);
       mode = "mp";
-      Net.send({ t: "hello", n: N, name: myName, uid: Acct.uid(), bot: BOTMODE, rp: Acct.rank(), look: { board: Look.me.board, ship: Look.me.ship, icon: Look.me.icon, tag: Look.me.tag } });
+      Net.send({ t: "hello", n: PROTO, name: myName, uid: Acct.uid(), bot: BOTMODE, rp: Acct.rank(), look: { board: Look.me.board, ship: Look.me.ship, icon: Look.me.icon, tag: Look.me.tag } });
       st.innerHTML = '<span class="dots">Waiting for the host</span>';
     } catch (e) {
       st.textContent = netError(e, true);
