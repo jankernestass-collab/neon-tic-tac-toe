@@ -2343,7 +2343,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 91</div>
+  <div class="buildtag">build 92</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -2512,7 +2512,7 @@
 
 <script>
   const N = 40;                                 // board is N × N squares (both players must have the same)
-  const PROTO = N + "-r91";                     // board size + rules version: both players must match
+  const PROTO = N + "-r92";                     // board size + rules version: both players must match
   // phones get a flat top-down view: tilted 3D boards make phone browsers (iPhone Safari) run out of memory
   const PHONE = matchMedia("(pointer: coarse)").matches;
   let flatView = false;                         // Settings → Flat view
@@ -2681,16 +2681,11 @@
   const FLEET_DEF = FLEET.map(f => [f.size, f.count]);
   const FLEET_TOTAL = FLEET.reduce((t, f) => t + f.count, 0);
   const MAX_CHARGE = 4;          // 4 charges = one card pick
-  // POWER POINTS: every card costs PP. Max PP grows by 1 each turn up to 6; up to 3 unused PP carry over to the next turn.
-  const PP_MAX = 6, PP_CARRY = 3;
-  const COST = {
-    satellite: 1, plunder: 1, depth: 2, broadside: 2, supply: 1, smoke: 1, gamble: 2, pickpocket: 1, volley: 1, net: 1, firecracker: 1, spyglass: 1, sandbags: 1,
-    scan: 2, torpedo: 2, recon: 2, cluster: 3, repair: 2, shield: 2, airstrike: 3, sabotage: 2, decoy: 2, armor: 2, cross: 2, chain: 2, evade: 2, jammer: 2, move: 1, stealam: 1,
-    aoe: 3, flare: 3, homing: 3, double: 2, barrage: 4, irondome: 3, mines: 2, rush: 0, cardthief: 2, stealpro: 2,
-    nuke: 6, kraken: 4, rocket: 5, heist: 3, carpet: 5,
-    orbital: 6, tempest: 6, mutiny: 4,
-  };
-  const cardCost = k => COST[k] !== undefined ? COST[k] : 2;
+  // POWER POINTS: every card costs PP. Max PP grows by 1 each turn up to 6; 1 unused PP carries over to the next turn.
+  const PP_MAX = 6, PP_CARRY = 1;
+  const COST_BY_RARITY = { common: 2, rare: 3, epic: 4, legendary: 6 };   // ultimates cost 6
+  const COST = { rush: 0 };                                                  // Card Rush stays free: it gives +2 PP
+  const cardCost = k => COST[k] !== undefined ? COST[k] : isUlt(k) ? 6 : COST_BY_RARITY[rarityOf(k)] || 2;
   function spendPP(A, key) { A.pp = Math.max(0, (A.pp || 0) - cardCost(key)); }
   const CHARGE_CAP = 999;        // extra charges carry over
   const HIT_CHARGE_MAX = 3;      // one shot or card earns at most +3 charges from hits
@@ -2796,7 +2791,7 @@
   // =====================================================================
   //  GOLD & UPGRADES
   // =====================================================================
-  const GOLD_PER_HIT = 10;
+  const GOLD_PER_HIT = 5;
   // passive cards: always on once unlocked (unlocking = level 1), shown on the right side
   const PASSIVES = {
     shot:       { name: "Shot Range",     icon: "🎯", type: "attack" },
@@ -4349,7 +4344,7 @@
     const income = TURN_INCOME + val(sd, "warchest");
     sd.gold += income; stats[sd.name].gold += income;   // same on both screens in multiplayer
     sd.turns = (sd.turns || 0) + 1;
-    const leftPP = Math.min(PP_CARRY, sd.pp || 0);                       // up to 3 unused PP carry over
+    const leftPP = Math.min(PP_CARRY, sd.pp || 0);                       // unused PP carry over (up to PP_CARRY)
     sd.ppMax = Math.min(PP_MAX, (sd.ppMax || 0) + 1);
     sd.pp = sd.ppMax + leftPP;
     sd.shotsLeft = 1;                                                    // one free basic shot per turn
@@ -4478,7 +4473,7 @@
     for (let k = 0; k < PP_MAX; k++) g += `<i class="${k >= mx ? "lock" : k < Math.min(pp, mx) ? "on" : ""}"></i>`;
     for (let k = 0; k < extra; k++) g += `<i class="on bonus"></i>`;
     bar.innerHTML = `<b>${pp}</b><span class="pp-l">PP</span><div class="pp-gems">${g}</div>`;
-    bar.title = `Power Points: ${pp} (max ${mx} this turn, grows to ${PP_MAX}) · up to ${PP_CARRY} unused PP carry over`;
+    bar.title = `Power Points: ${pp} (max ${mx} this turn, grows to ${PP_MAX}) · ${PP_CARRY} unused PP carries over to your next turn`;
     const mine = whose === "me" && !busy;
     et.disabled = !mine;
     const canPlay = me.inv.some(k => canUse(me, k));
