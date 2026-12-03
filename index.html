@@ -707,7 +707,7 @@
   body.no-ambient .life, body.no-ambient .wreck, body.no-ambient .cloudshadow, body.no-ambient .warplane, body.no-ambient .swell { display: none; }
 
   .gcard.defense { --edge: #b18cff; }
-  .shipmodel.decoy { opacity: .55; filter: sepia(.6) hue-rotate(200deg) drop-shadow(2px 4px 2px #00142c99); }
+  .shipmodel.decoy > :not(.decoybadge):not(.seenbadge) { opacity: .55; filter: sepia(.6) hue-rotate(200deg) drop-shadow(2px 4px 2px #00142c99); }
   .shipmodel.armored { filter: drop-shadow(0 0 3px #ffe9a8) drop-shadow(0 0 8px #ffd84a) drop-shadow(2px 4px 2px #00142c99); }
   .turnbanner.barrage { color: #ffb02e !important; text-shadow: 0 0 30px #ff6a1f, 0 4px 0 #000 !important; }
   .cell.mined { box-shadow: inset 0 0 0 2px #b18cff88; background-image: radial-gradient(circle, #b18cff 0 3px, transparent 4px); }
@@ -1618,7 +1618,10 @@
 
   /* ---- v52: phones — much cheaper boards to redraw while zooming / moving ---- */
   /* ---- v95: smoked ship, rotate hint, settings over the game, cheaper cost gem ---- */
-  .shipmodel.smoked { filter: grayscale(.55) brightness(.8) drop-shadow(0 0 12px #cfd8e2cc); opacity: .82; }
+  .shipmodel.smoked { filter: grayscale(.55) brightness(.8) drop-shadow(0 0 12px #cfd8e2cc); }
+  .decoybadge { position: absolute; top: 50%; right: 4px; width: 34px; height: 34px; margin-top: -17px; display: grid; place-items: center; z-index: 5;
+    font-size: 21px; border-radius: 50%; background: #241046ee; border: 2px solid #c08cff; box-shadow: 0 0 8px #a46bff99; }
+  .shipmodel.vertical .decoybadge { rotate: -90deg; }
   .aimtag .rothint { display: inline-block; margin-left: 10px; padding: 1px 7px; border-radius: 8px; background: #ffffff1c; font-size: .72em; letter-spacing: 1px; }
   .aimtag .rothint kbd { font: bold .9em sans-serif; padding: 0 4px; border-radius: 3px; background: #ffe45c; color: #2a2000; margin-right: 3px; }
   .gcard .gc-cost.cheap { background: radial-gradient(circle at 35% 30%, #d9ffe0, #36c46a 55%, #12723a); border-color: #e8fff0; }
@@ -2273,7 +2276,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 96</div>
+  <div class="buildtag">build 97</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -2444,7 +2447,7 @@
 
 <script>
   const N = 40;                                 // board is N × N squares (both players must have the same)
-  const PROTO = N + "-r96";                     // board size + rules version: both players must match
+  const PROTO = N + "-r97";                     // board size + rules version: both players must match
   // phones get a flat top-down view: tilted 3D boards make phone browsers (iPhone Safari) run out of memory
   const PHONE = matchMedia("(pointer: coarse)").matches;
   let flatView = false;                         // Settings → Flat view
@@ -3161,7 +3164,8 @@
       document.getElementById(sd.zone).appendChild(ship.model);
     }
     const [r, c] = rc(ship.at);
-    ship.model.className = "shipmodel" + (ship.horiz ? "" : " vertical") + (ship.sunk ? " sunk" : "");
+    ship.model.className = "shipmodel" + (ship.horiz ? "" : " vertical") + (ship.sunk ? " sunk" : "") + (ship.decoy ? " decoy" : "")
+      + (!ship.sunk && ship.def && ship.def.smoke > 0 ? " smoked" : "") + (!ship.sunk && ship.def && (ship.def.sandbags > 0 || ship.def.armor > 0) ? " armored" : "");
     ship.model.style.left = (10 + c * 39) + "px";
     ship.model.style.top = (10 + r * 39) + "px";
     ship.model.style.width = (ship.size * 39 - 1) + "px";
@@ -3302,6 +3306,9 @@
     const seen = new Set(seenByEnemy(sides.me));
     sides.me.ships.forEach(sh => {
       if (!sh.model) return;
+      const db = sh.model.querySelector(".decoybadge");             // your decoys carry a 🎭 so you can tell them apart
+      if (sh.decoy && !sh.sunk && !db) { const d = document.createElement("div"); d.className = "decoybadge"; d.textContent = "🎭"; d.title = "Decoy"; sh.model.appendChild(d); }
+      else if ((!sh.decoy || sh.sunk) && db) db.remove();
       let b = sh.model.querySelector(".seenbadge");
       const on = seen.has(sh) && !sh.sunk;
       if (on && !b) { b = document.createElement("div"); b.className = "seenbadge"; b.textContent = "👁"; sh.model.appendChild(b); }
@@ -3934,13 +3941,17 @@
       return `${who}: ${name} — ` + summary(await salvo(T, list, 90));
     }
     if (key === "carpet") {
-      const [r, c] = rc(opts.at), res = [];
-      const ch = val(A, "carpet") >> 1;
-      const from = r * N + Math.max(0, c - ch - 1), to = r * N + Math.min(N - 1, c + ch + 1);
-      flyOver(T, from, to, 2000, true);
-      setTimeout(() => flyOver(T, Math.max(0, r - 1) * N + Math.max(0, c - ch - 1), Math.max(0, r - 1) * N + Math.min(N - 1, c + ch + 1), 2000, true), 150);
-      for (let cc = c - ch; cc <= c + ch; cc++) {
-        const col = rect(r - 1, r + 1, cc, cc);
+      const [r, c] = rc(opts.at), res = [], horiz = opts.horiz ?? LINE_H.carpet;
+      const ch = val(A, "carpet") >> 1, cl = v => Math.max(0, Math.min(N - 1, v));
+      if (horiz) {
+        flyOver(T, r * N + cl(c - ch - 1), r * N + cl(c + ch + 1), 2000, true);
+        setTimeout(() => flyOver(T, cl(r - 1) * N + cl(c - ch - 1), cl(r - 1) * N + cl(c + ch + 1), 2000, true), 150);
+      } else {                                                   // rotated: the bombers fly top to bottom
+        flyOver(T, cl(r - ch - 1) * N + c, cl(r + ch + 1) * N + c, 2000, true);
+        setTimeout(() => flyOver(T, cl(r - ch - 1) * N + cl(c - 1), cl(r + ch + 1) * N + cl(c - 1), 2000, true), 150);
+      }
+      for (let k = -ch; k <= ch; k++) {
+        const cc = c + k, col = horiz ? rect(r - 1, r + 1, cc, cc) : rect(r + k, r + k, c - 1, c + 1);
         col.forEach(j => fxShell(T, j));
         setTimeout(() => col.forEach(j => { const rr = strike(T, j); res.push(rr); hitFx(T, j, rr); }), 380);
         if (cc % 2) Sound.play("shot");
@@ -4080,7 +4091,7 @@
     if (key === "decoy") {
       const ship = addShip(A, 3, opts.horiz, opts.at);
       ship.decoy = true;
-      if (A === sides.me) { drawModel(A, ship); ship.model.classList.add("decoy", "appear"); fxSplash(A, opts.at); }
+      if (A === sides.me) { drawModel(A, ship); ship.model.classList.add("appear"); renderShipBadges(); fxSplash(A, opts.at); }
       Sound.play("splash");
       await wait(500);
       return `${who}: ${name} — ${A === sides.me ? "a fake ship is in the water" : "something moved in the water…"}`;
