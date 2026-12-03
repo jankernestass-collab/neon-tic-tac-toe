@@ -709,7 +709,7 @@
   .gcard.defense { --edge: #b18cff; }
   .shipmodel.decoy { opacity: .55; filter: sepia(.6) hue-rotate(200deg) drop-shadow(2px 4px 2px #00142c99); }
   .shipmodel.armored { filter: drop-shadow(0 0 3px #ffe9a8) drop-shadow(0 0 8px #ffd84a) drop-shadow(2px 4px 2px #00142c99); }
-  .cell.storm { background-color: #7a2ca833 !important; box-shadow: inset 0 0 0 1px #c77dff44; }
+  .turnbanner.barrage { color: #ffb02e !important; text-shadow: 0 0 30px #ff6a1f, 0 4px 0 #000 !important; }
   .cell.mined { box-shadow: inset 0 0 0 2px #b18cff88; background-image: radial-gradient(circle, #b18cff 0 3px, transparent 4px); }
   .fx.mineboom { width: 60px; height: 60px; border-radius: 50%; background: radial-gradient(circle, #fff 0 10%, #c38bff 35%, #6a2bff00 70%); animation: fxburst .8s ease-out forwards; --s: 2; }
 
@@ -2273,7 +2273,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 95</div>
+  <div class="buildtag">build 96</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -2444,7 +2444,7 @@
 
 <script>
   const N = 40;                                 // board is N × N squares (both players must have the same)
-  const PROTO = N + "-r95";                     // board size + rules version: both players must match
+  const PROTO = N + "-r96";                     // board size + rules version: both players must match
   // phones get a flat top-down view: tilted 3D boards make phone browsers (iPhone Safari) run out of memory
   const PHONE = matchMedia("(pointer: coarse)").matches;
   let flatView = false;                         // Settings → Flat view
@@ -3141,7 +3141,7 @@
       if (ship.smokeHidden) {
         ship.smokeHidden = false;
         autoMiss(sd, ship); drawModel(sd, ship); sunkMarker(sd, ship); sunkToast(true, ship.size);
-        ship.cells.forEach(k => { const m = sd.marks[k]; if (m && m.el) m.el.classList.add("dead"); });
+        wreckMarks(sd, ship);
       }
       if (ship.hits.size) setLog("🌫️ The smoke cleared — some of your misses were really hits!");
     } else if (!ship.sunk) ship.hits.forEach(seg => botMem.hits.add(ship.cells[seg]));
@@ -3459,12 +3459,13 @@
       if (ship.hits.size === ship.size) {
         ship.sunk = true; st.sunk++;
         if (looking) ship.smokeHidden = true;
-        else { autoMiss(T, ship); drawModel(T, ship); sunkMarker(T, ship); sunkToast(false, ship.size); renderFleet(ship); ship.cells.forEach(k => { botMem.hits.delete(k); botMem.detected.delete(k); }); }
+        else { autoMiss(T, ship); drawModel(T, ship); sunkMarker(T, ship); wreckMarks(T, ship); sunkToast(false, ship.size); renderFleet(ship); ship.cells.forEach(k => { botMem.hits.delete(k); botMem.detected.delete(k); }); }
         return looking ? "miss" : "sunk";
       }
       return looking ? "miss" : "hit";
     }
     setMark(T, j, "hit");
+    if (ship.sunk) { wreckMarks(T, ship); return "already"; }    // a shell landing on a wreck never lights a new fire
     if (ship.hits.has(seg)) return "already";
     ship.hits.add(seg);
     if (T === sides.me && !ship.decoy) botMem.hits.add(j);
@@ -3483,12 +3484,16 @@
       autoMiss(T, ship);                                       // nothing can touch a ship: the water around it is marked
       drawModel(T, ship); sunkMarker(T, ship); sunkToast(T === sides.bot, ship.size);
       if (!friendlyFire) sinkBonus(other(T), j);
-      ship.cells.forEach(k => { const m = T.marks[k]; if (m && m.el) m.el.classList.add("dead"); });   // stop fire animation on wrecks
+      wreckMarks(T, ship);                                     // stop fire animation on wrecks
       renderFleet(ship);
       if (T === sides.me) ship.cells.forEach(k => { botMem.hits.delete(k); botMem.detected.delete(k); });
       return "sunk";
     }
     return "hit";
+  }
+  // a sunk ship: every square shows a burnt-out wreck mark (also squares the attacker never saw hit, e.g. after it moved)
+  function wreckMarks(T, ship) {
+    ship.cells.forEach(k => { if (!T.marks[k] || T.marks[k].kind !== "hit") setMark(T, k, "hit"); const m = T.marks[k]; if (m && m.el) m.el.classList.add("dead"); });
   }
   function summary(results) {
     const mines = results.filter(r => r === "mine").length;
@@ -4243,31 +4248,51 @@
     if (mode === "mp") Net.send({ t: "act", a: "pass" });
     setTimeout(() => { if (phase === "battle") nextTurn("bot"); }, 600);
   }
-  // ---- CLOSING STORM: from a side's 30th turn, the outer ring of its board is hit at the start of each of its turns, one ring further in every turn ----
-  const STORM_TURN = 30;
-  function stormRing(sd) {
-    const r = (sd.turns || 0) - STORM_TURN;
-    if (r < 0) {
-      if (r >= -3 && sd === sides.me) setLog(`⛈️ A storm is closing in — the edge of the boards gets hit in ${-r} turn${r < -1 ? "s" : ""}`);
-      return false;
-    }
-    if (r >= N / 2) return false;
-    const ring = [];
-    for (let k = r; k < N - r; k++) ring.push(r * N + k, (N - 1 - r) * N + k);
-    for (let k = r + 1; k < N - 1 - r; k++) ring.push(k * N + r, k * N + (N - 1 - r));
-    friendlyFire = true;                                     // the storm pays nobody
-    let hits = 0;
-    ring.forEach(j => {
-      sd.cells[j].classList.add("storm");
-      if (shotAt(sd, j)) return;
-      const res = strike(sd, j);
-      if (res === "hit" || res === "sunk") hits++;
+  // ---- BOMBARDMENT EVENT: after 15 rounds 10 random shells hit each board, then every 5–7 rounds 20 more ----
+  // same squares and same rounds on both screens: seeded from both starting fleets (first player's fleet first)
+  const BARRAGE_FIRST = 16, BARRAGE_SHOTS = [10, 20];
+  let matchSeed = 0, barrageP = null;
+  const firstSide = () => mode === "mp" && !Net.state.isHost ? sides.bot : sides.me;   // who fires first in this match
+  function seedMatch() {
+    let h = 2166136261 >>> 0;
+    [firstSide(), other(firstSide())].forEach(sd => sd.ships.forEach(sh => { h = Math.imul(h ^ (sh.at * 31 + sh.size * 7 + (sh.horiz ? 1 : 0)), 16777619) >>> 0; }));
+    matchSeed = h;
+  }
+  function barrageDue(round) {
+    let r = BARRAGE_FIRST;
+    while (r < round) r += 5 + Math.floor(seeded((matchSeed ^ Math.imul(r, 2654435761)) >>> 0)() * 3);
+    return r === round;
+  }
+  async function runBarrage(round) {
+    const n = round === BARRAGE_FIRST ? BARRAGE_SHOTS[0] : BARRAGE_SHOTS[1];
+    const R = seeded((matchSeed ^ Math.imul(round + 7, 2246822507)) >>> 0);
+    const first = firstSide(), boards = [first, other(first)];
+    const lists = boards.map(T => {                               // n clean squares on each board
+      const free = []; for (let j = 0; j < N * N; j++) if (!shotAt(T, j)) free.push(j);
+      const out = []; for (let k = 0; k < n && free.length; k++) { const i = Math.floor(R() * free.length); out.push(free[i]); free[i] = free[free.length - 1]; free.pop(); }
+      return out;
     });
-    friendlyFire = false;
-    Sound.play("boom", false);
-    setLog(`⛈️ The storm swept the edge of ${sd === sides.me ? "your" : "the enemy's"} board${hits ? ` — ${hits} ship square${hits > 1 ? "s" : ""} hit` : ""}`);
+    const t0 = performance.now();
+    const ban = document.createElement("div"); ban.className = "turnbanner barrage"; ban.textContent = "⚠ BOMBARDMENT!";
+    document.body.appendChild(ban); setTimeout(() => ban.remove(), 1500);
+    Sound.play("whoosh"); setLog(`💥 BOMBARDMENT! ${n} shells fall on each board`);
+    await wait(900);
+    let hits = [0, 0];
+    for (let k = 0; k < n; k++) for (let b = 0; b < 2; b++) {
+      const T = boards[b], j = lists[b][k];
+      if (j === undefined || phase !== "battle") continue;
+      friendlyFire = true; const res = strike(T, j); friendlyFire = false;   // the barrage pays nobody
+      if (res === "hit" || res === "sunk") hits[b]++;
+      if (res === "miss") fxSplash(T, j); else if (res === "hit" || res === "sunk") fxBoom(T, j, res === "sunk");
+      if ((k * 2 + b) % 3 === 0 || res === "sunk") Sound.play(res === "hit" || res === "sunk" ? "boom" : "splash", res === "sunk");
+      if (checkOver()) return;
+      await wait(45);
+    }
     renderFleet(); renderShipBadges();
-    return true;
+    const mine = boards.indexOf(sides.me);
+    setLog(`💥 Bombardment over — ${hits[mine]} hit${hits[mine] === 1 ? "" : "s"} on your fleet, ${hits[1 - mine]} on the enemy`);
+    await wait(500);
+    turnDeadline += performance.now() - t0;                   // the barrage doesn't eat into the turn timer
   }
   function checkOver() {
     if (!alive(sides.bot).length) { gameOver(true); return true; }
@@ -4285,7 +4310,7 @@
         addShip(sides.bot, size, horiz, at);
       }
     });
-    phase = "battle"; shopQueue = [];
+    phase = "battle"; shopQueue = []; seedMatch();
     document.body.classList.add("battle-in");
     starterDue = true; setTimeout(starterPack, BANNER_MS + 200);
     document.getElementById("turnbar").style.display = "block";
@@ -4360,7 +4385,13 @@
     sd.turns = (sd.turns || 0) + 1;
     sd.disc = null;                                                      // PP discounts only last for the turn they were played
     sd.ships.forEach(sh => { if (smoked(sh) && --sh.def.smoke === 0) smokeLifts(sd, sh); });   // Smoke Screen counts down
-    if (stormRing(sd) && checkOver()) return;                           // late game: the closing storm
+    if (sd === firstSide() && barrageDue(sd.turns)) {                    // random barrage on both boards
+      barrageP = runBarrage(sd.turns).catch(e => console.error(e)).finally(() => {
+        barrageP = null;
+        if (whose === "me" && phase === "battle") { busy = false; renderPanel(); renderUpgrades(); refreshHover(); }
+      });
+      if (mode === "mp") mp.queue = mp.queue.then(() => barrageP);       // the opponent's moves wait until it's over
+    }
     const leftPP = Math.min(PP_CARRY, sd.pp || 0);                       // unused PP carry over (up to PP_CARRY)
     sd.ppMax = Math.min(PP_MAX, (sd.ppMax || 0) + 1);
     sd.pp = Math.max(0, sd.ppMax + leftPP - (sd.ppDebt || 0)); sd.ppDebt = 0;   // Sabotage
@@ -4394,7 +4425,7 @@
       busy = true; document.body.classList.add("banner-lock");
       setTimeout(() => {
         document.body.classList.remove("banner-lock");
-        if (whose === "me" && phase === "battle") { busy = false; renderPanel(); renderUpgrades(); refreshHover(); }
+        if (whose === "me" && phase === "battle" && !barrageP) { busy = false; renderPanel(); renderUpgrades(); refreshHover(); }
       }, BANNER_MS);
     }
     document.body.classList.toggle("my-turn", who === "me");
@@ -4605,7 +4636,7 @@
     if (wait > 0) { setTimeout(() => { if (phase === "battle" && whose === "me") openDraw(); }, wait + 250); return; }   // passive first, then charges
     const popup = document.getElementById("popup"), box = document.getElementById("popupCards");
     if (popup.classList.contains("show") || phase !== "battle" || whose !== "me") return;
-    if (starterDue || document.getElementById("packOpen").classList.contains("show")) { setTimeout(() => { if (phase === "battle" && whose === "me") openDraw(); }, 400); return; }
+    if (starterDue || barrageP || document.getElementById("packOpen").classList.contains("show")) { setTimeout(() => { if (phase === "battle" && whose === "me") openDraw(); }, 400); return; }
     const offer = upgradeOffer(sides.me);
     if (!offer.length) return;
     popup.classList.remove("hype");
@@ -5013,6 +5044,7 @@
     return rand(N * N);
   }
   async function botTurn() {
+    if (barrageP) await barrageP;
     if (phase !== "battle") return;
     const A = sides.bot;
     // pick a card every turn
