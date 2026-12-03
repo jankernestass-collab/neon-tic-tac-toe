@@ -383,7 +383,6 @@
   .fleetpanel .fleft { text-align: center; font-size: .8rem; opacity: .85; margin: 2px 0 8px; }
   .fleetpanel .fleft b { color: #ff7a5c; font-size: 1.1rem; }
   .frow { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin: 5px 0; max-width: 200px; }
-  .fnum { width: 22px; font-size: .75rem; font-weight: bold; opacity: .85; }
   .fship { display: inline-block; height: 10px; position: relative; transition: opacity .4s, filter .4s; }
   .fship svg { width: 100%; height: 100%; display: block; }
   .fship.sunk { opacity: .28; filter: grayscale(1); }
@@ -485,16 +484,7 @@
   .gold { font-size: 1.05rem; color: #ffd84a; text-shadow: 0 0 8px #ffd84a88; }
   .gold.bump { animation: goldBump .35s ease-out; }
   @keyframes goldBump { 50% { transform: scale(1.3); } }
-  .up-row { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 8px; transition: background .2s; }
-  .up-row:hover { background: #ffffff12; }
-  .up-row.flashup { animation: flashup .8s ease-out; }
-  @keyframes flashup { 0% { background: #ffd84a66; box-shadow: 0 0 16px #ffd84a; } }
-  .up-ic { font-size: 1.1rem; width: 22px; text-align: center; }
-  .up-nm { flex: 1; font-size: .82rem; font-weight: bold; line-height: 1.1; }
-  .up-nm small { display: block; font-weight: normal; font-size: .66rem; opacity: .7; margin-top: 1px; }
-  .up-pips { display: flex; gap: 3px; }
-  .up-pips i { width: 8px; height: 8px; border-radius: 50%; border: 1px solid #ffd84a99; display: block; }
-  .up-pips i.on { background: #ffd84a; box-shadow: 0 0 5px #ffd84a; }
+
   .buy {
     min-width: 62px; padding: 4px 6px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: .78rem;
     background: #ffd84a22; color: #ffe89a; border: 1px solid #ffd84a99; transition: background .15s, transform .1s;
@@ -533,7 +523,6 @@
   .si-empty { font-size: .75rem; opacity: .55; text-align: center; line-height: 1.3; }
   @keyframes offerIn { from { transform: translateY(-30px) rotateY(90deg) scale(.8); opacity: 0; } }
   .shopitem:not(.locked):hover .si-buy, .packitem:not(.locked):hover .si-buy { background: #ffd84a55; }
-  .maxed { min-width: 62px; text-align: center; font-size: .72rem; font-weight: bold; color: #8dffb0; letter-spacing: 1px; }
   @media (max-width: 1400px) { .panel, .upgrades, .charges, .fleetpanel { zoom: .82; } }
   .fx.gold { color: #ffd84a; font: bold 17px "Segoe UI", sans-serif; text-shadow: 0 0 6px #000, 0 0 10px #ffd84a; animation: fxplus 1.2s ease-out forwards; z-index: 7; }
 
@@ -666,33 +655,10 @@
   .home.hide { animation: homeOut .6s ease-in forwards; }
   @keyframes homeIn { from { opacity: 0; } }
   @keyframes homeOut { to { opacity: 0; transform: scale(1.06); } }
-  .home-bg { position: absolute; inset: 0;
-    background: radial-gradient(ellipse at 50% 40%, #021a3399 0%, #021a33dd 55%, #000d1afa 100%),
-                linear-gradient(180deg, #000d1a99, transparent 30%, transparent 70%, #000d1acc); }
-  .beam { position: absolute; bottom: -10%; width: 220px; height: 130%; transform-origin: 50% 100%; pointer-events: none;
-    background: linear-gradient(0deg, #fff6c855, #fff6c811 60%, transparent); clip-path: polygon(45% 100%, 55% 100%, 100% 0, 0 0);
-    filter: blur(6px); mix-blend-mode: screen; }
-  .beam.b1 { left: 12%; animation: sweep 9s ease-in-out infinite alternate; }
-  .beam.b2 { right: 12%; animation: sweep 11s ease-in-out infinite alternate-reverse; }
   @keyframes sweep { from { transform: rotate(-28deg); } to { transform: rotate(24deg); } }
-  .horizon-flash { position: absolute; left: 0; right: 0; top: 18%; height: 30%; pointer-events: none;
-    background: radial-gradient(ellipse at 30% 50%, #ffb34766, transparent 40%); opacity: 0; animation: hflash 7s ease-out infinite; }
-  @keyframes hflash { 0%, 80% { opacity: 0; } 82% { opacity: 1; } 100% { opacity: 0; } }
-  .embers { position: absolute; inset: 0; pointer-events: none; opacity: .7;
-    background-image: radial-gradient(2px 2px at 20% 80%, #ffb347, transparent), radial-gradient(2px 2px at 70% 90%, #ff7a5c, transparent),
-                      radial-gradient(1.5px 1.5px at 40% 70%, #ffe45c, transparent), radial-gradient(2px 2px at 85% 75%, #ffb347, transparent),
-                      radial-gradient(1.5px 1.5px at 55% 95%, #ff7a5c, transparent), radial-gradient(1.5px 1.5px at 10% 60%, #ffe45c, transparent);
-    background-size: 600px 600px; animation: embers 14s linear infinite; }
-  @keyframes embers { from { background-position: 0 0; } to { background-position: 80px -600px; } }
+
   .home-inner { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-  .home-title { font-family: "Black Ops One", "Segoe UI", sans-serif; font-size: clamp(3rem, 9vw, 7rem); letter-spacing: 10px; line-height: 1;
-    animation: titleDrop 1s cubic-bezier(.2, 1.4, .4, 1); }
   @keyframes titleDrop { from { transform: translateY(-60px) scale(1.2); opacity: 0; } }
-  .home-title .t1 { background: linear-gradient(180deg, #ffffff, #9fd4ff 55%, #3a7bb8); -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 4px 0 #02284a) drop-shadow(0 0 24px #5ad0e888); }
-  .home-title .t2 { background: linear-gradient(180deg, #ffe9a8, #ff9a3c 60%, #b8401a); -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 4px 0 #4a1405) drop-shadow(0 0 24px #ff7a3c88); }
-  .home-sub { letter-spacing: 6px; font-size: .85rem; opacity: .8; margin-bottom: 26px; }
   .menu { display: none; flex-direction: column; align-items: stretch; gap: 10px; width: 330px; }
   .menu.show { display: flex; animation: menuIn .35s ease-out; }
   @keyframes menuIn { from { transform: translateY(14px); opacity: 0; } }
@@ -831,8 +797,7 @@
   /* ---- Low graphics: same game, far less to draw ---- */
   body.low-gfx .sea::before, body.low-gfx .sea::after { display: none; }
   body.low-gfx .sea { background-image: none; }
-  body.low-gfx .ripples, body.low-gfx .life, body.low-gfx .wreck, body.low-gfx .cloudshadow, body.low-gfx .warplane,
-  body.low-gfx .swell, body.low-gfx .vignette, body.low-gfx .beam, body.low-gfx .embers { display: none; }
+  body.low-gfx .ripples, body.low-gfx .life, body.low-gfx .wreck, body.low-gfx .cloudshadow, body.low-gfx .warplane, body.low-gfx .swell, body.low-gfx .vignette { display: none; }
   body.low-gfx .shipmodel::before { display: none; }
   body.low-gfx .mark.hit { animation: none; }
   body.low-gfx .mark.hit::after { display: none; }
@@ -924,7 +889,6 @@
   .popup .flip.mystery:not(.open):hover .gback { box-shadow: 0 0 0 3px #ffd84a, 0 0 40px #ffb02e; }
   .popup .flip.mystery.open .flip-in { transform: scale(1.12); }
   .gc-rar.new { background: linear-gradient(90deg, #8dffb0, #3ad07a) !important; color: #053018 !important; }
-  .gcard.unlocked-new { box-shadow: 0 0 0 2px #8dffb0, 0 0 34px #3ad07a99, 0 8px 22px #000a; }
   .shopitem.mystery-lock .lockback { width: 113px; height: 161px; display: grid; place-items: center;
     font-family: "Black Ops One", "Segoe UI", sans-serif; font-size: 3rem; color: #ffffff55; }
 
@@ -933,7 +897,6 @@
     background: linear-gradient(180deg, #0b3a66e6, #021a33f0); border: 1px solid #bff3ff80; border-radius: 16px;
     padding: 10px 12px 10px; box-shadow: 0 10px 30px #000a, inset 0 1px 0 #ffffff30; contain: layout paint; }
   .passives h3 { margin: 0 0 6px; text-align: center; font-family: "Black Ops One", "Segoe UI", sans-serif; font-weight: normal; letter-spacing: 3px; font-size: 1rem; }
-  .pas-empty { text-align: center; font-size: .78rem; opacity: .7; padding: 4px 0 2px; }
   /* passives: 6 tiles with tier pips + the turn counter badge on top */
   .pastimer { position: absolute; left: 50%; top: -17px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; white-space: nowrap;
     padding: 5px 12px 5px 8px; border-radius: 20px; font: bold .72rem "Segoe UI", sans-serif; letter-spacing: 1.5px; color: #e9fbff;
@@ -1003,11 +966,7 @@
     background: #ffffff0d; border: 1px dashed #ffffff33; filter: grayscale(1); opacity: .45; }
   .ul-slots i.on { filter: none; opacity: 1; border: 1px solid #ff6b80; background: #ff2e4d33; box-shadow: 0 0 8px #ff2e4d88; }
   .fstatus { display: flex; justify-content: center; gap: 4px; margin-top: 4px; }
-  .fstatus .chip { background: #ffffff10; border: 1px solid #ffffff1a; border-radius: 20px; padding: 2px 7px; font-size: .72rem; }
-  .fstatus .st-mirror { border-color: #9fe6ff88; } .fstatus .st-black { border-color: #8a7bff88; background: #1a1040; } .fstatus .st-bp { border-color: #ff6b8088; }
-  .mark.fogq { width: 38px; height: 38px; display: grid; place-items: center; font: bold 1.2rem "Segoe UI", sans-serif; color: #c9b8ff;
-    background: #1a1040cc; border-radius: 6px; box-shadow: inset 0 0 0 1px #8a7bff88; pointer-events: none; z-index: 3; }
-  .modepill.black { border-color: #8a7bff !important; } .modepill.black b { color: #c9b8ff !important; }
+  .fstatus .chip { background: #ffffff10; border: 1px solid #ffffff1a; border-radius: 20px; padding: 2px 7px; font-size: .72rem; } .fstatus .st-bp { border-color: #ff6b8088; }
   .hand .slot.bpmatch .gcard { box-shadow: 0 0 0 2px #ff6b80, 0 0 18px #ff2e4d88, 0 10px 22px #000b !important; }
   .addbp { position: absolute; left: 50%; top: -11px; transform: translateX(-50%); z-index: 5; white-space: nowrap; cursor: pointer;
     padding: 3px 9px; border-radius: 20px; font: bold .64rem "Segoe UI", sans-serif; letter-spacing: .5px; color: #fff;
@@ -1048,12 +1007,6 @@
   .pas { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-radius: 10px; cursor: default; transition: background .2s; animation: pasIn .5s cubic-bezier(.2, 1.4, .4, 1); }
   .pas + .pas { margin-top: 4px; }
   .pas:hover { background: #ffffff14; }
-  .pas-ic { width: 34px; height: 34px; flex: none; display: grid; place-items: center; font-size: 1.3rem; border-radius: 9px;
-    background: radial-gradient(circle, #ffd84a33, #0000 70%), #021a33; border: 1px solid #ffd84a88; }
-  .pas-tx { flex: 1; display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
-  .pas-tx b { font-size: .82rem; letter-spacing: .5px; }
-  .pas-tx span { font-size: .68rem; opacity: .8; }
-  .pas-lv { font: bold .66rem "Segoe UI", sans-serif; color: #3a2400; background: #ffd84a; padding: 2px 6px; border-radius: 7px; }
   @keyframes pasIn { from { transform: translateX(30px); opacity: 0; } }
   body.in-menu .passives { opacity: 0; pointer-events: none; }
   body.battle-in .passives { animation: slideR .6s cubic-bezier(.2, 1.2, .4, 1) backwards .2s; }
@@ -1099,7 +1052,6 @@
   .up-head { margin-bottom: 8px !important; padding-bottom: 7px; border-bottom: 1px solid #9fe6ff26; }
   .shopbtn { padding: 9px !important; font-size: .9rem; letter-spacing: 3px; border-radius: 10px !important; }
   .shop-sub { opacity: .6 !important; font-size: .68rem !important; }
-  .pas-empty { padding: 16px 0 !important; opacity: .55 !important; }
   /* charges are only useful once the battle starts */
   body:not(.battle-in) .charges { opacity: 0; pointer-events: none; }
   /* enemy fleet panel: tidy rows */
@@ -1129,10 +1081,7 @@
   .popup .flip.spin .flip-in { animation: hypeSpin var(--spin) cubic-bezier(.45, 0, .9, .45) forwards; }
   @keyframes hypeSpin { from { transform: rotateY(180deg) scale(1); } to { transform: rotateY(calc(180deg + var(--turns) + 180deg)) scale(1.18); } }
   @keyframes hypeShake { 0% { translate: 0 0; } 25% { translate: 1.5px -1px; } 50% { translate: -1.5px 1px; } 75% { translate: 1px 1.5px; } }
-  .popup .flip .aura { position: absolute; inset: -70px; border-radius: 50%; pointer-events: none; z-index: -1;
-    background: radial-gradient(circle, var(--rc) 0%, color-mix(in srgb, var(--rc) 45%, transparent) 30%, transparent 66%);
-    opacity: 0; animation: auraBuild var(--spin) ease-in forwards; }
-  @keyframes auraBuild { 0% { opacity: 0; transform: scale(.5); } 70% { opacity: .55; } 100% { opacity: 1; transform: scale(1.25); } }
+
   .popup .flip.spin .gback { box-shadow: 0 0 0 3px var(--rc), 0 0 50px var(--rc); color: var(--rc) !important; text-shadow: 0 0 30px var(--rc) !important; }
   .popup.hype::before { content: ""; position: absolute; inset: 0; background: #000a; animation: fadeIn .4s ease-out; pointer-events: none; }
   @keyframes fadeIn { from { opacity: 0; } }
@@ -1140,29 +1089,8 @@
   @keyframes revealPop { 0% { transform: scale(1.35); } 100% { transform: scale(1); } }
   .popup .flip.revealed .flip-in { transform: scale(1.12) !important; }
   .popup .flip.revealed .gcard { box-shadow: 0 0 0 3px var(--rc), 0 0 60px var(--rc), 0 0 120px color-mix(in srgb, var(--rc) 60%, transparent) !important; }
-  .popup .flip.revealed .aura { animation: auraOut 1.6s ease-out forwards; }
-  @keyframes auraOut { 0% { opacity: 1; transform: scale(1.25); } 100% { opacity: .35; transform: scale(1.6); } }
-  .rburst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; z-index: 3; }
-  .rburst i { position: absolute; left: -260px; top: -260px; width: 520px; height: 520px; border-radius: 50%;
-    background: repeating-conic-gradient(from 0deg, var(--rc) 0deg 6deg, transparent 6deg 22deg);
-    -webkit-mask: radial-gradient(circle, transparent 18%, #000 30%, transparent 70%); mask: radial-gradient(circle, transparent 18%, #000 30%, transparent 70%);
-    opacity: 0; animation: raysOut 1.4s ease-out forwards; mix-blend-mode: screen; }
-  @keyframes raysOut { 0% { opacity: 1; transform: scale(.3) rotate(0deg); } 100% { opacity: 0; transform: scale(1.3) rotate(40deg); } }
-  .rburst b { position: absolute; left: -60px; top: -60px; width: 120px; height: 120px; border-radius: 50%; border: 6px solid var(--rc);
-    box-shadow: 0 0 30px var(--rc); animation: ringOut .8s ease-out forwards; }
-  @keyframes ringOut { 0% { transform: scale(.4); opacity: 1; } 100% { transform: scale(4.5); opacity: 0; border-width: 1px; } }
-  .rburst s { position: absolute; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px var(--rc), 0 0 4px var(--rc);
-    animation: spark 1.1s cubic-bezier(.1, .7, .3, 1) forwards; opacity: 0; }
+
   @keyframes spark { 0% { opacity: 1; transform: translate(0, 0) scale(1.2); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.3); } }
-  .rtag { position: absolute; left: 50%; top: -58px; transform: translateX(-50%); white-space: nowrap; z-index: 4; pointer-events: none;
-    font-family: "Black Ops One", "Segoe UI", sans-serif; font-size: 2rem; letter-spacing: 5px; color: var(--rc);
-    text-shadow: 0 0 18px var(--rc), 0 0 40px var(--rc), 0 3px 0 #000; animation: tagIn .7s cubic-bezier(.2, 1.9, .4, 1) both; }
-  .r-legendary > .rtag { font-size: 2.8rem; }
-  @keyframes tagIn { 0% { transform: translateX(-50%) scale(3); opacity: 0; } 60% { opacity: 1; } 100% { transform: translateX(-50%) scale(1); opacity: 1; } }
-  .legflash { position: fixed; inset: 0; z-index: 60; pointer-events: none;
-    background: radial-gradient(circle at 50% 50%, #fff6d0 0%, #ffc93ccc 30%, #ff8a0066 60%, transparent 85%); animation: legFlash 1.4s ease-out forwards; }
-  @keyframes legFlash { 0% { opacity: 1; } 100% { opacity: 0; } }
-  body.low-gfx .rburst i { display: none; }
 
   /* =====================================================================
      v24 — boards: deep water, steel rim with range ticks, light sweep, labels
@@ -1218,32 +1146,9 @@
   /* =====================================================================
      v25 — main menu polish
      ===================================================================== */
-  .home-bg { background: radial-gradient(ellipse 60% 55% at 50% 45%, #03294d88 0%, #021a33d9 55%, #000a14fa 100%),
-                         linear-gradient(180deg, #000d1acc, transparent 28%, transparent 70%, #000d1aee) !important; }
-  .home-fog { position: absolute; left: -10%; right: -10%; bottom: -5%; height: 40%; pointer-events: none;
-    background: radial-gradient(ellipse 50% 60% at 30% 100%, #5ad0e81c, transparent 70%), radial-gradient(ellipse 50% 60% at 75% 100%, #5ad0e814, transparent 70%);
-    animation: fogDrift 18s ease-in-out infinite alternate; }
-  @keyframes fogDrift { from { transform: translateX(-4%); } to { transform: translateX(4%); } }
-  /* radar sweep behind the menu */
-  .radar { position: absolute; left: 50%; top: 50%; width: min(92vh, 900px); aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; border-radius: 50%;
-    background: repeating-radial-gradient(circle, transparent 0 calc(12.5% - 1px), #5ad0e822 calc(12.5% - 1px) 12.5%),
-                linear-gradient(90deg, transparent calc(50% - .5px), #5ad0e81c 0 calc(50% + .5px), transparent 0),
-                linear-gradient(0deg, transparent calc(50% - .5px), #5ad0e81c 0 calc(50% + .5px), transparent 0);
-    -webkit-mask: radial-gradient(circle, #000 55%, transparent 71%); mask: radial-gradient(circle, #000 55%, transparent 71%); opacity: .9; }
-  .radar i { position: absolute; inset: 0; border-radius: 50%;
-    background: conic-gradient(from 0deg, #5ad0e855 0deg, #5ad0e81a 24deg, transparent 70deg, transparent 360deg); animation: radarSpin 6s linear infinite; }
-  @keyframes radarSpin { to { transform: rotate(360deg); } }
-  body.low-gfx .radar i, body.low-gfx .home-fog { display: none; }
+
   /* title block */
   .home-inner { gap: 4px !important; }
-  .home-badge { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font-size: 1.6rem; margin-bottom: 8px;
-    background: radial-gradient(circle, #0d4378, #021a33); border: 2px solid #ffc93c; box-shadow: 0 0 0 4px #021a33, 0 0 0 5px #ffc93c55, 0 0 30px #ffc93c55;
-    animation: titleDrop 1s cubic-bezier(.2, 1.4, .4, 1) both; }
-  .home-title { position: relative; }
-  .home-title .t1, .home-title .t2 { background-size: 100% 100%; }
-  .home-sub { display: flex; align-items: center; gap: 14px; letter-spacing: 6px !important; font-size: .78rem !important; opacity: .75 !important; margin: 10px 0 24px !important; }
-  .home-sub i { width: 60px; height: 1px; background: linear-gradient(90deg, transparent, #bff3ff); }
-  .home-sub i:last-child { transform: scaleX(-1); }
   /* menu card */
   .menu { width: 380px !important; gap: 10px !important; padding: 22px; border-radius: 20px; position: relative;
     background: linear-gradient(180deg, #0c3a66d9, #031b33ee); border: 1px solid #9fe6ff40;
@@ -1259,11 +1164,6 @@
   .mbtn:hover { transform: translateX(4px) !important; border-color: #5ad0e8aa !important; box-shadow: 0 6px 24px #000a, 0 0 24px #5ad0e844, inset 0 1px 0 #ffffff30 !important; }
   .mbtn:hover::before { opacity: 1; transform: translate(0, -50%); }
   .mbtn:hover span { transform: scale(1.12) rotate(-6deg); }
-  .mbtn.primary { background: linear-gradient(90deg, #ff9a3c, #d9531f) !important; border-color: #ffd29a !important; color: #fff; text-shadow: 0 2px 0 #7a2a0a;
-    box-shadow: 0 6px 20px #ff7a3c55, inset 0 1px 0 #ffffff66 !important; margin-bottom: 4px; }
-  .mbtn.primary span { background: #ffffff2a; border-color: #ffffff55; }
-  .mbtn.primary:hover { border-color: #fff !important; box-shadow: 0 8px 30px #ff7a3c88, 0 0 30px #ffb34766, inset 0 1px 0 #ffffff66 !important; }
-  .mbtn.primary::before { color: #fff; }
   .mbtn.small { background: transparent !important; border-color: #9fe6ff33 !important; box-shadow: none !important; font-size: .85rem !important; opacity: .8; }
   .mbtn.small:hover { opacity: 1; transform: none !important; background: #ffffff0d !important; }
   /* difficulty */
@@ -1283,10 +1183,7 @@
   @media (max-height: 820px) { .home-inner { zoom: .82; } }
   @media (max-height: 680px) { .home-inner { zoom: .68; } }
 
-  /* ---- v26: pretend battle behind the menu ---- */
-  .demo { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
-  .home-bg { background: radial-gradient(ellipse 55% 50% at 50% 48%, #021a3355 0%, #021a3388 45%, #000a14e6 100%),
-                         linear-gradient(180deg, #000d1acc, transparent 25%, transparent 75%, #000d1add) !important; }
+  /* ---- v26: enemy board waits while the turn banner shows ---- */
   body.banner-lock #zone2 .cell { cursor: wait; }
 
   /* ---- v27: more aircraft, rockets ---- */
@@ -1406,7 +1303,6 @@
     .shop.show { animation: none; }
     .turnbanner { font-size: 1.9rem; letter-spacing: 7px; padding: 8px 0; }
     .home-inner { zoom: 1 !important; transform: scale(.5); }
-    .radar { width: 120vh; }
     .touchbar { transform: translateY(50%) scale(.8); transform-origin: 100% 50%; right: 8px; }
     .fstip { transform: scale(.85); transform-origin: 0 0; }
     .passives, .fleetpanel, .charges, .upgrades, .panel, .turnbar { animation: none !important; }
@@ -1679,7 +1575,6 @@
       background-size: 84px 48px, 1320px 760px, 1320px 760px, 1320px 760px, 1320px 760px; animation: psA 30s linear infinite; }
     .phonesea .ps-b { background: radial-gradient(circle at 400px 300px, transparent 0 30px, #ffffff12 32px, transparent 35px 63px, #ffffff12 65px, transparent 68px 96px, #ffffff12 98px, transparent 101px 129px, #ffffff12 131px, transparent 134px 165px, #ffffff12 167px, transparent 170px 185px),
                                 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='80'%3E%3Cg fill='none' stroke='%23ffffff' stroke-linecap='round'%3E%3Cpath d='M8 22 q12 -9 24 0 q12 9 24 0' stroke-opacity='.38' stroke-width='2'/%3E%3Cpath d='M78 60 q10 -7 20 0 q10 7 20 0' stroke-opacity='.32' stroke-width='2'/%3E%3Cpath d='M60 34 q8 -5 16 0' stroke-opacity='.26' stroke-width='1.5'/%3E%3Cpath d='M112 14 q6 -4 12 0' stroke-opacity='.26' stroke-width='1.5'/%3E%3C/g%3E%3Cg fill='%23ffffff'%3E%3Ccircle cx='40' cy='50' r='1.2' fill-opacity='.25'/%3E%3Ccircle cx='100' cy='30' r='1' fill-opacity='.2'/%3E%3Ccircle cx='20' cy='70' r='.8' fill-opacity='.2'/%3E%3C/g%3E%3C/svg%3E"); background-size: 1320px 760px, 168px 96px; opacity: .55; animation: psB 46s linear infinite; }
-    .phonesea .ps-life { position: absolute; inset: 0; }
     .phonesea .creature svg { transform: scale(.55); }
     .phonesea .glint { width: 10px; height: 10px; }
     html { background: var(--sea, #0a5288) !important; }
@@ -1858,7 +1753,6 @@
      v85 — LOBBY: top bar, player card, play menu, bot play, ranks page, icons & name tags
      ===================================================================== */
   .home { padding-top: 64px; box-sizing: border-box; }
-  .home .home-badge, .home .home-title, .home .home-sub { display: none !important; }
   .lobbybar { position: absolute; left: 0; right: 0; top: 0; height: 64px; z-index: 5; display: flex; align-items: center; gap: 22px; padding: 0 22px;
     background: linear-gradient(180deg, #020d1cf2, #031a33d9); border-bottom: 1px solid #9fe6ff30; box-shadow: 0 8px 30px #0008; }
   .lobbybar::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: linear-gradient(90deg, transparent, #5ad0e8aa, #ffc93caa, #5ad0e8aa, transparent); }
@@ -2124,7 +2018,7 @@
   .lk-ship { display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 50%, #1590bd, #063f6c); }
   .lk-ship svg { width: 86%; height: auto; }
   /* phones: the shop gets the whole screen height (title hidden while shopping) */
-  body.touch .home.shopping .home-badge, body.touch .home.shopping .home-title, body.touch .home.shopping .home-sub, body.touch .home.shopping .wallet { display: none !important; }
+  body.touch .home.shopping .wallet { display: none !important; }
   body.touch .lk-grid { max-height: 470px; }
 
   /* ---- v77: coins wallet + end-of-game reward ---- */
@@ -2167,7 +2061,6 @@
     .phonesea .ps-a, .phonesea .ps-b { animation: none !important; will-change: auto !important; }
     .phonesea .creature, .phonesea .creature *, .phonesea .glint { animation: none !important; }
     .phonesea .glint { opacity: .5; }
-    body.pinching .phonesea .ps-life { display: none; }
   }
 
   /* ---- v54: phones — boards without 5,000 square elements ---- */
@@ -2691,8 +2584,8 @@
   const HIT_CHARGE_MAX = 3;      // one shot or card earns at most +3 charges from hits
   let actionCharge = 0;
   const sides = {
-    me:  { name: "me",  zone: "zone1", cells: zoneCells.zone1, grid: new Array(N * N).fill(-1), ships: [], marks: {}, charge: 0, inv: [], gold: 0, shields: [], extraShots: 0, mines: new Set(), unl: new Set(), up: { shot: 0, aoe: 0, scan: 0, cluster: 0, torpedo: 0, repair: 0 } },
-    bot: { name: "bot", zone: "zone2", cells: zoneCells.zone2, grid: new Array(N * N).fill(-1), ships: [], marks: {}, charge: 0, inv: [], gold: 0, shields: [], extraShots: 0, mines: new Set(), unl: new Set(), up: { shot: 0, aoe: 0, scan: 0, cluster: 0, torpedo: 0, repair: 0 } },
+    me:  { name: "me",  zone: "zone1", cells: zoneCells.zone1, grid: new Array(N * N).fill(-1), ships: [], marks: {}, charge: 0, inv: [], gold: 0, shields: [], pp: 0, ppMax: 0, shotsLeft: 0, mines: new Set(), unl: new Set(), up: { shot: 0, aoe: 0, scan: 0, cluster: 0, torpedo: 0, repair: 0 } },
+    bot: { name: "bot", zone: "zone2", cells: zoneCells.zone2, grid: new Array(N * N).fill(-1), ships: [], marks: {}, charge: 0, inv: [], gold: 0, shields: [], pp: 0, ppMax: 0, shotsLeft: 0, mines: new Set(), unl: new Set(), up: { shot: 0, aoe: 0, scan: 0, cluster: 0, torpedo: 0, repair: 0 } },
   };
   const other = sd => sd === sides.me ? sides.bot : sides.me;
   const rc = i => [Math.floor(i / N), i % N];
@@ -2774,7 +2667,6 @@
   };
   Object.entries(ULT).forEach(([k, u]) => { CARDS[k] = { name: u.name, icon: u.icon, type: u.type, desc: u.desc, target: u.target }; });
   const isUlt = k => !!ULT[k];
-  Object.values(sides).forEach(sd => Object.assign(sd, { pp: 0, ppMax: 0, shotsLeft: 0 }));
   const ULT_UNLOCK = 15;                       // the ULTIMATE panel opens on your 15th turn
   const ULT_WAIT = 2;                          // a forged Ultimate can be played 2 turns after it was forged
   const ultWait = (sd, k) => isUlt(k) ? Math.max(0, ((sd.ultReady || {})[k] || 0) - (sd.turns || 0)) : 0;
@@ -3326,14 +3218,12 @@
   const myPlayed = [];
   function fleetPanelHTML(sd, title, who, played, justSunk) {
     const ships = sd.ships.filter(sh => !sh.decoy);
-    const seenSunk = sh => sh.sunk && !fogSunk.has(sh);
+    const seenSunk = sh => sh.sunk;
     const left = ships.filter(sh => !seenSunk(sh)).length;
     let html = `<h3>${title}</h3><div class="fleft"><b>${left}</b> / ${ships.length} left</div>` +
       `<div class="fstats"><span class="chip" title="Cards in ${who} hand">🃏 <b>${sd.inv.length}</b> card${sd.inv.length === 1 ? "" : "s"}</span><span class="chip" title="${who} gold">🪙 <b>${sd.gold}</b></span>` +
       (who === "their" ? `<span class="chip chg" title="Their charges (${MAX_CHARGE} = a mystery card)">⚡ <b>${Math.max(0, sd.charge)}</b></span>` : "") + `</div>` +
-      (sd.mirror || sd.blacked || sd.blackoutTurns || sd.bp ? `<div class="fstatus">` +
-        (sd.mirror ? `<span class="chip st-mirror" title="Mirror Wall: hits that bounce back">🪞 ${sd.mirror}</span>` : "") +
-        (sd.blacked || sd.blackoutTurns ? `<span class="chip st-black" title="Blacked out">🌑 ${(sd.blackoutTurns || 0) + (sd.blacked ? 1 : 0)}</span>` : "") +
+      (sd.bp ? `<div class="fstatus">` +
         (sd.bp ? `<span class="chip st-bp" title="Building an ULTIMATE">${ULT[sd.bp.key].icon} ${sd.bp.slots.filter(Boolean).length}/5</span>` : "") + `</div>` : "");
     FLEET_DEF.forEach(([size]) => {
       const group = ships.filter(sh => sh.size === size);
@@ -3408,32 +3298,6 @@
 
   const shielded = (sd, j) => sd.shields.some(sh => sh.cells.has(j));
   let friendlyFire = false;                 // a misfired rocket hitting its own fleet gives nobody gold or charges
-  // ---- Blackout: while you are blacked out, your shot results stay hidden ("?") until it ends ----
-  let bouncing = false, fogging = false;
-  const fogList = [], fogSunk = new Set();
-  function fogSquare(T, k) {
-    const m = T.marks[k]; if (!m) return;
-    if (m.el) m.el.style.visibility = "hidden"; else T.cells[k].classList.remove("m-" + m.kind);
-    const q = document.createElement("div"), [r, c] = rc(k);
-    q.className = "mark fogq"; q.textContent = "?";
-    q.style.left = (10 + c * 39) + "px"; q.style.top = (10 + r * 39) + "px";
-    document.getElementById(T.zone).appendChild(q);
-    fogList.push({ T, k, q });
-  }
-  function revealFog() {
-    fogList.splice(0).forEach(({ T, k, q }) => {
-      q.remove();
-      const m = T.marks[k]; if (!m) return;
-      if (m.el) m.el.style.visibility = ""; else T.cells[k].classList.add("m-" + m.kind);
-    });
-    fogSunk.forEach(ship => {
-      drawModel(sides.bot, ship); sunkMarker(sides.bot, ship);
-      (ship.__around || []).forEach(k => { const m = sides.bot.marks[k]; if (!(m && (m.kind === "miss" || m.kind === "hit"))) { setMark(sides.bot, k, "miss"); sides.bot.cells[k].classList.add("automiss"); } });
-    });
-    const n = fogSunk.size; fogSunk.clear();
-    renderFleet();
-    setLog("🌑 Blackout over — your shot results are revealed" + (n ? ` · you sank ${n} ship${n > 1 ? "s" : ""}!` : ""));
-  }
   // when a ship sinks, every square around it is water (ships can't touch) — mark them as misses for everyone
   function autoMiss(T, ship, show = true) {
     const around = new Set();
@@ -3481,21 +3345,6 @@
       if (T === sides.me) botMem.shot.delete(j);
       return "blocked";
     }
-    if (T.mirror > 0 && !ship.hits.has(seg) && !bouncing && !friendlyFire) {   // Mirror Wall: the hit bounces back
-      T.mirror--;
-      const [x, y] = center(j); fx(T, "ring blocked", x, y, 700);
-      if (T === sides.me) botMem.shot.delete(j);
-      const B = other(T);
-      const back = B.ships.filter(sh => !sh.sunk && !sh.decoy).sort((a, b) => a.id - b.id).find(sh => sh.hits.size < sh.size);
-      if (back) {
-        let n = 0; while (back.hits.has(n)) n++;
-        const j2 = back.cells[n];
-        bouncing = true; const r2 = strike(B, j2); bouncing = false;
-        setTimeout(() => hitFx(B, j2, r2), 300);
-      }
-      renderFleet();
-      return "blocked";
-    }
     setMark(T, j, "hit");
     if (ship.hits.has(seg)) return "already";
     ship.hits.add(seg);
@@ -3512,12 +3361,11 @@
     if (ship.hits.size === ship.size) {
       ship.sunk = true;
       st.sunk++;
-      autoMiss(T, ship, !fogging);                             // nothing can touch a ship: the water around it is marked
-      if (fogging) fogSunk.add(ship);                          // blacked out: you don't see it sink yet
-      else { drawModel(T, ship); sunkMarker(T, ship); sunkToast(T === sides.bot, ship.size); }
+      autoMiss(T, ship);                                       // nothing can touch a ship: the water around it is marked
+      drawModel(T, ship); sunkMarker(T, ship); sunkToast(T === sides.bot, ship.size);
       if (!friendlyFire) sinkBonus(other(T), j);
       ship.cells.forEach(k => { const m = T.marks[k]; if (m && m.el) m.el.classList.add("dead"); });   // stop fire animation on wrecks
-      if (!fogging) renderFleet(ship);
+      renderFleet(ship);
       if (T === sides.me) ship.cells.forEach(k => { botMem.hits.delete(k); botMem.detected.delete(k); });
       return "sunk";
     }
@@ -3554,12 +3402,6 @@
     const T = other(A), list = shotCells(A, j);
     Sound.play("shot"); list.forEach(k => fxShell(T, k));
     await wait(380);
-    if (A === sides.me && A.blacked) {                         // blacked out: fire blind
-      fogging = true; list.forEach(k => strike(T, k)); fogging = false;
-      list.forEach(k => fogSquare(T, k));
-      Sound.play("splash");
-      return "You fired — 🌑 blackout: you can't see what you hit";
-    }
     const res = list.map(k => strike(T, k));
     list.forEach((k, n) => setTimeout(() => hitFx(T, k, res[n]), n * 40));
     const who = A === sides.me ? "You" : mode === "mp" && oppName ? oppName : "Enemy";
@@ -3851,18 +3693,6 @@
       await wait(700);
       if (T === sides.me) renderCharges();
       return `${who}: ${name} — took ${took.length} card${took.length === 1 ? "" : "s"}, ${g} gold and every charge`;
-    }
-    if (key === "mirror") {
-      A.mirror = (A.mirror || 0) + 6;
-      Sound.play("upgrade"); renderFleet();
-      await wait(500);
-      return `${who}: ${name} — the next 6 enemy hits bounce back`;
-    }
-    if (key === "blackout") {
-      T.blackoutTurns = 3;
-      Sound.play("full"); renderFleet();
-      await wait(500);
-      return `${who}: ${name} — ${T === sides.me ? "you are" : "the enemy is"} blacked out for 3 turns`;
     }
     if (key === "depth") {
       const n = val(A, "depth") >= 5 ? 12 : 5;              // 5 random squares of the 3×3 (12 of the 5×5 when upgraded)
@@ -4338,11 +4168,6 @@
     whose = who; busy = false; active = -1; moving = null;
     hideFoeAim(); aimSent = "";
     const sd = sides[who];
-    sd.extraShots = 0; sd.shotsOnly = false; sd.cardsLeft = 0;
-    const wasBlack = sd.blacked;                                 // Blackout: counts down at the start of the victim's turns
-    sd.blacked = (sd.blackoutTurns || 0) > 0;
-    if (sd.blacked) sd.blackoutTurns--;
-    if (wasBlack && !sd.blacked && sd === sides.me) revealFog();
     const income = TURN_INCOME + val(sd, "warchest");
     sd.gold += income; stats[sd.name].gold += income;   // same on both screens in multiplayer
     sd.turns = (sd.turns || 0) + 1;
@@ -4536,7 +4361,6 @@
     openDraw();
   };
   // what a mystery pick can turn into: a locked card (unlocks it in the shop) or an upgrade of something you already have
-  const canUpgrade = (sd, k) => !!UPGRADES[k] && level(sd, k) < UPGRADES[k].levels.length;
   const isPassive = k => !!PASSIVES[k];
   const hasCard = (sd, k) => isPassive(k) ? level(sd, k) > 0 : sd.unl.has(k);       // already unlocked?
   // what a mystery pick can be: "?" = a random card straight into your hand (rarer rarities are rarer), or a passive,
@@ -4569,9 +4393,6 @@
     if (isPassive(key)) { sd.up[key] = level(sd, key) + 1; return level(sd, key) === 1 ? "unlock" : "upgrade"; }
     sd.up[key] = level(sd, key) + 1; return "upgrade";
   }
-  function unlockHTML(key) {
-    return cardHTML(key).replace('<div class="gcard', '<div class="gcard unlocked-new').replace(/<div class="gc-rar">[^<]*<\/div>/, '<div class="gc-rar new">NEW CARD</div>');
-  }
   // a card showing an upgrade: now → after
   // a passive card as a normal-looking card (for the right panel preview and unlocks)
   function passiveHTML(key, sd = sides.me, label = "PASSIVE") {
@@ -4590,40 +4411,6 @@
   }
   // spin the mystery card faster and faster in its rarity colour, then BOOM — returns how long it all takes (ms)
   const RAR_COLOR = { common: "#d6e2ee", rare: "#4fa8ff", epic: "#c77dff", legendary: "#ffc93c", ultimate: "#ff2e4d" };
-  function hypeReveal(f, popup, rar) {
-    const lvl = ["common", "rare", "epic", "legendary"].indexOf(rar);
-    const spin = [1100, 1500, 1900, 2500][lvl];
-    f.style.setProperty("--rc", RAR_COLOR[rar]);
-    f.style.setProperty("--spin", spin + "ms");
-    f.style.setProperty("--turns", (1080 + lvl * 360) + "deg");
-    const aura = document.createElement("div"); aura.className = "aura"; f.prepend(aura);
-    f.classList.add("spin");
-    popup.classList.add("hype");
-    Sound.play("riser", spin / 1000, lvl);
-    // ticks that speed up as it spins
-    let tk = 0, gap = 230;
-    const tick = () => { if (tk * 1 > 60) return; Sound.play("tick", tk++); gap = Math.max(45, gap * 0.82); if (performance.now() - t0 < spin - 60) setTimeout(tick, gap); };
-    const t0 = performance.now(); tick();
-    setTimeout(() => {
-      const fi = f.querySelector(".flip-in");
-      fi.style.transition = "none";
-      f.classList.remove("spin"); f.classList.add("open", "revealed", "r-" + rar);
-      void fi.offsetWidth; fi.style.transition = "";
-      Sound.play("reveal", lvl);
-      const burst = document.createElement("div"); burst.className = "rburst"; burst.innerHTML = "<i></i><b></b>";
-      for (let k = 0; k < 10 + lvl * 8; k++) {
-        const sp = document.createElement("s"), a = Math.random() * Math.PI * 2, d = 120 + Math.random() * (110 + lvl * 70);
-        sp.style.setProperty("--dx", Math.cos(a) * d + "px"); sp.style.setProperty("--dy", Math.sin(a) * d + "px");
-        sp.style.animationDelay = Math.random() * 120 + "ms"; burst.appendChild(sp);
-      }
-      f.appendChild(burst);
-      const tag = document.createElement("div"); tag.className = "rtag"; tag.textContent = rar.toUpperCase() + (lvl >= 2 ? "!" : "");
-      tag.style.setProperty("--rc", RAR_COLOR[rar]); f.appendChild(tag);
-      if (lvl >= 2) shake();
-      if (lvl === 3) { const fl = document.createElement("div"); fl.className = "legflash"; document.body.appendChild(fl); setTimeout(() => fl.remove(), 1400); }
-    }, spin);
-    return spin + [1500, 1700, 2000, 2600][lvl];
-  }
   function openDraw() {
     const wait = awardUntil - performance.now();
     if (wait > 0) { setTimeout(() => { if (phase === "battle" && whose === "me") openDraw(); }, wait + 250); return; }   // passive first, then charges
@@ -4774,7 +4561,7 @@
   function rerollShop() {
     const me = sides.me;
     const cost = rerollCost(me);
-    if (phase !== "battle" || whose !== "me" || busy || me.blacked || me.gold < cost || !me.unl.size) return;
+    if (phase !== "battle" || whose !== "me" || busy || me.gold < cost || !me.unl.size) return;
     me.gold -= cost; me.rerolls = (me.rerolls || 0) + 1;
     rollOffers(me);
     if (mode === "mp") Net.send({ t: "act", a: "reroll", cost });
@@ -4822,7 +4609,7 @@
   }
   function buyPack(p) {
     const me = sides.me;
-    if (phase !== "battle" || whose !== "me" || busy || me.blacked || me.gold < packPrice(p, me) || me.inv.length > handMax(sides.me)) return;
+    if (phase !== "battle" || whose !== "me" || busy || me.gold < packPrice(p, me) || me.inv.length > handMax(sides.me)) return;
     const keys = rollPack(p.rar);
     const cost = packPrice(p, me);
     me.gold -= cost;
@@ -4949,7 +4736,7 @@
     const me = sides.me, o = (me.offers || [])[n];
     if (!o || o.sold) return;
     const key = o.key, price = offerPrice(o, me);
-    if (phase !== "battle" || whose !== "me" || busy || me.blacked || me.gold < price || !me.unl.has(key) || me.inv.length > handMax(sides.me)) return;
+    if (phase !== "battle" || whose !== "me" || busy || me.gold < price || !me.unl.has(key) || me.inv.length > handMax(sides.me)) return;
     me.gold -= price; noteBuy(me, key); o.sold = true;
     me.inv.push(key); newCard = true;
     if (mode === "mp") Net.send({ t: "act", a: "shop", cost: price, key });
@@ -4957,34 +4744,6 @@
     if (item) { item.classList.remove("bought"); void item.offsetWidth; item.classList.add("bought"); }
     setLog(`You bought ${CARDS[key].name}`);
     renderPanel(); renderUpgrades(true); refreshHover();
-  }
-  function oldUpgradesPanelUnused(bump) {
-    const el = document.getElementById("upgrades"), me = sides.me;
-    const canBuy = phase === "battle" && whose === "me" && !busy && !sides.me.blacked;
-    let html = `<div class="up-head"><h3>UPGRADES</h3><div class="gold${bump ? " bump" : ""}">🪙 <b>${me.gold}</b></div></div>`;
-    Object.entries(UPGRADES).forEach(([key, u]) => {
-      const lv = level(me, key), max = u.levels.length, next = u.levels[lv];
-      const pips = Array.from({ length: max }, (_, k) => `<i class="${k < lv ? "on" : ""}"></i>`).join("");
-      const btn = next
-        ? `<button class="buy" data-k="${key}" ${!canBuy || me.gold < next.cost ? "disabled" : ""}>🪙 ${next.cost}</button>`
-        : `<span class="maxed">MAX</span>`;
-      const info = next ? "Next: " + statText(key, next.v) : statText(key, val(me, key));
-      html += `<div class="up-row" title="${info}"><span class="up-ic">${u.icon}</span>` +
-              `<span class="up-nm">${u.name}<small>${info}</small></span><span class="up-pips">${pips}</span>${btn}</div>`;
-    });
-    el.innerHTML = html;
-    el.querySelectorAll(".buy").forEach(b => b.onclick = () => buyUpgrade(b.dataset.k));
-  }
-  function buyUpgradeUnused(key) {
-    const me = sides.me, next = UPGRADES[key].levels[level(me, key)];
-    if (!next || me.gold < next.cost || whose !== "me" || busy || phase !== "battle") return;
-    me.gold -= next.cost; me.up[key]++;
-    if (mode === "mp") Net.send({ t: "act", a: "buy", key });
-    Sound.play("upgrade");
-    setLog(`You upgraded ${UPGRADES[key].name} → ${statText(key, val(me, key))}`);
-    renderUpgrades(); renderPanel(); refreshHover();
-    const row = document.querySelector(`#upgrades .buy[data-k="${key}"], #upgrades .up-row:nth-child(${Object.keys(UPGRADES).indexOf(key) + 2})`);
-    const r = row && row.closest(".up-row"); if (r) { r.classList.add("flashup"); }
   }
 
   // =====================================================================
@@ -5031,12 +4790,6 @@
       await wait(700);
     }
     trimHand(A);
-    if (A.blacked) {                                           // blacked out: no cards, no shop — just a blind shot
-      A.shotsLeft = 0;
-      setLog(await shoot(A, randomUnshot()));
-      if (checkOver()) return;
-      await wait(700); nextTurn("me"); return;
-    }
     // ULTIMATE: pick a blueprint at turn 15, put matching cards into it
     if ((A.turns || 0) >= ULT_UNLOCK && !A.bp) { const ks = Object.keys(ULT); setBlueprint(A, ks[rand(ks.length)]); setLog("Enemy chose an ULTIMATE blueprint"); renderFleet(); await wait(500); }
     for (const c of [...A.inv]) { const r = bpAdd(A, c); if (r && r !== "added") { setLog("🔥 Enemy forged an ULTIMATE card!"); await wait(700); } }
@@ -5321,7 +5074,6 @@
     let modeHTML = "";
     if (phase === "battle" && whose === "me" && !over) {
       if (armed) modeHTML = `<div class="modepill card r-${rarityOf(inv[active])}"><span class="mp-ic">${CARDS[inv[active]].icon}</span>USING <b>${CARDS[inv[active]].name.toUpperCase()}</b><button class="mp-x" title="Cancel (Esc)">✕</button></div>`;
-      else if (sides.me.blacked) modeHTML = `<div class="modepill basic black"><span class="mp-ic">🌑</span><b>BLACKOUT</b><small>basic attacks only · results hidden</small></div>`;
       else modeHTML = `<div class="modepill basic${sides.me.shotsLeft > 0 ? "" : " used"}"><span class="mp-ic">🎯</span><b>FREE SHOT</b><small>${sides.me.shotsLeft > 1 ? sides.me.shotsLeft + " left" : sides.me.shotsLeft ? "once this turn" : "used"}</small></div>`;
     }
     top.innerHTML = over
@@ -5335,7 +5087,7 @@
       row.innerHTML = '<div class="empty-hand">No cards yet — get them from CHARGES or the 🛒 SHOP</div><div class="empty-hand short">🃏 No cards yet · get some in the 🛒 SHOP</div>';
     }
     inv.forEach((key, k) => {
-      const ok = mine && !over && !sides.me.blacked && canUse(sides.me, key);
+      const ok = mine && !over && canUse(sides.me, key);
       const slot = document.createElement("div");
       slot.className = "slot" + (k === active ? " sel" : "") + (over ? " selling" : !ok ? " off" : " ready") + (newCard && k === inv.length - 1 ? " new" : "");
       const ult = isUlt(key), forBp = mine && !ult && bpCanAdd(sides.me, key);
@@ -5538,7 +5290,6 @@
     if (phase !== "battle" || whose !== "me" || busy) return;
     if (me.inv.length > handMax(sides.me)) { setLog("Too many cards — sell some first"); Sound.play("deny"); nudgeHand(); return; }
     const key = active >= 0 ? me.inv[active] : null;
-    if (key && me.blacked) { setLog("🌑 Blacked out — basic attacks only"); Sound.play("deny"); return; }
 
     if (!key) {                                   // plain shot
       if (onZone !== "zone2") return;
@@ -5841,32 +5592,6 @@
     }
   }
   // phones: a few of the same creatures swim across the screen-sized sea
-  function phoneLife() {
-    const box = document.getElementById("psLife");
-    if (!box || getComputedStyle(box.parentElement).display === "none") return;
-    const go = (el, speed, size) => {
-      const W = innerWidth, H = innerHeight, fromLeft = Math.random() < .5;
-      const x1 = fromLeft ? -size : W + size, x2 = fromLeft ? W + size : -size;
-      const y1 = Math.random() * H, y2 = Math.max(0, Math.min(H, y1 + (Math.random() - .5) * H * .5));
-      const ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI, dur = Math.hypot(x2 - x1, y2 - y1) / speed * 1000;
-      const a = el.animate([{ transform: `translate(${x1}px, ${y1}px) rotate(${ang}deg)` }, { transform: `translate(${x2}px, ${y2}px) rotate(${ang}deg)` }], { duration: dur, easing: "linear" });
-      a.currentTime = Math.random() * dur * .9;
-      a.onfinish = () => { a.cancel(); go(el, speed, size); };
-    };
-    [["fishSchool", 3], ["whale", 1], ["manta", 2], ["turtle", 2], ["jelly", 3]].forEach(([kind, n]) => {
-      for (let k = 0; k < n; k++) {
-        const sh = SHAPES[kind](), el = document.createElement("div");
-        el.className = "creature"; el.innerHTML = sh.svg; box.appendChild(el);
-        go(el, sh.speed * .35 * (.8 + Math.random() * .4), sh.size * .6);
-      }
-    });
-    for (let k = 0; k < 10; k++) {
-      const g = document.createElement("div"); g.className = "glint";
-      g.style.left = Math.random() * 100 + "%"; g.style.top = Math.random() * 100 + "%";
-      g.style.animationDelay = -Math.random() * 4 + "s"; g.style.animationDuration = 3 + Math.random() * 3 + "s";
-      box.appendChild(g);
-    }
-  }
   requestAnimationFrame(() => {
     if (PHONE) return;                     // phones never show the giant world sea, so don't fill it
     spawn("fishSchool", 14); spawn("whale", 3); spawn("manta", 6); spawn("turtle", 7); spawn("jelly", 10);
@@ -6352,125 +6077,16 @@
     const pd = document.getElementById("playDrop"); if (pd) pd.classList.remove("open");
     if (id === "menuMain" && typeof renderLobby === "function") renderLobby();
   }
-  // ---- a pretend battle playing behind the menu (only visuals, no game state is touched) ----
-  const Demo = { on: false, timers: [], zones: [] };
-  function demoLater(fn, ms) { const id = setTimeout(() => { if (Demo.on) fn(); }, ms); Demo.timers.push(id); if (Demo.timers.length > 400) Demo.timers.splice(0, 200); }
-  function demoShip(z) {
-    for (let t = 0; t < 200; t++) {
-      const size = 1 + rand(6), horiz = Math.random() < 0.5, at = rand(N * N), cells = footprint(size, horiz, at);
-      if (!cells || cells.some(j => z.used.has(j))) continue;
-      cells.forEach(j => z.used.add(j));
-      const el = document.createElement("div"), [r, c] = rc(at);
-      el.innerHTML = shipSVG(size, z.id === "zone1" ? Look.me.ship : "steel");
-      el.dataset.size = size;
-      el.className = "shipmodel appear" + (horiz ? "" : " vertical");
-      el.style.left = (10 + c * 39) + "px"; el.style.top = (10 + r * 39) + "px"; el.style.width = (size * 39 - 1) + "px";
-      z.box.appendChild(el);
-      z.ships.push({ cells, hits: new Set(), el, marks: [] });
-      return;
-    }
-  }
-  function demoShoot() {
-    const z = Demo.zones[rand(2)], sd = { zone: z.id };
-    const live = z.ships.filter(sh => sh.hits.size < sh.cells.length);
-    let j, ship = null;
-    if (live.length && Math.random() < 0.5) { ship = live[rand(live.length)]; const left = ship.cells.filter(k => !ship.hits.has(k)); j = left[rand(left.length)]; }
-    else j = rand(N * N);
-    fxShell(sd, j);
-    demoLater(() => demoImpact(z, j, ship), 380);
-  }
-  function demoImpact(z, j, ship) {
-    const sd = { zone: z.id };
-    if (!ship) ship = z.ships.find(sh => sh.cells.includes(j) && !sh.hits.has(j)) || null;
-    if (!ship) { fxSplash(sd, j); return; }
-    ship.hits.add(j);
-    const sunk = ship.hits.size === ship.cells.length;
-    fxBoom(sd, j, sunk);
-    const m = document.createElement("div"), [r, c] = rc(j);
-    m.className = "mark hit"; m.style.left = (10 + c * 39) + "px"; m.style.top = (10 + r * 39) + "px";
-    z.box.appendChild(m); ship.marks.push(m);
-    if (sunk) {
-      ship.el.classList.add("sunk");
-      ship.marks.forEach(k => k.classList.add("dead"));
-      ship.cells.forEach((k, n) => demoLater(() => fxBoom(sd, k, true), 120 + n * 140));
-      demoLater(() => {                                  // sink, clear and send a fresh ship in
-        ship.el.remove(); ship.marks.forEach(k => k.remove());
-        ship.cells.forEach(k => z.used.delete(k));
-        z.ships.splice(z.ships.indexOf(ship), 1);
-        demoShip(z);
-      }, 5000);
-    }
-  }
-  function demoPlanes() {
-    const z = Demo.zones[rand(2)], sd = { zone: z.id };
-    const row = 3 + rand(N - 6), ltr = Math.random() < 0.5;
-    const from = row * N + (ltr ? 0 : N - 1), to = row * N + (ltr ? N - 1 : 0);
-    const [x1, y1] = center(from), [x2, y2] = center(to), dur = 3600;
-    const deg = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
-    [0, 1].forEach(w => {                               // two bombers in formation
-      const el = document.createElement("div");
-      el.className = "fx strikeplane";
-      el.innerHTML = `<svg viewBox="-35 -30 70 60" width="110" height="94"><g fill="#56626d" stroke="#2b333b" stroke-width="1.5">
-        <path d="M-30 -3 L24 -3 Q34 0 24 3 L-30 3 Z"/><path d="M4 -3 L-6 -28 L-14 -28 L-8 -3 Z"/><path d="M4 3 L-6 28 L-14 28 L-8 3 Z"/>
-        <path d="M-26 -2 L-32 -11 L-35 -11 L-32 -2 Z"/><path d="M-26 2 L-32 11 L-35 11 L-32 2 Z"/></g></svg>`;
-      z.box.appendChild(el);
-      const off = w ? 90 : 0;
-      el.animate([{ transform: `translate(${x1 - (ltr ? 160 + off : -160 - off)}px, ${y1 + off}px) translate(-50%, -50%) rotate(${deg}deg)` },
-                  { transform: `translate(${x2 + (ltr ? 160 - off : -160 + off)}px, ${y2 + off}px) translate(-50%, -50%) rotate(${deg}deg)` }],
-                 { duration: dur, delay: w * 180, easing: "linear" }).onfinish = () => el.remove();
-    });
-    // bombs fall along the path
-    for (let k = 0; k < 9; k++) {
-      const col = Math.round((k + 1) * (N - 1) / 10), c2 = ltr ? col : N - 1 - col;
-      const rr = Math.min(N - 1, row + rand(4));
-      demoLater(() => demoImpact(z, rr * N + c2, null), 500 + (col / (N - 1)) * (dur - 700) + 250);
-    }
-  }
-  function startDemo() {
-    if (Demo.on || PHONE || document.querySelector(".lobbyscene")) return;   // the lobby has its own scene now
-    Demo.on = true;
-    Demo.zones = ["zone1", "zone2"].map(id => {
-      const box = document.createElement("div"); box.className = "demo";
-      document.getElementById(id).appendChild(box);
-      return { id, box, ships: [], used: new Set() };
-    });
-    Demo.zones.forEach(z => { for (let k = 0; k < 16; k++) demoShip(z); });
-    const low = () => document.body.classList.contains("low-gfx");
-    const shootLoop = () => { demoShoot(); demoLater(shootLoop, (low() ? 900 : 380) + rand(500)); };
-    const planeLoop = () => { demoPlanes(); demoLater(planeLoop, 6000 + rand(5000)); };
-    demoLater(shootLoop, 600); demoLater(planeLoop, 2500);
-  }
-  function stopDemo() {
-    Demo.on = false;
-    Demo.timers.forEach(clearTimeout); Demo.timers = [];
-    Demo.zones.forEach(z => z.box.remove()); Demo.zones = [];
-    document.querySelectorAll(".zone > .fx").forEach(e => e.remove());
-  }
-
   function enterMenu() {
     document.body.classList.add("in-menu");
     home.classList.add("show");
     showMenu("menuMain");
-    requestAnimationFrame(menuDrift);
-    startDemo();
   }
   function leaveMenu() {
-    stopDemo();
     document.body.classList.remove("in-menu");
     home.classList.add("hide");
     setTimeout(() => { home.classList.remove("show", "hide"); }, 600);
     fitCamera();
-  }
-  function menuDrift(t) {
-    if (!document.body.classList.contains("in-menu")) return;
-    if (PHONE) { fixedCam = false; zoom = 0.6 / WZ(); cam.x = 0; cam.y = -300; applyCamera(); return; }   // phones: still picture
-    fixedCam = false;
-    zoom = 0.6 / WZ();
-    cam.x = Math.sin(t / 14000) * 1600;
-    cam.y = Math.cos(t / 17000) * 900 - 300;
-    applyCamera();
-    if (document.querySelector(".lobbyscene")) return;   // the lobby scene covers the board: no need to keep drifting
-    requestAnimationFrame(menuDrift);
   }
   function goPlacement() {
     leaveMenu();
@@ -7162,7 +6778,6 @@
 
   // ---- aiming with one finger, pinch/pan with two ----
   let pinch = null, aimTouch = false, tapStart = null, aimedBefore = -1, pan = null, aimQ = null;
-  const zoomedIn = () => zoom > baseZoom * 1.05;
   // after a flick the view keeps sliding a little and slows down
   let glideId = 0;
   function glide(vx, vy) {
