@@ -285,6 +285,7 @@
   .fx.torp { width: 34px; height: 9px; border-radius: 5px; background: #2a3138; transform: translate(0, -50%);
     box-shadow: -30px 0 14px 5px #ffffffaa, -70px 0 18px 4px #ffffff55; animation: fxtorp var(--d) linear forwards; }
   @keyframes fxtorp { to { transform: translate(var(--to), -50%); } }
+  .fx.torp.vert { rotate: 90deg; transform-origin: 0 50%; }
   .fx.plus { color: #8dffb0; font: bold 22px sans-serif; text-shadow: 0 0 8px #8dffb0; animation: fxplus 1s ease-out forwards; }
   @keyframes fxplus { to { transform: translate(-50%, -170%); opacity: 0; } }
   .shipmodel.appear { animation: appear .7s ease-out; }
@@ -708,6 +709,7 @@
   .gcard.defense { --edge: #b18cff; }
   .shipmodel.decoy { opacity: .55; filter: sepia(.6) hue-rotate(200deg) drop-shadow(2px 4px 2px #00142c99); }
   .shipmodel.armored { filter: drop-shadow(0 0 3px #ffe9a8) drop-shadow(0 0 8px #ffd84a) drop-shadow(2px 4px 2px #00142c99); }
+  .cell.storm { background-color: #7a2ca833 !important; box-shadow: inset 0 0 0 1px #c77dff44; }
   .cell.mined { box-shadow: inset 0 0 0 2px #b18cff88; background-image: radial-gradient(circle, #b18cff 0 3px, transparent 4px); }
   .fx.mineboom { width: 60px; height: 60px; border-radius: 50%; background: radial-gradient(circle, #fff 0 10%, #c38bff 35%, #6a2bff00 70%); animation: fxburst .8s ease-out forwards; --s: 2; }
 
@@ -1297,7 +1299,8 @@
     .menubtn { left: 8px !important; }
     body.touch .soundbtn { left: 44px !important; }
     body.touch .fsbtn { left: 80px !important; }
-    body.touch .viewreset { left: 118px; top: 8px; transform: scale(.72); transform-origin: 0 0; }
+    body.touch .soundbtn.gearbtn { left: 116px !important; top: 8px !important; }
+    body.touch .viewreset { left: 152px; top: 8px; transform: scale(.72); transform-origin: 0 0; }
     .leavebox { transform: scale(.7); transform-origin: 0 0; top: 44px; left: 8px; }
     .popup, .shop, .overlay { inset: -42% !important; transform: scale(.58); }
     .shop.show { animation: none; }
@@ -1598,7 +1601,7 @@
     body.touch .panel.handmode .slot { transform: translateY(var(--lift)) rotate(var(--rot)); transform-origin: 50% 120%; transition: transform .2s cubic-bezier(.2, 1.4, .4, 1); }
     body.touch .panel.handmode .slot.sel { transform: translateY(-34px) rotate(0) scale(1.08); z-index: 6; }
     body.touch .panel.handmode .slot.sel .gcard { box-shadow: 0 0 0 4px #ffe45c, 0 0 30px #ffb347, 0 14px 24px #000a; }
-    body.touch .panel.handmode .slot.off { filter: grayscale(.6) brightness(.75); }
+    body.touch .panel.handmode .slot.off > .gcard { filter: grayscale(.6) brightness(.75); }
     body.touch .panel.handmode .empty-hand { display: none; }
     body.touch .panel.handmode .empty-hand.short { display: block; font-size: 1.7rem; opacity: 1; padding: 12px 30px; border-radius: 40px; white-space: nowrap;
       background: linear-gradient(180deg, #0e3f6ef2, #05223ff5); border: 1px solid #9fe6ff3d; margin-bottom: 10px; }
@@ -1614,10 +1617,27 @@
   }
 
   /* ---- v52: phones — much cheaper boards to redraw while zooming / moving ---- */
+  /* ---- v95: smoked ship, rotate hint, settings over the game, cheaper cost gem ---- */
+  .shipmodel.smoked { filter: grayscale(.55) brightness(.8) drop-shadow(0 0 12px #cfd8e2cc); opacity: .82; }
+  .aimtag .rothint { display: inline-block; margin-left: 10px; padding: 1px 7px; border-radius: 8px; background: #ffffff1c; font-size: .72em; letter-spacing: 1px; }
+  .aimtag .rothint kbd { font: bold .9em sans-serif; padding: 0 4px; border-radius: 3px; background: #ffe45c; color: #2a2000; margin-right: 3px; }
+  .gcard .gc-cost.cheap { background: radial-gradient(circle at 35% 30%, #d9ffe0, #36c46a 55%, #12723a); border-color: #e8fff0; }
+  .gearbtn { right: 118px !important; z-index: 95 !important; }
+  body.in-menu .gearbtn, body:not(.battle-in) .gearbtn { display: none !important; }
+  body.touch .gearbtn { right: auto !important; left: 160px !important; top: 14px !important; }
+  .shopitem.reserved .si-card { filter: saturate(.6) brightness(.85); }
+  .shopitem.reserved .si-buy { background: #2c4766 !important; color: #bfe6ff !important; }
+  .gameset { position: fixed; inset: 0; z-index: 90; display: none; place-items: center; background: #00060ecc; }
+  .gameset.show { display: grid; }
+  .gameset .menu { display: block !important; opacity: 1 !important; transform: none !important; position: relative; max-width: 560px; width: 92vw;
+    background: linear-gradient(180deg, #0c2f5af5, #04162cf7); border: 1px solid #7fd8ff88; border-radius: 16px; padding: 18px 22px; box-shadow: 0 20px 60px #000c; }
+  .gameset #setName { display: none; }
+
   /* ---- v94: 👁 revealed badge on your ships + ship hover card ---- */
   .seenbadge { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; display: grid; place-items: center; z-index: 5;
     font-size: 28px; border-width: 2px !important; border-radius: 50%; background: #2a0d0dee; border: 1px solid #ff8a6b; box-shadow: 0 0 10px #ff5a3c99; animation: seenBob 2.2s ease-in-out infinite; }
   .shipmodel.vertical .seenbadge { rotate: -90deg; }
+  .seenbadge { transition: left .3s; }
   @keyframes seenBob { 50% { box-shadow: 0 0 18px #ff5a3ccc; scale: 1.12; } }
   .shiptip { position: fixed; z-index: 60; pointer-events: none; min-width: 190px; max-width: 220px; padding: 8px 10px; border-radius: 10px;
     background: linear-gradient(180deg, #0c2f5af5, #04162cf7); border: 1px solid #7fd8ff88; box-shadow: 0 8px 22px #000a; color: #dff6ff;
@@ -1630,17 +1650,17 @@
   .shiptip .st-row.seen b { color: #ff9a7a; }
 
   /* ---- v91: Power Points + END TURN ---- */
-  .ppbar { position: absolute; right: calc(50% + 100px); top: -46px; white-space: nowrap; display: none; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; border-radius: 12px;
-    background: linear-gradient(180deg, #0c2f5aee, #04162cf0); border: 1px solid #7fd8ff88; box-shadow: 0 6px 16px #0008, inset 0 1px 0 #ffffff22; }
+  .ppbar { position: absolute; left: 10px; top: 7px; display: none; align-items: center; gap: 6px; padding: 4px 10px 4px 8px; border-radius: 10px; z-index: 3;
+    background: linear-gradient(180deg, #0c2f5aee, #04162cf0); border: 1px solid #7fd8ff88; box-shadow: 0 3px 10px #0008, inset 0 1px 0 #ffffff22; white-space: nowrap; }
   .ppbar.show { display: flex; }
-  .ppbar b { font: 1.35rem "Black Ops One", sans-serif; color: #bff0ff; text-shadow: 0 0 10px #4cc3ff; min-width: 18px; text-align: center; }
-  .ppbar .pp-l { font-size: .62rem; letter-spacing: 2px; color: #8fcfee; margin-right: 2px; }
-  .pp-gems { display: flex; gap: 4px; }
-  .pp-gems i { width: 13px; height: 13px; transform: rotate(45deg); border-radius: 3px; background: #0a2440; border: 1px solid #3d7fae; transition: background .25s, box-shadow .25s; }
+  .ppbar b { font: 1.15rem "Black Ops One", sans-serif; color: #bff0ff; text-shadow: 0 0 10px #4cc3ff; min-width: 16px; text-align: center; }
+  .ppbar .pp-l { font-size: .58rem; letter-spacing: 2px; color: #8fcfee; margin-right: 1px; }
+  .pp-gems { display: flex; gap: 3px; }
+  .pp-gems i { width: 11px; height: 11px; transform: rotate(45deg); border-radius: 3px; background: #0a2440; border: 1px solid #3d7fae; transition: background .25s, box-shadow .25s; }
   .pp-gems i.on { background: radial-gradient(circle at 35% 30%, #e8fbff, #4cc9ff 45%, #1677c4); border-color: #bff0ff; box-shadow: 0 0 8px #4cc9ffaa; }
   .pp-gems i.bonus { background: radial-gradient(circle at 35% 30%, #fff8d6, #ffc93c 45%, #c7840e); border-color: #ffe9a3; box-shadow: 0 0 8px #ffc93caa; }
   .pp-gems i.lock { opacity: .55; border-style: dashed; border-color: #6aa6cf; }
-  .endturn { position: absolute; left: calc(50% + 100px); top: -50px; white-space: nowrap; display: none; cursor: pointer; padding: 9px 20px; border-radius: 12px; font: 1rem "Black Ops One", sans-serif; letter-spacing: 2px;
+  .endturn { position: absolute; right: 10px; top: 6px; white-space: nowrap; z-index: 3; display: none; cursor: pointer; padding: 6px 14px; border-radius: 10px; font: .85rem "Black Ops One", sans-serif; letter-spacing: 2px;
     color: #fff; background: linear-gradient(180deg, #ffb347, #e0701c); border: 1px solid #ffe2b0; box-shadow: 0 6px 16px #0008, inset 0 1px 0 #ffffffaa; transition: transform .15s, filter .15s; }
   .endturn.show { display: block; }
   .endturn:hover:not(:disabled) { transform: translateY(-2px) scale(1.04); filter: brightness(1.1); }
@@ -1652,9 +1672,9 @@
     font: .95rem "Black Ops One", sans-serif; color: #fff; text-shadow: 0 1px 2px #000; border-radius: 50%;
     background: radial-gradient(circle at 35% 30%, #c8f2ff, #2a9de0 55%, #0d4f8a); border: 2px solid #e6f8ff; box-shadow: 0 2px 6px #0009; }
   .modepill.basic.used { opacity: .55; filter: grayscale(.6); }
-  body.touch > .ppbar { position: fixed; right: auto; left: 8px; top: auto; bottom: 70px; z-index: 40; padding: 4px 9px; gap: 5px; }
-  body.touch > .ppbar b { font-size: 1rem; } body.touch > .ppbar .pp-gems i { width: 10px; height: 10px; }
-  body.touch > .endturn { position: fixed; left: auto; right: 8px; top: auto; bottom: 118px; z-index: 40; padding: 8px 14px; font-size: .85rem; }
+  .panel.handmode h2 { padding: 0 150px; }                       /* room for the PP bar (left) and END TURN (right) */
+  .placebtns { display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; }
+  .placebtns .randbtn { margin: 0; }
 
   .slot .ultwait { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 4; pointer-events: none; white-space: nowrap;
     background: #1a1040ee; color: #ffe45c; border: 1px solid #ffe45c66; border-radius: 6px; padding: 2px 6px; font-size: .6rem; letter-spacing: 1px; }
@@ -2146,7 +2166,9 @@
   .hand .slot.empty i { font-style: normal; font-size: 1.6rem; opacity: .18; }
   .panel.handmode .hand { justify-content: center; }
   .hand .slot.empty:hover { transform: none; }
-  .hand .slot.off { opacity: 1; filter: grayscale(.75) brightness(.62); }
+  .hand .slot.off { opacity: 1; }
+  .hand .slot.off > .gcard { filter: grayscale(.75) brightness(.62); }
+  .hand .slot.off.bpmatch { cursor: pointer; }
   .hand .slot.ready .gcard { box-shadow: 0 0 0 2px #ffffff40, 0 10px 22px #000b; }
   .hand .slot.ready:hover .gcard { box-shadow: 0 0 0 3px #ffffffaa, 0 0 26px var(--edge), 0 14px 26px #000c; }
   .panel.handmode .hand.over { border-color: #ff6b6baa; box-shadow: inset 0 3px 12px #000a, 0 0 0 2px #ff3b3b33, 0 0 26px #ff3b3b55; }
@@ -2214,9 +2236,9 @@
   </div>
 
   <div class="charges" id="charges">
-    <h3>CHARGES</h3>
+    <h3>CARD PICK</h3>
     <div class="val" id="chargeVal">0</div>
-    <div class="pips" id="pips"><i></i><i></i><i></i><i></i></div>
+    <div class="pips" id="pips"><i></i></div>
     <div class="cta">PICK A CARD!</div>
   </div>
 
@@ -2251,7 +2273,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 94</div>
+  <div class="buildtag">build 95</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -2265,6 +2287,8 @@
   <div class="fstip" id="fstip">On iPhone: tap <b>Share</b> <span>⎙</span> → <b>Add to Home Screen</b>, then open the game from your home screen to play full screen.</div>
   <button class="soundbtn" id="soundbtn" title="Sound on/off">🔊</button>
   <button class="menubtn" id="menubtn" title="Menu">☰</button>
+  <button class="soundbtn gearbtn" id="gearbtn" title="Settings">⚙️</button>
+  <div class="gameset" id="gameSet"></div>
   <div class="leavebox" id="leaveBox">
     <div class="lb-title">LEAVE THIS GAME?</div>
     <div class="lb-row"><button class="startbtn" id="leaveYes">LEAVE</button><button class="startbtn ghost" id="leaveNo">STAY</button></div>
@@ -2420,7 +2444,7 @@
 
 <script>
   const N = 40;                                 // board is N × N squares (both players must have the same)
-  const PROTO = N + "-r94";                     // board size + rules version: both players must match
+  const PROTO = N + "-r95";                     // board size + rules version: both players must match
   // phones get a flat top-down view: tilted 3D boards make phone browsers (iPhone Safari) run out of memory
   const PHONE = matchMedia("(pointer: coarse)").matches;
   let flatView = false;                         // Settings → Flat view
@@ -2588,16 +2612,18 @@
                   { size: 3, count: 4 }, { size: 2, count: 5 }, { size: 1, count: 6 } ];
   const FLEET_DEF = FLEET.map(f => [f.size, f.count]);
   const FLEET_TOTAL = FLEET.reduce((t, f) => t + f.count, 0);
-  const MAX_CHARGE = 4;          // 4 charges = one card pick
+  const MAX_CHARGE = 1;          // one card pick every turn (unused picks wait for you)
   // POWER POINTS: every card costs PP. Max PP grows by 1 each turn up to 6; 1 unused PP carries over to the next turn.
   const PP_MAX = 6, PP_CARRY = 1;
   const COST_BY_RARITY = { common: 2, rare: 3, epic: 4, legendary: 6 };   // ultimates cost 6
-  const COST = { rush: 0 };                                                  // Card Rush stays free: it gives +2 PP
-  const cardCost = k => COST[k] !== undefined ? COST[k] : isUlt(k) ? 6 : COST_BY_RARITY[rarityOf(k)] || 2;
-  function spendPP(A, key) { A.pp = Math.max(0, (A.pp || 0) - cardCost(key)); }
+  const COST = { rush: 0, net: 1, volley: 1, broadside: 1, firecracker: 1, quarter: 1, overclock: 2 };   // Card Rush is free (+2 PP); small hits cost 1
+  const baseCost = k => COST[k] !== undefined ? COST[k] : isUlt(k) ? 6 : COST_BY_RARITY[rarityOf(k)] || 2;
+  const cardCost = (k, sd) => Math.max(0, baseCost(k) - (sd && sd.disc && sd.disc.n > 0 && k !== "quarter" && k !== "overclock" ? sd.disc.amt : 0));
+  function spendPP(A, key) { A.pp = Math.max(0, (A.pp || 0) - cardCost(key, A)); if (A.disc && A.disc.n > 0 && key !== "quarter" && key !== "overclock") A.disc.n--; }
   const CHARGE_CAP = 999;        // extra charges carry over
-  const HIT_CHARGE_MAX = 3;      // one shot or card earns at most +3 charges from hits
+  const HIT_CHARGE_MAX = 0;      // hits pay gold, not card picks
   let actionCharge = 0;
+  let shopQueue = [];            // shop orders made during the enemy's turn (delivered when yours starts)
   const sides = {
     me:  { name: "me",  zone: "zone1", cells: zoneCells.zone1, grid: new Array(N * N).fill(-1), ships: [], marks: {}, charge: 0, inv: [], gold: 0, shields: [], pp: 0, ppMax: 0, shotsLeft: 0, mines: new Set(), unl: new Set(), up: { shot: 0, aoe: 0, scan: 0, cluster: 0, torpedo: 0, repair: 0 } },
     bot: { name: "bot", zone: "zone2", cells: zoneCells.zone2, grid: new Array(N * N).fill(-1), ships: [], marks: {}, charge: 0, inv: [], gold: 0, shields: [], pp: 0, ppMax: 0, shotsLeft: 0, mines: new Set(), unl: new Set(), up: { shot: 0, aoe: 0, scan: 0, cluster: 0, torpedo: 0, repair: 0 } },
@@ -2618,7 +2644,7 @@
   const CARDS = {
     aoe:     { name: "AOE Strike",   icon: "💥", type: "attack", desc: "Blast a 5×5 area",                         target: "enemy", area: 5 },
     scan:    { name: "Sonar Scan",   icon: "📡", type: "intel",  desc: "Reveal enemy ships in a 7×7 area",         target: "enemy", area: 7 },
-    torpedo: { name: "Torpedo",      icon: "🌊", type: "attack", desc: "Runs along a row and hits the first ship", target: "row" },
+    torpedo: { name: "Torpedo",      icon: '<svg class="ic-svg" viewBox="0 0 64 28" width="1.45em" height=".64em" aria-hidden="true"><defs><linearGradient id="tpg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f1f8"/><stop offset=".5" stop-color="#8fa3b6"/><stop offset="1" stop-color="#4a5b6c"/></linearGradient></defs><path d="M8 8 L4 2 L13 8 Z M8 20 L4 26 L13 20 Z" fill="#5d6f80"/><rect x="2" y="11" width="5" height="6" rx="1" fill="#33414f"/><path d="M9 8 H48 C58 8 62 12 62 14 C62 16 58 20 48 20 H9 Z" fill="url(#tpg)" stroke="#2c3946" stroke-width="1.2"/><path d="M48 8 C58 8 62 12 62 14 C62 16 58 20 48 20 Z" fill="#ff5a3c"/><rect x="20" y="8" width="3" height="12" fill="#ffc93c" opacity=".9"/></svg>', type: "attack", desc: "Runs along a row (or column) and hits the first ship", target: "row" },
     cluster: { name: "Cluster Bomb", icon: "🎆", type: "attack", desc: "10 random hits in a 7×7 area",             target: "enemy", area: 7 },
     repair:  { name: "Repair",       icon: "🔧", type: "tactic", desc: "Fix all damage on one of your ships",      target: "own" },
     move:    { name: "Move Ship",    icon: "⚓", type: "tactic", desc: "Move one of your ships — not onto squares the enemy already shot", target: "own" },
@@ -2627,9 +2653,9 @@
     depth:     { name: "Depth Charge",  icon: "🛢️", type: "attack", desc: "Blast a 3×3 area",                              target: "enemy" },
     broadside: { name: "Broadside",     icon: "🔱", type: "attack", desc: "5 shells in a row, left to right",              target: "enemy" },
     recon:     { name: "Recon Plane",   icon: "🔭", type: "intel",  desc: "Reveal enemy ships in a whole column",          target: "enemy" },
-    supply:    { name: "Supply Drop",   icon: "📦", type: "tactic", desc: "Get 2 charges right away",                      target: "none" },
+    supply:    { name: "Supply Drop",   icon: "📦", type: "tactic", desc: "Pick an extra card right away",                 target: "none" },
     airstrike: { name: "Air Strike",    icon: "🛩️", type: "attack", desc: "A bomber hits 12 squares down a column",        target: "enemy" },
-    sabotage:  { name: "Sabotage",      icon: "🕵️", type: "tactic", desc: "Enemy loses 2 charges · steal 40 of their gold", target: "none" },
+    sabotage:  { name: "Sabotage",      icon: "🕵️", type: "tactic", desc: "Enemy gets 1 less PP next turn · steal 40 of their gold", target: "none" },
     satellite: { name: "Spy Satellite", icon: "🛰️", type: "intel",  desc: "Scan 3 random 3×3 spots — ships inside them get revealed",     target: "none" },
     barrage:   { name: "Barrage",       icon: "🔥", type: "attack", desc: "3 random 3×3 blasts inside an 11×11 area",      target: "enemy" },
     carpet:    { name: "Carpet Bomb",   icon: "💣", type: "attack", desc: "Bombers flatten a 3×12 strip",                 target: "enemy" },
@@ -2645,15 +2671,17 @@
     sandbags:  { name: "Sandbags",      icon: "🧱", type: "defense", desc: "One of your ships ignores the next hit", target: "own" },
     stealam:   { name: "Steal Amateur", icon: "🧤", type: "tactic", desc: "Steal 40 gold from the enemy", target: "none" },
     stealpro:  { name: "Steal Pro",     icon: "🥷", type: "tactic", desc: "Steal 50 gold from the enemy", target: "none" },
-    heist:     { name: "Heist",         icon: "💼", type: "tactic", desc: "Steal half of the enemy's gold", target: "none" },
+    heist:     { name: "Heist",         icon: "💼", type: "tactic", desc: "Steal 65% of the enemy's gold", target: "none" },
     cardthief: { name: "Card Thief",    icon: "🧲", type: "tactic", desc: "Steal a random card from the enemy's hand", target: "none" },
     jammer:    { name: "Jammer",        icon: "📵", type: "tactic", desc: "Destroy a random card in the enemy's hand", target: "none" },
+    quarter:   { name: "Quartermaster", icon: "📋", type: "tactic", desc: "Your next card this turn costs 2 less PP", target: "none" },
+    overclock: { name: "Overclock",     icon: "⚙️", type: "tactic", desc: "Your next 2 cards this turn cost 2 less PP each", target: "none" },
     rush:      { name: "Card Rush",     icon: "🃏", type: "tactic", desc: "Get +2 PP this turn", target: "none" },
     rocket:    { name: "Rocket Strike", icon: "🚀", type: "attack", desc: "Blast a 7×7 area — but 13% chance it misfires onto your own fleet", target: "enemy" },
     kraken:    { name: "KRAKEN",        icon: "🐙", type: "attack", desc: "5 random 2×2 grabs — at least one lands on a ship", target: "none" },
     flare:   { name: "Flare",        icon: "🔦", type: "intel",  desc: "Reveal one whole hidden enemy ship",       target: "none" },
     double:  { name: "Double Shot",  icon: "⚡", type: "tactic", desc: "Fire 2 shots this turn",                   target: "none" },
-    smoke:     { name: "Smoke Screen",  icon: "🌫️", type: "defense", desc: "Erase everything the enemy has revealed about your ships", target: "none" },
+    smoke:     { name: "Smoke Screen",  icon: "🌫️", type: "defense", desc: "Wipe what the enemy revealed · hide one ship for 3 enemy turns: scans miss it, its hits look like misses", target: "own" },
     decoy:     { name: "Decoy Ship",    icon: "🎭", type: "defense", desc: "Place a fake 3-square ship that soaks up enemy fire", target: "ownPlace" },
     armor:     { name: "Armor Plating", icon: "🔩", type: "defense", desc: "One of your ships ignores the next 2 hits", target: "own" },
     irondome:  { name: "Iron Dome",     icon: "🏰", type: "defense", desc: "Block every enemy attack on their next turn", target: "none" },
@@ -2665,8 +2693,8 @@
   // rarity of each card + how often each rarity shows up in a draw
   const RARITY = {
     common:    { label: "COMMON",    weight: 50, cards: ["satellite", "plunder", "depth", "broadside", "supply", "smoke", "gamble", "pickpocket", "volley", "net", "firecracker", "spyglass", "sandbags"] },
-    rare:      { label: "RARE",      weight: 30, cards: ["scan", "torpedo", "recon", "cluster", "repair", "shield", "airstrike", "sabotage", "decoy", "armor", "cross", "chain", "evade", "jammer", "move", "stealam"] },
-    epic:      { label: "EPIC",      weight: 15, cards: ["aoe", "flare", "homing", "double", "barrage", "irondome", "mines", "rush", "cardthief", "stealpro"] },
+    rare:      { label: "RARE",      weight: 30, cards: ["scan", "torpedo", "recon", "cluster", "repair", "shield", "airstrike", "sabotage", "decoy", "armor", "cross", "chain", "evade", "jammer", "move", "stealam", "quarter"] },
+    epic:      { label: "EPIC",      weight: 15, cards: ["aoe", "flare", "homing", "double", "barrage", "irondome", "mines", "rush", "cardthief", "stealpro", "overclock"] },
     legendary: { label: "LEGENDARY", weight: 5,  cards: ["nuke", "kraken", "rocket", "heist", "carpet"] },
   };
   const rarityOf = key => ULT[key] ? "ultimate" : Object.keys(RARITY).find(r => RARITY[r].cards.includes(key));
@@ -2677,7 +2705,7 @@
                 recipe: ["volley", "airstrike", "homing", "barrage", "carpet"] },
     tempest:  { name: "Tempest",       icon: "🌪️", type: "attack",  target: "none",  desc: "8 storms hit random 4×4 areas of the enemy zone",
                 recipe: ["gamble", "cluster", "aoe", "mines", "kraken"] },
-    mutiny:   { name: "Mutiny",        icon: "⚔️", type: "tactic",  target: "none",  desc: "Take ALL of the enemy's cards and gold, and drain their charges",
+    mutiny:   { name: "Mutiny",        icon: "⚔️", type: "tactic",  target: "none",  desc: "Take ALL of the enemy's cards and gold",
                 recipe: ["pickpocket", "jammer", "cardthief", "stealpro", "heist"] },
   };
   Object.entries(ULT).forEach(([k, u]) => { CARDS[k] = { name: u.name, icon: u.icon, type: u.type, desc: u.desc, target: u.target }; });
@@ -2716,7 +2744,7 @@
   const UPGRADES = {
     shot:      { name: "Shot Range",     base: 1,  levels: [{ v: 2 }, { v: 3 }, { v: 4 }, { v: 5 }, { v: 6 }] },
     warchest:  { name: "War Chest",      base: 0,  levels: [{ v: 5 }, { v: 10 }, { v: 15 }, { v: 20 }, { v: 30 }] },
-    overcharge:{ name: "Overcharge",     base: 0,  levels: [{ v: 4 }, { v: 3 }, { v: 2 }, { v: 1 }, { v: 0.5 }] },
+    overcharge:{ name: "Overcharge",     base: 3,  levels: [{ v: 4 }, { v: 5 }, { v: 6 }, { v: 7 }, { v: 8 }] },
     pockets:   { name: "Deep Pockets",   base: 0,  levels: [{ v: 1 }, { v: 2 }, { v: 3 }, { v: 4 }, { v: 5 }] },
     haggler:   { name: "Haggler",        base: 0,  levels: [{ v: 10 }, { v: 20 }, { v: 30 }, { v: 40 }, { v: 50 }] },
     lucky:     { name: "Lucky Charm",    base: 0,  levels: [{ v: 1 }, { v: 2 }, { v: 3 }, { v: 4 }, { v: 5 }] },
@@ -2738,7 +2766,7 @@
     flare:     { name: "Flare",          base: 1,  levels: [{ v: 2 }] },
     satellite: { name: "Spy Satellite",  base: 3,  levels: [{ v: 5 }, { v: 7 }] },
     plunder:   { name: "Plunder",        base: 60, levels: [{ v: 90 }, { v: 120 }] },
-    supply:    { name: "Supply Drop",    base: 2,  levels: [{ v: 3 }] },
+    supply:    { name: "Supply Drop",    base: 1,  levels: [{ v: 2 }] },
     recon:     { name: "Recon Plane",    base: 1,  levels: [{ v: 3 }] },
     double:    { name: "Double Shot",    base: 2,  levels: [{ v: 3 }] },
     nuke:      { name: "NUKE",           base: 9,  levels: [{ v: 11 }] },
@@ -2752,7 +2780,7 @@
     spyglass:  { name: "Spyglass",       base: 3,  levels: [] },
     sandbags:  { name: "Sandbags",       base: 1,  levels: [] },
     stealpro:  { name: "Steal Pro",      base: 50, levels: [] },
-    heist:     { name: "Heist",          base: 50, levels: [] },
+    heist:     { name: "Heist",          base: 65, levels: [] },
     cardthief: { name: "Card Thief",     base: 1,  levels: [{ v: 2 }] },
     jammer:    { name: "Jammer",         base: 1,  levels: [{ v: 2 }] },
     rocket:    { name: "Rocket Strike",  base: 7,  levels: [{ v: 9 }] },
@@ -2772,12 +2800,12 @@
       case "warchest": return `+${v} extra gold at the start of every turn`;
       case "pockets": return `Hold up to ${HAND_MAX + v} cards instead of ${HAND_MAX}`;
       case "haggler": return `Everything in the shop costs ${v}% less`;
-      case "lucky": return `Rarer cards from charges and packs — legendary chance in charge picks ×${luckMult(v).toFixed(1)}`;
-      case "overcharge": return v < 1 ? "+2 extra charges every turn" : v === 1 ? "+1 extra charge every turn" : `+1 extra charge every ${v} turns`;
+      case "lucky": return `Rarer cards from card picks and packs — legendary chance in card picks ×${luckMult(v).toFixed(1)}`;
+      case "overcharge": return `Card picks show ${v} cards to choose from`;
       case "aoe": return `Blast a ${sq(v)} area`;
       case "scan": return `Reveal enemy ships in a ${sq(v)} area`;
       case "cluster": return `${v} random hits in a ${v >= 20 ? "7×7" : "5×5"} area`;
-      case "torpedo": return v === 1 ? "Runs along a row and hits the first ship" : `Runs along a row and hits the first ${v} ship squares`;
+      case "torpedo": return v === 1 ? "Runs along a row (or column) and hits the first ship" : `Runs along a row (or column) and hits the first ${v} ship squares`;
       case "repair": return v === 1 ? "Fix all damage on one of your ships" : `Fix all damage on ${v} of your ships`;
       case "depth": return `${v >= 5 ? 12 : 5} random hits inside a ${sq(v)} area`;
       case "broadside": return `${v} shells in a row, left to right`;
@@ -2792,11 +2820,11 @@
       case "flare": return v === 1 ? "Reveal one whole hidden enemy ship" : `Reveal ${v} whole hidden enemy ships`;
       case "satellite": return `Scan ${v} random 3×3 spots — ships inside them get revealed`;
       case "plunder": return `Get ${v} gold right away`;
-      case "supply": return `Get ${v} charges right away`;
+      case "supply": return v > 1 ? `Pick ${v} extra cards right away` : "Pick an extra card right away";
       case "recon": return v === 1 ? "Reveal enemy ships in a whole column" : `Reveal enemy ships in ${v} whole columns`;
       case "double": return `+${v - 1} basic shot${v > 2 ? "s" : ""} this turn`;
       case "nuke": return `Obliterate a ${sq(v)} area`;
-      case "sabotage": return `Enemy loses 2 charges · steal ${v} of their gold`;
+      case "sabotage": return `Enemy gets 1 less PP next turn · steal ${v} of their gold`;
       case "gamble": return `50% chance: blast a ${sq(v)} area · 50%: nothing`;
       case "pickpocket": case "stealam": case "stealpro": return `Steal ${v} gold from the enemy`;
       case "heist": return `Steal ${v}% of the enemy's gold`;
@@ -3106,6 +3134,19 @@
       if (sd === sides.me) { botMem.hits.delete(j); botMem.shot.delete(j); botMem.detected.delete(j); }
     });
   }
+  function smokeLifts(sd, ship) {
+    if (ship.model) ship.model.classList.remove("smoked");
+    if (sd === sides.bot) {
+      ship.hits.forEach(seg => setMark(sd, ship.cells[seg], "hit"));
+      if (ship.smokeHidden) {
+        ship.smokeHidden = false;
+        autoMiss(sd, ship); drawModel(sd, ship); sunkMarker(sd, ship); sunkToast(true, ship.size);
+        ship.cells.forEach(k => { const m = sd.marks[k]; if (m && m.el) m.el.classList.add("dead"); });
+      }
+      if (ship.hits.size) setLog("🌫️ The smoke cleared — some of your misses were really hits!");
+    } else if (!ship.sunk) ship.hits.forEach(seg => botMem.hits.add(ship.cells[seg]));
+    renderFleet();
+  }
   function relocate(sd, ship, horiz, at) {
     ship.cells.forEach(j => sd.grid[j] = -1);
     ship.horiz = horiz; ship.at = at;
@@ -3233,11 +3274,11 @@
   const myPlayed = [];
   function fleetPanelHTML(sd, title, who, played, justSunk) {
     const ships = sd.ships.filter(sh => !sh.decoy);
-    const seenSunk = sh => sh.sunk;
+    const seenSunk = sh => sh.sunk && !sh.smokeHidden;
     const left = ships.filter(sh => !seenSunk(sh)).length;
     let html = `<h3>${title}</h3><div class="fleft"><b>${left}</b> / ${ships.length} left</div>` +
       `<div class="fstats"><span class="chip" title="Cards in ${who} hand">🃏 <b>${sd.inv.length}</b> card${sd.inv.length === 1 ? "" : "s"}</span><span class="chip" title="${who} gold">🪙 <b>${sd.gold}</b></span>` +
-      (who === "their" ? `<span class="chip chg" title="Their charges (${MAX_CHARGE} = a mystery card)">⚡ <b>${Math.max(0, sd.charge)}</b></span>` : "") + `</div>` +
+      (who === "their" ? `<span class="chip chg" title="Their Power Points this turn">💎 <b>${sd.pp || 0}</b> PP</span>` : "") + `</div>` +
       (sd.bp ? `<div class="fstatus">` +
         (sd.bp ? `<span class="chip st-bp" title="Building an ULTIMATE">${ULT[sd.bp.key].icon} ${sd.bp.slots.filter(Boolean).length}/5</span>` : "") + `</div>` : "");
     FLEET_DEF.forEach(([size]) => {
@@ -3258,13 +3299,18 @@
   }
   // 👁 above your ships the enemy has found (scanned or hit), so you know what they can see
   function renderShipBadges() {
-    const seen = new Set(revealedShips(sides.me));
+    const seen = new Set(seenByEnemy(sides.me));
     sides.me.ships.forEach(sh => {
       if (!sh.model) return;
       let b = sh.model.querySelector(".seenbadge");
       const on = seen.has(sh) && !sh.sunk;
       if (on && !b) { b = document.createElement("div"); b.className = "seenbadge"; b.textContent = "👁"; sh.model.appendChild(b); }
       else if (!on && b) b.remove();
+      if (on) {                                                  // sit on a part of the ship that isn't on fire
+        let seg = sh.cells.findIndex((j, k) => !sh.hits.has(k));
+        if (seg < 0) seg = Math.floor(sh.size / 2);
+        b.style.left = ((seg + 0.5) / sh.size * 100) + "%";
+      }
     });
   }
   const shipTip = document.createElement("div"); shipTip.className = "shiptip"; document.body.appendChild(shipTip);
@@ -3272,8 +3318,9 @@
     const dv = sh.def || {}, rows = [];
     if (dv.sandbags > 0) rows.push(`<div class="st-row"><span>${CARDS.sandbags.icon}</span><b>Sandbags</b><small>blocks the next hit</small></div>`);
     if (dv.armor > 0) rows.push(`<div class="st-row"><span>${CARDS.armor.icon}</span><b>Armor Plating</b><small>blocks ${dv.armor} more hit${dv.armor > 1 ? "s" : ""}</small></div>`);
+    if (dv.smoke > 0) rows.push(`<div class="st-row"><span>🌫️</span><b>Smoke Screen</b><small>hidden for ${dv.smoke} more enemy turn${dv.smoke > 1 ? "s" : ""}</small></div>`);
     if (!rows.length) rows.push(`<div class="st-row dim"><span>🛡️</span><small>No defense cards</small></div>`);
-    const seen = revealedShips(sides.me).includes(sh);
+    const seen = seenByEnemy(sides.me).includes(sh);
     return `<div class="st-head">${sh.decoy ? "DECOY SHIP" : "SHIP"} · ${sh.size} square${sh.size > 1 ? "s" : ""}${sh.hits.size ? ` · ${sh.hits.size} hit${sh.hits.size > 1 ? "s" : ""}` : ""}</div>` +
       rows.join("") + (seen ? `<div class="st-row seen"><span>👁</span><b>Revealed</b><small>the enemy knows where it is</small></div>` : "");
   }
@@ -3403,6 +3450,20 @@
       if (T === sides.me) botMem.shot.delete(j);
       return "blocked";
     }
+    if (smoked(ship) && !ship.decoy) {
+      const looking = T === sides.bot;                         // on this screen we are the attacker: it looks like a miss
+      if (ship.hits.has(seg)) return looking ? "miss" : "already";
+      ship.hits.add(seg); st.hits++;
+      setMark(T, j, looking ? "miss" : "hit");
+      if (T === sides.me) botMem.hits.delete(j);
+      if (ship.hits.size === ship.size) {
+        ship.sunk = true; st.sunk++;
+        if (looking) ship.smokeHidden = true;
+        else { autoMiss(T, ship); drawModel(T, ship); sunkMarker(T, ship); sunkToast(false, ship.size); renderFleet(ship); ship.cells.forEach(k => { botMem.hits.delete(k); botMem.detected.delete(k); }); }
+        return looking ? "miss" : "sunk";
+      }
+      return looking ? "miss" : "hit";
+    }
     setMark(T, j, "hit");
     if (ship.hits.has(seg)) return "already";
     ship.hits.add(seg);
@@ -3443,14 +3504,18 @@
   const shotAt = (sd, j) => !!(sd.firedAt && sd.firedAt.has(j));     // fired at (same on both screens, unlike the marks you see)
   const isRevealed = (sd, j) => sd === sides.me ? botMem.detected.has(j) : !!(sd.marks[j] && sd.marks[j].kind === "detect");
   const hasDef = (ship, key) => !!(ship.def && ship.def[key] > 0);
+  const isOwnDef = k => k === "armor" || k === "sandbags" || k === "smoke";    // cards played on one of your ships, one of each per ship
+  const smoked = ship => !!(ship && ship.def && ship.def.smoke > 0);
+  // ships the enemy knows about: scanned squares, or hits since the ship last moved
+  const seenByEnemy = sd => sd.ships.filter(sh => !sh.sunk && (sh.cells.some(j => isRevealed(sd, j)) || [...sh.hits].some(seg => !(sh.movedHits || new Set()).has(seg))));
   const revealedShips = sd => alive(sd).filter(sh => sh.hits.size > 0 || sh.cells.some(j => isRevealed(sd, j)));
   const canMoveTo = (sd, ship, list) => fits(sd, list, ship.id) && list.every(j => ship.cells.includes(j) || !shotAt(sd, j));
 
   // with Power Points, playing a card never ends your turn: END TURN (or the clock) does
   function canUse(sd, key) {
-    if (cardCost(key) > (sd.pp || 0)) return false;     // not enough Power Points
+    if (cardCost(key, sd) > (sd.pp || 0)) return false; // not enough Power Points
     if (ultWait(sd, key)) return false;                 // a freshly forged Ultimate is still charging up
-    if (key === "armor" || key === "sandbags") return alive(sd).some(sh => !hasDef(sh, key));
+    if (isOwnDef(key)) return alive(sd).some(sh => !hasDef(sh, key));
     if (key === "move") return alive(sd).length > 0;
     if (key === "repair") return alive(sd).some(s => s.hits.size > 0);
     return true;
@@ -3475,7 +3540,11 @@
       for (let c = Math.max(0, c0); c <= Math.min(N - 1, c1); c++) out.push(r * N + c);
     return out;
   }
-  function cardCells(sd, key, i, horiz = horizontal) {
+  // line attacks: their normal direction (true = across); R flips it
+  const LINE_H = { volley: true, broadside: true, torpedo: true, carpet: true, airstrike: false, recon: false };
+  const lineHoriz = key => LINE_H[key] === horizontal;           // horizontal starts true; R toggles it
+  function cardCells(sd, key, i, horiz) {
+    if (horiz === undefined) horiz = LINE_H[key] !== undefined ? LINE_H[key] : horizontal;   // screens pass the rotation explicitly
     const [r, c] = rc(i);
     switch (key) {
       case "volley": return horiz ? rect(r, r, c - 1, c + 1) : rect(r - 1, r + 1, c, c);
@@ -3489,17 +3558,20 @@
       case "depth": return area(i, val(sd, "depth"));
       case "gamble": return area(i, val(sd, "gamble"));
       case "rocket": return area(i, val(sd, "rocket"));
-      case "broadside": { const h = val(sd, "broadside") >> 1; return rect(r, r, c - h, c + h); }
-      case "recon": { const h = val(sd, "recon") >> 1; return rect(0, N - 1, c - h, c + h); }
-      case "airstrike": { const h = val(sd, "airstrike") >> 1; return rect(r - h, r + h, c, c); }
-      case "carpet": { const h = val(sd, "carpet") >> 1; return rect(r - 1, r + 1, c - h, c + h); }
+      case "broadside": { const h = val(sd, "broadside") >> 1; return horiz ? rect(r, r, c - h, c + h) : rect(r - h, r + h, c, c); }
+      case "recon": { const h = val(sd, "recon") >> 1; return horiz ? rect(r - h, r + h, 0, N - 1) : rect(0, N - 1, c - h, c + h); }
+      case "airstrike": { const h = val(sd, "airstrike") >> 1; return horiz ? rect(r, r, c - h, c + h) : rect(r - h, r + h, c, c); }
+      case "carpet": { const h = val(sd, "carpet") >> 1; return horiz ? rect(r - 1, r + 1, c - h, c + h) : rect(r - h, r + h, c - 1, c + 1); }
       case "barrage": return area(i, 11);
       case "cross": { const v = val(sd, "cross"); return [...new Set([...rect(r, r, c - v, c + v), ...rect(r - v, r + v, c, c)])]; }
       case "chain": return [i];
-      case "torpedo": return rect(r, r, 0, N - 1);
+      case "torpedo": return horiz ? rect(r, r, 0, N - 1) : rect(0, N - 1, c, c);
     }
     return [];
   }
+  // squares on T's board that haven't been fired at yet (seeded picks from these keep random cards useful late in the game)
+  const cleanSquares = (T, list) => (list || [...Array(N * N).keys()]).filter(j => !shotAt(T, j));
+  const cleanPick = (T, list) => { const c = cleanSquares(T, list); const from = c.length ? c : (list || [...Array(N * N).keys()]); return from[lrand(from.length)]; };
   // shared attack helpers
   async function blast(T, list, at, size) {
     Sound.play("shot"); fxShell(T, at);
@@ -3572,7 +3644,8 @@
       return `${who}: ${name} — ` + summary(res);
     }
     if (key === "cluster") {
-      const list = lshuffle(area(opts.at, clusterArea(A))).slice(0, val(A, "cluster"));
+      const zone = area(opts.at, clusterArea(A)), clean = cleanSquares(T, zone);
+      const list = lshuffle(clean.length >= val(A, "cluster") ? clean : zone).slice(0, val(A, "cluster"));
       const res = [];
       for (let k = 0; k < list.length; k++) {
         const j = list[k];
@@ -3595,25 +3668,27 @@
       let found = 0;
       list.forEach(j => {
         const ship = shipAt(T, j);
-        if (!ship || ship.sunk || ship.hits.has(ship.cells.indexOf(j))) return;
+        if (!ship || ship.sunk || smoked(ship) || ship.hits.has(ship.cells.indexOf(j))) return;
         found++;
         if (A === sides.me) setMark(T, j, "detect"); else botMem.detected.add(j);
       });
       return `${who}: ${name} — found ${found} ship square${found === 1 ? "" : "s"}`;
     }
     if (key === "torpedo") {
-      const r = rc(opts.at)[0], want = val(A, "torpedo"), targets = [];
+      // runs along a row (or, rotated, down a column) and stops at the first ship it hits
+      const horiz = opts.horiz ?? LINE_H.torpedo, [r0, c0] = rc(opts.at), want = val(A, "torpedo"), targets = [];
+      const sq = k => horiz ? r0 * N + k : k * N + c0;
       let end = N - 1;
-      for (let c = 0; c < N && targets.length < want; c++) {
-        const ship = shipAt(T, r * N + c);
-        if (ship && !ship.sunk && !ship.hits.has(ship.cells.indexOf(r * N + c))) { targets.push(r * N + c); if (targets.length === want) end = c; }
+      for (let k = 0; k < N && targets.length < want; k++) {
+        const ship = shipAt(T, sq(k));
+        if (ship && !ship.sunk && !smoked(ship) && !ship.hits.has(ship.cells.indexOf(sq(k)))) { targets.push(sq(k)); if (targets.length === want) end = k; }
       }
       const target = targets.length ? targets[0] : -1;
       const dur = 250 + (end + 1) * 28;
-      const [, y] = center(r * N);
-      fx(T, "torp", 0, y, dur + 50, { "--to": (10 + end * 39 + 19) + "px", "--d": dur + "ms" });
+      if (horiz) { const [, y] = center(r0 * N); fx(T, "torp", 0, y, dur + 50, { "--to": (10 + end * 39 + 19) + "px", "--d": dur + "ms" }); }
+      else { const [x] = center(c0); const t = fx(T, "torp", x, 0, dur + 50, { "--to": (10 + end * 39 + 19) + "px", "--d": dur + "ms" }); t.classList.add("vert"); }
       Sound.play("whoosh");
-      const trail = []; for (let c = 0; c <= end; c++) trail.push(r * N + c);
+      const trail = []; for (let k = 0; k <= end; k++) trail.push(sq(k));
       flash(T, trail, "flash-trail", dur + 300);
       // mark every square the torpedo passed through, as it passes
       const res = [];
@@ -3625,7 +3700,7 @@
         }, 250 + k * 28);
       });
       await wait(dur + 80);
-      if (target < 0) { fxSplash(T, r * N + end); await wait(300); return `${who}: ${name} — missed`; }
+      if (target < 0) { fxSplash(T, sq(end)); await wait(300); return `${who}: ${name} — missed`; }
       await wait(400);
       return `${who}: ${name} — ` + summary(res);
     }
@@ -3647,7 +3722,7 @@
     if (key === "move") {
       const ship = opts.ship;
       if (A === sides.me) { fxSplash(A, ship.cells[0]); Sound.play("splash"); }
-      vacate(A, ship);
+      vacate(A, ship); ship.movedHits = new Set(ship.hits);
       relocate(A, ship, opts.horiz, opts.at);
       if (A === sides.me) {
         drawModel(A, ship);
@@ -3688,7 +3763,7 @@
       const win = LR() < 0.5;
       await wait(400);
       if (!win) { fxSplash(T, opts.at); Sound.play("splash"); await wait(400); return `${who}: ${name} — 🎲 bad luck, nothing happened`; }
-      const res = await blast(T, cardCells(A, key, opts.at), opts.at, val(A, "gamble"));
+      const res = await blast(T, cardCells(A, key, opts.at, opts.horiz), opts.at, val(A, "gamble"));
       await wait(600);
       return `${who}: ${name} — 🎲 jackpot! ` + summary(res);
     }
@@ -3728,7 +3803,7 @@
     }
 
     if (key === "orbital") {                                    // a whole row + a whole column
-      const list = cardCells(A, key, opts.at);
+      const list = cardCells(A, key, opts.at, opts.horiz);
       Sound.play("ping"); flash(T, list, "flash-scan", 750);
       await wait(700);
       const res = await blast(T, list, opts.at, 9);
@@ -3738,7 +3813,7 @@
     if (key === "tempest") {                                    // 8 storms on random 4×4 areas, seeded so both screens agree
       const all = [];
       for (let n = 0; n < 8; n++) {
-        const r0 = lrand(N - 3), c0 = lrand(N - 3);
+        const [cr, cc] = rc(cleanPick(T)), r0 = Math.max(0, Math.min(N - 4, cr - 1)), c0 = Math.max(0, Math.min(N - 4, cc - 1));
         all.push(...await blast(T, rect(r0, r0 + 3, c0, c0 + 3), (r0 + 1) * N + c0 + 1, 4)); await wait(150);
       }
       return `${who}: ${name} — ` + summary(all);
@@ -3747,27 +3822,25 @@
       const took = T.inv.filter(c => !isUlt(c)), g = T.gold;
       T.inv = T.inv.filter(isUlt); A.inv.push(...took);
       T.gold -= g; A.gold += g;
-      T.charge = 0;
       Sound.play("whoosh"); for (let k = 0; k < 4; k++) setTimeout(() => Sound.play("coin"), 150 + k * 110);
       renderPanel(); renderUpgrades(true); renderFleet();
       await wait(700);
-      if (T === sides.me) renderCharges();
-      return `${who}: ${name} — took ${took.length} card${took.length === 1 ? "" : "s"}, ${g} gold and every charge`;
+      return `${who}: ${name} — took ${took.length} card${took.length === 1 ? "" : "s"} and ${g} gold`;
     }
     if (key === "depth") {
       const n = val(A, "depth") >= 5 ? 12 : 5;              // 5 random squares of the 3×3 (12 of the 5×5 when upgraded)
-      const res = await blast(T, lshuffle(cardCells(A, key, opts.at)).slice(0, n), opts.at, val(A, "depth"));
+      const res = await blast(T, lshuffle(cardCells(A, key, opts.at, opts.horiz)).slice(0, n), opts.at, val(A, "depth"));
       await wait(600);
       return `${who}: ${name} — ` + summary(res);
     }
     if (key === "broadside") {
-      return `${who}: ${name} — ` + summary(await salvo(T, cardCells(A, key, opts.at), 110));
+      return `${who}: ${name} — ` + summary(await salvo(T, cardCells(A, key, opts.at, opts.horiz ?? LINE_H[key]), 110));
     }
     if (key === "volley") {
-      return `${who}: ${name} — ` + summary(await salvo(T, cardCells(A, key, opts.at, opts.horiz !== false), 130));
+      return `${who}: ${name} — ` + summary(await salvo(T, cardCells(A, key, opts.at, opts.horiz ?? LINE_H[key]), 130));
     }
     if (key === "net") {
-      const res = await blast(T, cardCells(A, key, opts.at), opts.at, 2);
+      const res = await blast(T, cardCells(A, key, opts.at, opts.horiz), opts.at, 2);
       await wait(400);
       return `${who}: ${name} — ` + summary(res);
     }
@@ -3780,14 +3853,14 @@
     if (key === "recon" || key === "satellite") {
       let list;
       if (key === "recon") {
-        list = cardCells(A, key, opts.at);
+        list = cardCells(A, key, opts.at, opts.horiz);
         flyOver(T, list[0], list[list.length - 1], 1600, false);
         list.forEach((j, k) => setTimeout(() => flash(T, [j], "flash-scan", 500), k * 30));
         Sound.play("ping");
         await wait(1600);
       } else {
         // several random 3×3 scans anywhere on the enemy zone — only ships inside them show up
-        const spots = Array.from({ length: val(A, "satellite") }, () => clampCenter(lrand(N * N), 3));
+        const spots = Array.from({ length: val(A, "satellite") }, () => clampCenter(cleanPick(T), 3));
         list = [...new Set(spots.flatMap(c => area(c, 3)))];
         Sound.play("ping");
         spots.forEach((c, k) => setTimeout(() => {
@@ -3799,7 +3872,7 @@
       let found = 0;
       list.forEach(j => {
         const ship = shipAt(T, j);
-        if (!ship || ship.sunk || ship.hits.has(ship.cells.indexOf(j))) return;
+        if (!ship || ship.sunk || smoked(ship) || ship.hits.has(ship.cells.indexOf(j))) return;
         found++;
         if (A === sides.me) setMark(T, j, "detect"); else botMem.detected.add(j);
       });
@@ -3810,7 +3883,7 @@
       Sound.play("full");
       if (A === sides.me) { renderCharges(); if (A.charge >= MAX_CHARGE) setTimeout(openDraw, 600); }
       await wait(400);
-      return `${who}: ${name} — +${val(A, "supply")} charges`;
+      return `${who}: ${name} — +${val(A, "supply")} card pick${val(A, "supply") > 1 ? "s" : ""}`;
     }
     if (key === "pickpocket" || key === "stealam" || key === "stealpro" || key === "heist") {
       const stolen = key === "heist" ? Math.floor(T.gold * val(A, "heist") / 100) : Math.min(val(A, key), T.gold);
@@ -3823,10 +3896,14 @@
     if (key === "cardthief" || key === "jammer") {
       // pick from the sorted hand so both screens agree in multiplayer
       const took = [];
-      for (let k = 0; k < val(A, key) && T.inv.some(c => !isUlt(c)); k++) {
-        const pool = T.inv.filter(c => !isUlt(c)).sort(), c = pool[lrand(pool.length)];
-        T.inv.splice(T.inv.indexOf(c), 1); took.push(c);
-        if (key === "cardthief") A.inv.push(c);
+      const canTake = c => key === "cardthief" || !isUlt(c);                 // Card Thief can take an Ultimate; Jammer can't destroy one
+      for (let k = 0; k < val(A, key) && T.inv.some(canTake); k++) {
+        const pool = T.inv.map((c, n) => [c, n]).filter(([c]) => canTake(c)), [c, n] = pool[lrand(pool.length)];
+        T.inv.splice(n, 1); took.push(c);
+        if (key === "cardthief") {
+          A.inv.push(c);
+          if (isUlt(c)) (A.ultReady = A.ultReady || {})[c] = (A.turns || 0) + ultWait(T, c);
+        }
       }
       Sound.play(took.length ? "whoosh" : "splash");
       if (A === sides.me && key === "cardthief") newCard = took.length > 0;
@@ -3840,14 +3917,14 @@
     }
     if (key === "sabotage") {
       const stolen = Math.min(val(A, "sabotage"), T.gold);
-      T.charge = Math.max(0, T.charge - 2); T.gold -= stolen; A.gold += stolen;
+      T.ppDebt = 1; T.gold -= stolen; A.gold += stolen;
       Sound.play("shieldhit"); for (let k = 0; k < 3; k++) setTimeout(() => Sound.play("coin"), 150 + k * 110);
       renderCharges(); renderUpgrades(true);
       await wait(500);
-      return `${who}: ${name} — enemy lost 2 charges, ${stolen} gold stolen`;
+      return `${who}: ${name} — enemy gets 1 less PP next turn, ${stolen} gold stolen`;
     }
     if (key === "airstrike") {
-      const list = cardCells(A, key, opts.at);
+      const list = cardCells(A, key, opts.at, opts.horiz);
       flyOver(T, list[0], list[list.length - 1], list.length * 90 + 400, true);
       return `${who}: ${name} — ` + summary(await salvo(T, list, 90));
     }
@@ -3869,9 +3946,9 @@
       return `${who}: ${name} — ` + summary(res);
     }
     if (key === "barrage") {
-      const zone = cardCells(A, key, opts.at), res = [];
+      const zone = cardCells(A, key, opts.at, opts.horiz), res = [];
       for (let k = 0; k < val(A, "barrage"); k++) {
-        const c0 = zone[lrand(zone.length)];
+        const c0 = cleanPick(T, zone);
         res.push(...await blast(T, area(c0, 3), c0, 3));
         await wait(250);
       }
@@ -3881,9 +3958,9 @@
     if (key === "kraken") {
       // random 2×2 grabs; the first one is sure to land on a ship square that isn't hit yet
       const grabs = [], live = [];
-      alive(T).forEach(sh => sh.cells.forEach((j, seg) => { if (!sh.hits.has(seg) && !shielded(T, j)) live.push(j); }));
+      alive(T).forEach(sh => !smoked(sh) && sh.cells.forEach((j, seg) => { if (!sh.hits.has(seg) && !shielded(T, j)) live.push(j); }));
       if (live.length) { const [r, c] = rc(live[lrand(live.length)]); grabs.push([Math.max(0, Math.min(N - 2, r - lrand(2))), Math.max(0, Math.min(N - 2, c - lrand(2)))]); }
-      while (grabs.length < val(A, "kraken")) grabs.push([lrand(N - 1), lrand(N - 1)]);
+      while (grabs.length < val(A, "kraken")) { const [r, c] = rc(cleanPick(T)); grabs.push([Math.min(N - 2, r), Math.min(N - 2, c)]); }
       lshuffle(grabs);
       Sound.play("kraken"); shake();
       const res = [];
@@ -3900,7 +3977,7 @@
     }
     if (key === "homing") {
       const targets = [];
-      alive(T).forEach(sh => sh.cells.forEach((j, seg) => { if (!sh.hits.has(seg) && !shielded(T, j)) targets.push(j); }));
+      alive(T).forEach(sh => !smoked(sh) && sh.cells.forEach((j, seg) => { if (!sh.hits.has(seg) && !shielded(T, j)) targets.push(j); }));
       if (!targets.length) return `${who}: ${name} — no target`;
       const picks = lshuffle(targets).slice(0, val(A, "homing")), res = [];
       for (const j of picks) {
@@ -3923,7 +4000,7 @@
       return `${who}: ${name} — locked on: ${picks.length > 1 ? "a ship is inside each marked 5×5" : "a ship is inside the marked 5×5"} · ` + summary(res);
     }
     if (key === "flare") {
-      const hidden = alive(T).filter(sh => sh.cells.some((j, seg) => !sh.hits.has(seg) && !(A === sides.me && T.marks[j] && T.marks[j].kind === "detect")));
+      const hidden = alive(T).filter(sh => !smoked(sh) && sh.cells.some((j, seg) => !sh.hits.has(seg) && !(A === sides.me && T.marks[j] && T.marks[j].kind === "detect")));
       if (!hidden.length) return `${who}: ${name} — nothing left to reveal`;
       const shown = lshuffle(hidden).slice(0, val(A, "flare"));
       Sound.play("ping");
@@ -3965,7 +4042,7 @@
         if (!dest) continue;
         moved++;
         fxSplash(A, ship.cells[Math.floor(ship.cells.length / 2)]);
-        vacate(A, ship);
+        vacate(A, ship); ship.movedHits = new Set(ship.hits);
         relocate(A, ship, dest[0], dest[1]);
         if (A === sides.me) {
           drawModel(A, ship);
@@ -3978,14 +4055,22 @@
       await wait(700);
       return `${who}: ${name} — ${moved} revealed ship${moved === 1 ? "" : "s"} slipped away`;
     }
+    if (key === "quarter" || key === "overclock") {
+      A.disc = { n: key === "quarter" ? 1 : 2, amt: 2 };
+      Sound.play("full"); if (A === sides.me) renderPanel();
+      return `${who}: ${name} — ${key === "quarter" ? "next card" : "next 2 cards"} cost 2 less PP`;
+    }
     if (key === "smoke") {
       Sound.play("whoosh");
       Object.keys(A.marks).forEach(j => { if (A.marks[j].kind === "detect") setMark(A, +j, null); });
       if (A === sides.me) botMem.detected.clear();
-      const pts = alive(A).map(sh => sh.cells[0]);
-      if (A === sides.me) pts.slice(0, 12).forEach(j => fx(A, "smoke", ...center(j), 1600));
+      const ship = opts.ship;
+      if (ship && !ship.sunk) {
+        (ship.def || (ship.def = {})).smoke = 3;                 // counts down at the start of each of A's turns
+        if (A === sides.me) { ship.cells.forEach((j, k) => k % 2 === 0 && fx(A, "smoke", ...center(j), 1800)); if (ship.model) ship.model.classList.add("smoked"); }
+      }
       await wait(700);
-      return `${who}: ${name} — revealed positions were wiped`;
+      return `${who}: ${name} — revealed positions wiped${ship ? ", a ship vanished into the smoke" : ""}`;
     }
     if (key === "decoy") {
       const ship = addShip(A, 3, opts.horiz, opts.at);
@@ -4158,6 +4243,32 @@
     if (mode === "mp") Net.send({ t: "act", a: "pass" });
     setTimeout(() => { if (phase === "battle") nextTurn("bot"); }, 600);
   }
+  // ---- CLOSING STORM: from a side's 30th turn, the outer ring of its board is hit at the start of each of its turns, one ring further in every turn ----
+  const STORM_TURN = 30;
+  function stormRing(sd) {
+    const r = (sd.turns || 0) - STORM_TURN;
+    if (r < 0) {
+      if (r >= -3 && sd === sides.me) setLog(`⛈️ A storm is closing in — the edge of the boards gets hit in ${-r} turn${r < -1 ? "s" : ""}`);
+      return false;
+    }
+    if (r >= N / 2) return false;
+    const ring = [];
+    for (let k = r; k < N - r; k++) ring.push(r * N + k, (N - 1 - r) * N + k);
+    for (let k = r + 1; k < N - 1 - r; k++) ring.push(k * N + r, k * N + (N - 1 - r));
+    friendlyFire = true;                                     // the storm pays nobody
+    let hits = 0;
+    ring.forEach(j => {
+      sd.cells[j].classList.add("storm");
+      if (shotAt(sd, j)) return;
+      const res = strike(sd, j);
+      if (res === "hit" || res === "sunk") hits++;
+    });
+    friendlyFire = false;
+    Sound.play("boom", false);
+    setLog(`⛈️ The storm swept the edge of ${sd === sides.me ? "your" : "the enemy's"} board${hits ? ` — ${hits} ship square${hits > 1 ? "s" : ""} hit` : ""}`);
+    renderFleet(); renderShipBadges();
+    return true;
+  }
   function checkOver() {
     if (!alive(sides.bot).length) { gameOver(true); return true; }
     if (!alive(sides.me).length) { gameOver(false); return true; }
@@ -4174,8 +4285,9 @@
         addShip(sides.bot, size, horiz, at);
       }
     });
-    phase = "battle";
+    phase = "battle"; shopQueue = [];
     document.body.classList.add("battle-in");
+    starterDue = true; setTimeout(starterPack, BANNER_MS + 200);
     document.getElementById("turnbar").style.display = "block";
     document.getElementById("fleet").style.display = "block";
     document.getElementById("myfleet").style.display = "block";
@@ -4191,6 +4303,18 @@
     else nextTurn("me");
   }
 
+  let starterDue = false;                          // the card pick waits until the starter pack is open
+  function starterPack() {                         // everyone opens one free common pack at the start
+    starterDue = false;
+    if (phase !== "battle") return;
+    if (mode !== "mp") { sides.bot.inv.push(...rollPack("common", sides.bot)); renderFleet(); }
+    const keys = rollPack("common");
+    sides.me.inv.push(...keys); newCard = true;
+    if (mode === "mp") Net.send({ t: "act", a: "pack", rar: "common", cost: 0, keys });
+    setLog(`🎁 Free starter pack: ${keys.map(k => CARDS[k].name).join(", ")}`);
+    renderUpgrades(true); renderFleet();
+    openPackAnim(PACKS[0], keys);
+  }
   // ---- passives: new ones every 5 turns, tier 2 every 6, tier 3 every 7. First you collect all 6, then each goes to tier 2, then tier 3 ----
   // the pick is random but the same on both screens: it's seeded from that player's own fleet and turn count
   function passiveRoll(sd) {
@@ -4231,18 +4355,20 @@
     whose = who; busy = false; active = -1; moving = null;
     hideFoeAim(); aimSent = "";
     const sd = sides[who];
-    const income = TURN_INCOME + val(sd, "warchest");
+    const income = TURN_INCOME + val(sd, "warchest") + ((sd.turns || 0) < EARLY_TURNS ? EARLY_BONUS : 0);
     sd.gold += income; stats[sd.name].gold += income;   // same on both screens in multiplayer
     sd.turns = (sd.turns || 0) + 1;
+    sd.disc = null;                                                      // PP discounts only last for the turn they were played
+    sd.ships.forEach(sh => { if (smoked(sh) && --sh.def.smoke === 0) smokeLifts(sd, sh); });   // Smoke Screen counts down
+    if (stormRing(sd) && checkOver()) return;                           // late game: the closing storm
     const leftPP = Math.min(PP_CARRY, sd.pp || 0);                       // unused PP carry over (up to PP_CARRY)
     sd.ppMax = Math.min(PP_MAX, (sd.ppMax || 0) + 1);
-    sd.pp = sd.ppMax + leftPP;
+    sd.pp = Math.max(0, sd.ppMax + leftPP - (sd.ppDebt || 0)); sd.ppDebt = 0;   // Sabotage
     sd.shotsLeft = 1;                                                    // one free basic shot per turn
     renderShipBadges();
+    if (who === "me") deliverShopQueue();                               // things bought during the enemy's turn
     if (!sd.offers || sd.turns % RESTOCK_TURNS === 1) rollOffers(sd);   // the shop restocks every 2 turns
     sd.rerolls = 0;                                                      // reroll price goes back to 10 each turn
-    const oc = val(sd, "overcharge");
-    if (oc) { const add = oc < 1 ? 2 : sd.turns % oc === 0 ? 1 : 0; sd.charge = Math.min(CHARGE_CAP, sd.charge + add); }   // Overcharge passive
     if (passiveWait(sd)) {                                                          // passive turn counter
       sd.pasTurns = (sd.pasTurns || 0) + 1;
       if (sd.pasTurns >= passiveWait(sd)) { sd.pasTurns = 0; const got = grantPassive(sd); if (got) passiveAward(sd, got); }
@@ -4259,7 +4385,7 @@
     w.textContent = "TURN " + Math.max(1, turn) + " · " + (who === "me" ? "YOUR TURN" : mode === "mp" ? foeName().toUpperCase() + "'S TURN" : "ENEMY TURN");
     w.className = "who " + who;
     renderCharges(); renderPanel(); renderUpgrades(); renderPassives(); renderFleet(); refreshHover();
-    if (who !== "me") closeShop();
+    if (document.getElementById("shop").classList.contains("show")) renderShop();
     const tb = document.getElementById("turnbar");
     tb.classList.remove("pulse"); void tb.offsetWidth; tb.classList.add("pulse");
     turnDeadline = performance.now() + BANNER_MS + TURN_SECS * 1000; lastTickSec = -1;
@@ -4355,7 +4481,6 @@
   // Power Points bar (left above the cards) + END TURN button (right)
   function renderPP() {
     const bar = document.getElementById("ppbar"), et = document.getElementById("endTurn"), me = sides.me;
-    if (document.body.classList.contains("touch") && bar.parentNode !== document.body) { document.body.appendChild(bar); document.body.appendChild(et); }   // phones: pinned to the screen edges
     const on = phase === "battle";
     bar.classList.toggle("show", on); et.classList.toggle("show", on);
     if (!on) return;
@@ -4372,10 +4497,10 @@
   }
   function renderCharges() {
     const c = sides.me.charge;
-    document.getElementById("chargeVal").innerHTML = c > MAX_CHARGE ? `${MAX_CHARGE}<small class="extra">+${c - MAX_CHARGE}</small>` : c;
+    document.getElementById("chargeVal").innerHTML = c > MAX_CHARGE ? `${MAX_CHARGE}<small class="extra">+${c - MAX_CHARGE}</small>` : c ? "READY" : "—";
     [...document.querySelectorAll("#pips i")].forEach((p, k) => p.classList.toggle("on", k < c));
     const cta = document.querySelector("#charges .cta");
-    if (cta) cta.textContent = c >= MAX_CHARGE * 2 ? `PICK ${Math.floor(c / MAX_CHARGE)} CARDS!` : "PICK A CARD!";
+    if (cta) cta.textContent = c >= 2 ? `PICK ${c} CARDS!` : "PICK A CARD!";
     document.getElementById("charges").classList.toggle("ready", c >= MAX_CHARGE && phase === "battle");
   }
   // longer descriptions get a smaller font so they always fit on the card
@@ -4385,7 +4510,7 @@
     const rar = rarityOf(key);
     const bp = sd === sides.me && sides.me.bp && !isUlt(key) && bpCanAdd(sides.me, key)
       ? `<div class="gc-bp" title="Needed for your ${ULT[sides.me.bp.key].name}">${ULT[sides.me.bp.key].icon}</div>` : "";
-    return `<div class="gcard ${c.type} r-${rar}">${bp}<div class="gc-cost" title="Costs ${cardCost(key)} PP">${cardCost(key)}</div><div class="gc-rar">${rar === "ultimate" ? "ULTIMATE" : RARITY[rar].label}</div><div class="gc-name">${c.name}</div><div class="gc-art">${c.icon}</div>` +
+    return `<div class="gcard ${c.type} r-${rar}">${bp}<div class="gc-cost${cardCost(key, sd) < baseCost(key) ? " cheap" : ""}" title="Costs ${cardCost(key, sd)} PP">${cardCost(key, sd)}</div><div class="gc-rar">${rar === "ultimate" ? "ULTIMATE" : RARITY[rar].label}</div><div class="gc-name">${c.name}</div><div class="gc-art">${c.icon}</div>` +
            `<div class="gc-type">${c.type.toUpperCase()}${UPGRADES[key] && level(sd, key) ? " · LV " + (level(sd, key) + 1) : ""}</div>` +
            `<div class="gc-text${txtCls(cardDesc(sd, key))}">${cardDesc(sd, key)}</div></div>`;
   };
@@ -4443,7 +4568,7 @@
   const pickPool = sd => [];                       // charges give cards only (passives come from the turn counter)
   function upgradeOffer(sd) {
     const ups = lshuffle(pickPool(sd)), out = [], used = new Set();
-    for (let n = 0; n < 3; n++) {
+    for (let n = 0; n < val(sd, "overcharge"); n++) {             // 3 cards, more with Overcharge
       if (ups.length && LR() < 0.25) { out.push(ups.pop()); continue; }
       for (let t = 0; t < 30; t++) { const k = mysteryCard(sd); if (!used.has(k)) { used.add(k); out.push("+" + k); break; } }
     }
@@ -4480,6 +4605,7 @@
     if (wait > 0) { setTimeout(() => { if (phase === "battle" && whose === "me") openDraw(); }, wait + 250); return; }   // passive first, then charges
     const popup = document.getElementById("popup"), box = document.getElementById("popupCards");
     if (popup.classList.contains("show") || phase !== "battle" || whose !== "me") return;
+    if (starterDue || document.getElementById("packOpen").classList.contains("show")) { setTimeout(() => { if (phase === "battle" && whose === "me") openDraw(); }, 400); return; }
     const offer = upgradeOffer(sides.me);
     if (!offer.length) return;
     popup.classList.remove("hype");
@@ -4546,6 +4672,7 @@
   const SELL_SHARE = { common: 0.2, rare: 0.5, epic: 0.5, legendary: 0.5 };
   const sellValue = (key, sd = sides.me) => { const r = rarityOf(key); return Math.floor((PRICE[r] + (r === "legendary" ? PRICE[r] * ((sd.bought || {})[key] || 0) : 0)) * (SELL_SHARE[r] || 0.5)); };
   const TURN_INCOME = 5;                                    // a little gold every turn
+  const EARLY_TURNS = 10, EARLY_BONUS = 10;                 // +10 more for each of your first 10 turns
   // legendaries get pricier every time that player buys one (+100% of the base price each time)
   const haggle = (g, sd) => sd ? Math.round(g * (1 - val(sd, "haggler") / 100)) : g;      // Haggler passive
   const priceOf = (key, sd) => { const r = rarityOf(key); return haggle(PRICE[r] + (r === "legendary" && sd ? PRICE[r] * ((sd.bought || {})[key] || 0) : 0), sd); };
@@ -4572,7 +4699,7 @@
     const el = document.getElementById("upgrades"), me = sides.me;
     topUpOffers(me);
     const prices = me.offers.filter(o => !o.sold).map(o => offerPrice(o, me)), cheapest = prices.length ? Math.min(...prices) : Infinity;
-    el.innerHTML = `<div class="up-head"><h3>SHOP</h3><div class="gold${bump ? " bump" : ""}">🪙 <b>${me.gold}</b></div></div>` +
+    el.innerHTML = `<div class="up-head"><h3>SHOP</h3><div class="gold${bump ? " bump" : ""}">🪙 <b>${shopQueue.length ? spare() : me.gold}</b></div></div>` +
       `<button class="shopbtn" id="openShop">🛒 OPEN SHOP</button>` +
       `<div class="shop-sub">${me.gold >= cheapest ? "You can afford a card!" :  "Earn gold: +" + GOLD_PER_HIT + " per hit · +20 per ship sunk · +" + (TURN_INCOME + val(me, "warchest")) + " per turn"}</div>`;
     document.getElementById("openShop").onclick = openShop;
@@ -4580,16 +4707,52 @@
   }
   function openShop() { Sound.play("select"); document.getElementById("shop").classList.add("show"); renderShop(); }
   function closeShop() { hidePreview(); document.getElementById("shop").classList.remove("show"); }
+  // shopping during the enemy's turn: the order waits and is paid + delivered when your turn starts
+  const queuing = () => phase === "battle" && whose !== "me";
+  const reserved = () => shopQueue.reduce((a, q) => a + q.price, 0);
+  const spare = () => sides.me.gold - reserved();
+  const handRoom = () => sides.me.inv.length + shopQueue.reduce((a, q) => a + (q.kind === "pack" ? 3 : 1), 0) <= handMax(sides.me);   // same rule as buying on your turn
+  function queueNote() {
+    if (!shopQueue.length) return "";
+    const packs = shopQueue.filter(q => q.kind === "pack").length, cards = shopQueue.length - packs;
+    return `🕒 ${[cards ? cards + " card" + (cards > 1 ? "s" : "") : "", packs ? packs + " pack" + (packs > 1 ? "s" : "") : ""].filter(Boolean).join(" + ")} arriving on your turn (🪙 ${reserved()} reserved)`;
+  }
+  function deliverShopQueue() {                               // called at the start of your turn, before the shop restocks
+    if (!shopQueue.length) return;
+    const me = sides.me, q = shopQueue; shopQueue = [];
+    let anim = null;
+    q.forEach(it => {
+      if (it.kind === "card") {
+        const o = (me.offers || [])[it.n];
+        if (o) o.reserved = false;
+        const price = o ? offerPrice(o, me) : Infinity;
+        if (!o || o.sold || o.key !== it.key || me.gold < price || me.inv.length > handMax(me)) { setLog(`🛒 ${CARDS[it.key].name} could not be delivered — order cancelled`); return; }
+        me.gold -= price; noteBuy(me, it.key); o.sold = true; me.inv.push(it.key); newCard = true;
+        if (mode === "mp") Net.send({ t: "act", a: "shop", cost: price, key: it.key });
+        setLog(`🛒 Delivered: ${CARDS[it.key].name}`);
+      } else {
+        const cost = packPrice(it.p, me);
+        if (me.gold < cost || me.inv.length > handMax(me)) { setLog(`🛒 ${it.p.name} could not be delivered — order cancelled`); return; }
+        const keys = rollPack(it.p.rar);
+        me.gold -= cost; me.inv.push(...keys); newCard = true;
+        if (mode === "mp") Net.send({ t: "act", a: "pack", rar: it.p.rar, cost, keys });
+        setLog(`🛒 Delivered ${it.p.name.toLowerCase()}: ${keys.map(k => CARDS[k].name).join(", ")}`);
+        if (!anim) anim = [it.p, keys];
+      }
+    });
+    Sound.play("coin");
+    if (anim) setTimeout(() => { if (phase === "battle") openPackAnim(...anim); }, BANNER_MS + 50);
+  }
   function renderShop() {
-    const me = sides.me, canBuy = phase === "battle" && whose === "me" && !busy;
-    document.getElementById("shopGold").textContent = me.gold;
-    document.getElementById("shopNote").textContent = canBuy ? "Buying doesn't use your turn · bought cards go to your hand" : "You can buy on your turn";
+    const me = sides.me, canBuy = phase === "battle" && (whose === "me" ? !busy : true), q = queuing();
+    document.getElementById("shopGold").textContent = q ? spare() : me.gold;
+    document.getElementById("shopNote").textContent = queueNote() || (q ? "Enemy's turn — what you buy now arrives (and is paid) at the start of your turn" : canBuy ? "Buying doesn't use your turn · bought cards go to your hand" : "Wait a moment…");
     document.querySelectorAll(".shop-tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === shopTab));
     const grid = document.getElementById("shopGrid");
     grid.style.display = shopTab === "cards" ? "" : "none";
     document.getElementById("packGrid").style.display = shopTab === "packs" ? "" : "none";
     if (shopTab === "packs") {
-      document.getElementById("shopNote").textContent = canBuy ? "3 random cards per pack · one is guaranteed to be the pack's rarity, none are higher · cards go to your hand" : "You can buy on your turn";
+      document.getElementById("shopNote").textContent = queueNote() || (q ? "Enemy's turn — a pack bought now opens at the start of your turn" : "3 random cards per pack · one is guaranteed to be the pack's rarity, none are higher · cards go to your hand");
       renderPacks(canBuy);
     }
     grid.innerHTML = ""; hidePreview();
@@ -4598,7 +4761,7 @@
     bar.style.display = shopTab === "cards" ? "" : "none";
     if (shopTab !== "cards") return;
     topUpOffers(me);
-    const cost = rerollCost(me), canRoll = canBuy && me.gold >= cost && me.unl.size > 0;
+    const cost = rerollCost(me), canRoll = canBuy && !q && me.gold >= cost && me.unl.size > 0;
     const left = RESTOCK_TURNS - ((me.turns - 1) % RESTOCK_TURNS);        // turns until the shop restocks
     bar.innerHTML = `<span class="sb-txt"><i>🔄</i><span><b>NEW OFFERS ${left === 1 ? "NEXT TURN" : "IN " + left + " TURNS"}</b><small>one card is always half price · reroll gets pricier each time this turn</small></span></span>` +
                     `<button class="rerollbtn" ${canRoll ? "" : "disabled"}>🎲 REROLL <span>🪙 ${cost}</span></button>`;
@@ -4608,15 +4771,15 @@
       const o = me.offers[n], item = document.createElement("div");
       if (!o) {
         item.className = "shopitem locked mystery-lock empty";
-        item.innerHTML = `<div class="si-card"><div class="gback lockback">?</div></div><div class="si-empty">Unlock more cards<br>with CHARGES</div>`;
+        item.innerHTML = `<div class="si-card"><div class="gback lockback">?</div></div><div class="si-empty">Unlock more cards<br>with CARD PICKS</div>`;
         grid.appendChild(item); continue;
       }
-      const price = offerPrice(o, me), ok = !o.sold && canBuy && me.gold >= price;
-      item.className = "shopitem" + (ok ? "" : " locked") + (o.deal ? " deal" : "") + (o.sold ? " sold" : "");
+      const price = offerPrice(o, me), ok = !o.sold && !o.reserved && canBuy && (q ? spare() >= price && handRoom(1) : me.gold >= price);
+      item.className = "shopitem" + (ok ? "" : " locked") + (o.deal ? " deal" : "") + (o.sold ? " sold" : "") + (o.reserved ? " reserved" : "");
       item.innerHTML = (o.deal && !o.sold ? `<div class="dealtag">−50%</div>` : "") + `<div class="si-card">${cardHTML(o.key)}</div>` + (o.sold ? '<div class="soldstamp">SOLD</div>' : "") +
-        (o.sold ? `<button class="si-buy" disabled>SOLD OUT</button>`
+        (o.sold ? `<button class="si-buy" disabled>SOLD OUT</button>` : o.reserved ? `<button class="si-buy" disabled>🕒 NEXT TURN</button>`
                 : `<button class="si-buy" ${ok ? "" : "disabled"}>${o.deal ? `<s>${priceOf(o.key, me)}</s> ` : ""}🪙 ${price}</button>`);
-      if (!o.sold) item.onclick = () => buyCard(n, item);          // tap the card itself or its price to buy
+      if (!o.sold && !o.reserved) item.onclick = () => buyCard(n, item);          // tap the card itself or its price to buy
       item.querySelector(".si-card").onmouseenter = () => showPreview(o.key);
       item.querySelector(".si-card").onmouseleave = hidePreview;
       grid.appendChild(item);
@@ -4663,7 +4826,7 @@
     const grid = document.getElementById("packGrid"), me = sides.me;
     grid.innerHTML = "";
     PACKS.forEach(p => {
-      const ok = canBuy && me.gold >= packPrice(p, me);
+      const ok = canBuy && (queuing() ? spare() >= packPrice(p, me) && handRoom(3) : me.gold >= packPrice(p, me));
       const item = document.createElement("div");
       item.className = "packitem" + (ok ? "" : " locked");
       item.innerHTML = packHTML(p) + `<button class="si-buy" ${ok ? "" : "disabled"}>🪙 ${packPrice(p, me)}</button>`;
@@ -4673,6 +4836,12 @@
   }
   function buyPack(p) {
     const me = sides.me;
+    if (queuing()) {
+      if (spare() < packPrice(p, me) || !handRoom(3)) return;
+      shopQueue.push({ kind: "pack", p, price: packPrice(p, me) });
+      Sound.play("coin"); setLog(`🕒 ${p.name} ordered — it opens at the start of your turn`);
+      renderShop(); return;
+    }
     if (phase !== "battle" || whose !== "me" || busy || me.gold < packPrice(p, me) || me.inv.length > handMax(sides.me)) return;
     const keys = rollPack(p.rar);
     const cost = packPrice(p, me);
@@ -4800,6 +4969,14 @@
     const me = sides.me, o = (me.offers || [])[n];
     if (!o || o.sold) return;
     const key = o.key, price = offerPrice(o, me);
+    if (queuing()) {
+      if (o.reserved || spare() < price || !me.unl.has(key) || !handRoom(1)) return;
+      o.reserved = true; shopQueue.push({ kind: "card", n, key, price });
+      Sound.play("coin");
+      if (item) { item.classList.remove("bought"); void item.offsetWidth; item.classList.add("bought"); }
+      setLog(`🕒 ${CARDS[key].name} ordered — it arrives at the start of your turn`);
+      renderShop(); return;
+    }
     if (phase !== "battle" || whose !== "me" || busy || me.gold < price || !me.unl.has(key) || me.inv.length > handMax(sides.me)) return;
     me.gold -= price; noteBuy(me, key); o.sold = true;
     me.inv.push(key); newCard = true;
@@ -4838,8 +5015,8 @@
   async function botTurn() {
     if (phase !== "battle") return;
     const A = sides.bot;
-    // draw a card when charges are full
-    if (A.charge >= MAX_CHARGE && upgradable(A).length) {
+    // pick a card every turn
+    for (let d = 0; d < 3 && A.charge >= MAX_CHARGE && upgradable(A).length; d++) {   // its card pick(s) for this turn
       const offer = upgradeOffer(A), best = offer[rand(offer.length)];
       const what = applyPick(A, best);
       A.charge = Math.max(0, A.charge - MAX_CHARGE); renderFleet();
@@ -4908,6 +5085,8 @@
     let idx = -1, opts = null;
     const damagedAny = alive(A).filter(s => s.hits.size > 0).sort((a, b) => b.hits.size - a.hits.size)[0];
     const ultK = A.inv.find(k => isUlt(k) && canUse(A, k));
+    const pricey = A.inv.filter(k => k !== "quarter" && k !== "overclock" && baseCost(k) >= 3).length;   // discounts only pay off before a big card
+    if (!ultK && !(A.disc && A.disc.n > 0)) for (const [k, need] of [["overclock", 2], ["quarter", 1]]) if (pick(k) >= 0 && pricey >= need && (A.pp || 0) - baseCost(k) >= 2) return { idx: pick(k), opts: {} };
     if (ultK) { idx = pick(ultK); opts = ultK === "orbital" ? { at: hot >= 0 ? hot : randomUnshot() } : {}; }
     else if (pick("repair") >= 0 && badly) { idx = pick("repair"); opts = { ship: badly }; }
     else if (pick("plunder") >= 0) { idx = pick("plunder"); opts = {}; }
@@ -4939,7 +5118,11 @@
     if (idx < 0 && pick("firecracker") >= 0 && Math.random() < 0.5) { idx = pick("firecracker"); opts = {}; }
     if (idx < 0 && pick("irondome") >= 0 && (damagedAny || Math.random() < 0.35)) { idx = pick("irondome"); opts = {}; }
     if (idx < 0 && pick("evade") >= 0 && revealedShips(A).length >= 2) { idx = pick("evade"); opts = {}; }
-    if (idx < 0 && pick("smoke") >= 0 && Object.values(A.marks).some(m => m.kind === "detect")) { idx = pick("smoke"); opts = {}; }
+    if (idx < 0 && pick("smoke") >= 0) {                     // hide the ship the player knows most about
+      const known = alive(A).filter(sh => !smoked(sh) && !sh.decoy && sh.cells.some((j, k) => sh.hits.has(k) || (A.marks[j] && A.marks[j].kind === "detect")))
+                            .sort((a, b) => b.hits.size - a.hits.size)[0];
+      if (known) { idx = pick("smoke"); opts = { ship: known }; }
+    }
     if (idx < 0 && pick("mines") >= 0) { const sh = alive(A)[rand(alive(A).length)]; idx = pick("mines"); opts = { at: sh.cells[0] }; }
     if (idx < 0 && pick("decoy") >= 0) {
       for (let t = 0; t < 300 && !opts; t++) { const h = Math.random() < 0.5, p = rand(N * N), l = footprint(3, h, p); if (l && fits(A, l)) opts = { horiz: h, at: p }; }
@@ -4954,7 +5137,7 @@
       }
     }
     if (idx < 0 && A.inv.length > 3) {
-      const k = A.inv.find(c => (CARDS[c].target === "none" || c === "irondome") && canUse(A, c));
+      const k = A.inv.find(c => (CARDS[c].target === "none" || c === "irondome") && c !== "quarter" && c !== "overclock" && canUse(A, c));
       if (k) { idx = pick(k); opts = {}; }
     }
     if (idx < 0 && damagedAny && pick("move") >= 0) {
@@ -5123,7 +5306,12 @@
         start.disabled = !allPlaced;
         start.onclick = () => { Sound.play("pick"); startBattle(); };
       }
-      panelBody.appendChild(start);
+      const rnd = document.createElement("button");
+      rnd.className = "startbtn ghost randbtn"; rnd.textContent = "🎲 PLACE RANDOM";
+      rnd.disabled = mode === "mp" && mp.myReady;
+      rnd.onclick = () => placeRandom();
+      const brow = document.createElement("div"); brow.className = "placebtns"; brow.append(rnd, start);
+      panelBody.appendChild(brow);
       const oppNote = mode === "mp" ? (mp.oppReady ? " · <b class='okc'>Opponent is ready</b>" : " · Opponent is placing ships…") : "";
       panelHint.innerHTML = (!allPlaced ? "Press <kbd>R</kbd> to rotate · click your board to place · click a placed ship to move it · ships can't touch, not even corners" : "🎉 Fleet ready — click a ship to move it, or start!") + oppNote;
       return;
@@ -5150,7 +5338,7 @@
     panelBody.appendChild(top);
     const row = document.createElement("div"); row.className = "hand" + (over ? " over" : "");
     if (!inv.length) {
-      row.innerHTML = '<div class="empty-hand">No cards yet — get them from CHARGES or the 🛒 SHOP</div><div class="empty-hand short">🃏 No cards yet · get some in the 🛒 SHOP</div>';
+      row.innerHTML = '<div class="empty-hand">No cards yet — pick one every turn or visit the 🛒 SHOP</div><div class="empty-hand short">🃏 No cards yet · get some in the 🛒 SHOP</div>';
     }
     inv.forEach((key, k) => {
       const ok = mine && !over && canUse(sides.me, key);
@@ -5173,6 +5361,7 @@
       slot.onmouseleave = hidePreview;
       slot.title = CARDS[key].name + " — " + cardDesc(sides.me, key);
       if (over && !ult) slot.onclick = () => sellCard(k);
+      if (!ok && !over && forBp) slot.onclick = () => myBpAdd(k);
       if (ok) slot.onclick = () => {
         if (CARDS[key].target === "none") { Sound.play("select"); myCard(k, {}); return; }
         Sound.play("select");
@@ -5199,11 +5388,11 @@
       if (key === "repair") panelHint.textContent = "Click one of your damaged ships";
       else if (key === "move") panelHint.innerHTML = moving ? "Click a new spot (not on shot squares) · <kbd>R</kbd> to rotate" : "Click one of your ships to move it";
       else if (key === "shield") panelHint.textContent = "Click your zone to place the shield";
-      else if (key === "armor" || key === "sandbags") panelHint.textContent = "Click one of your ships to protect it";
+      else if (isOwnDef(key)) panelHint.textContent = key === "smoke" ? "Click one of your ships to hide it in smoke" : "Click one of your ships to protect it";
       else if (key === "volley") panelHint.innerHTML = "Click the enemy zone · <kbd>R</kbd> to turn across / down";
       else if (key === "decoy") panelHint.innerHTML = "Click your zone to place the decoy · <kbd>R</kbd> to rotate";
       else if (key === "mines") panelHint.textContent = "Click your zone to lay the mines";
-      else if (key === "torpedo") panelHint.textContent = "Click a row on the enemy zone";
+      else if (key === "torpedo") panelHint.textContent = "Click a row on the enemy zone · R to turn it into a column";
       else if (key === "recon") panelHint.textContent = "Click a column on the enemy zone";
       else panelHint.textContent = "Click the enemy zone to use " + CARDS[key].name;
     }
@@ -5280,7 +5469,7 @@
     if (phase !== "battle") return;
     const key = active >= 0 ? me.inv[active] : null;
     if (zone === "zone2") {
-      if (key) cardCells(me, key, i).forEach(j => mark(bot, j, CARDS[key].type === "intel" ? "aim-scan" : "aim"));
+      if (key) cardCells(me, key, i, LINE_H[key] !== undefined ? lineHoriz(key) : undefined).forEach(j => mark(bot, j, CARDS[key].type === "intel" ? "aim-scan" : "aim"));
       else if (me.shotsLeft > 0) shotCells(me, i).forEach(j => j !== i && mark(bot, j, "aim"));
       if (key || me.shotsLeft > 0) mark(bot, i, "aim-c");
     } else if (zone === "zone1" && whose === "me" && !busy) {
@@ -5298,7 +5487,7 @@
         if (ship && !ship.sunk) { picked = ship; ship.model.classList.add("pick"); }
       }
       if (key === "shield" || key === "mines") area(i, val(me, key)).forEach(j => mark(me, j, "aim-scan"));
-      if (key === "armor" || key === "sandbags") { const ship = shipAt(me, i); if (ship && !ship.sunk && !ship.decoy && !hasDef(ship, key)) { picked = ship; ship.model.classList.add("pick"); } }
+      if (isOwnDef(key)) { const ship = shipAt(me, i); if (ship && !ship.sunk && !ship.decoy && !hasDef(ship, key)) { picked = ship; ship.model.classList.add("pick"); } }
       if (key === "decoy") { const list = footprint(3, horizontal, i); const ok = !!list && fits(me, list); (list || [i]).forEach(j => mark(me, j, ok ? "ok" : "bad")); if (list) showGhost(3, horizontal, i, ok); }
     }
   }
@@ -5322,6 +5511,29 @@
     act(onZone, hover.i);
   });
   // placement: take a ship off the board again so it can be put somewhere else
+  // 🎲 every ship placed at random — press again for a new layout
+  function placeRandom() {
+    const me = sides.me;
+    if (phase !== "place" || mp.myReady) return;
+    for (let tries = 0; tries < 20; tries++) {
+      me.ships.forEach(sh => sh.model && sh.model.remove());
+      me.ships.length = 0; me.grid.fill(-1);
+      let ok = true;
+      for (const [size, count] of FLEET_DEF) {
+        for (let k = 0; k < count && ok; k++) {
+          let placed = false;
+          for (let t = 0; t < 3000 && !placed; t++) {
+            const h = Math.random() < 0.5, at = rand(N * N), list = footprint(size, h, at);
+            if (list && fits(me, list)) { drawModel(me, addShip(me, size, h, at)); placed = true; }
+          }
+          ok = placed;
+        }
+      }
+      if (ok) break;
+    }
+    FLEET.forEach(f => f.count = 0); selected = -1;
+    Sound.play("splash"); renderPanel(); refreshHover();
+  }
   function pickUpShip(ship) {
     const me = sides.me;
     if (!ship) return;
@@ -5368,7 +5580,7 @@
     }
     const cd = CARDS[key];
     if ((cd.target === "enemy" || cd.target === "row") && onZone === "zone2") {
-      myCard(active, key === "volley" ? { at: i, horiz: horizontal } : { at: i });
+      myCard(active, LINE_H[key] !== undefined ? { at: i, horiz: lineHoriz(key) } : { at: i });
     } else if (key === "move" && onZone === "zone1") {
       if (!moving) {
         const ship = shipAt(me, i);
@@ -5380,7 +5592,7 @@
       }
     } else if (key === "mines" && onZone === "zone1") {
       myCard(active, { at: i });
-    } else if ((key === "armor" || key === "sandbags") && onZone === "zone1") {
+    } else if (isOwnDef(key) && onZone === "zone1") {
       const ship = shipAt(me, i);
       if (ship && !ship.sunk && !ship.decoy) {
         if (hasDef(ship, key)) { setLog(`This ship already has ${CARDS[key].name} — one of each defense per ship`); Sound.play("deny"); return; }
@@ -5405,8 +5617,8 @@
     const show = z && phase === "battle" && whose === "me" && !busy && !document.body.classList.contains("touch") && me.inv.length <= handMax(sides.me) &&
                  (key ? true : z.id === "zone2");
     if (!show) { aimTag.classList.remove("show"); return; }
-    const txt = key ? `${CARDS[key].icon} ${CARDS[key].name.toUpperCase()}` : "🎯 BASIC SHOT";
-    if (aimTag.textContent !== txt) aimTag.textContent = txt;
+    const txt = (key ? `${CARDS[key].icon} ${CARDS[key].name.toUpperCase()}` : "🎯 BASIC SHOT") + (key && LINE_H[key] !== undefined ? `<span class="rothint"><kbd>R</kbd> ⟲ rotate</span>` : "");
+    if (aimTag.dataset.t !== txt) { aimTag.dataset.t = txt; aimTag.innerHTML = txt; }
     aimTag.className = "aimtag show " + (key ? "card" : "basic");
     aimTag.style.transform = `translate(${e.clientX + 18}px, ${e.clientY + 16}px)`;
   });
@@ -5859,12 +6071,6 @@
       setTimeout(planePass, 3000);
       setInterval(() => { if (Math.random() < 0.55) planePass(); }, 11000);
       setInterval(() => { if (Math.random() < 0.6) farBoom(); }, 4500);
-      // rare: at most one every 2 minutes, usually a few minutes apart
-      let lastRocket = performance.now();
-      setInterval(() => {
-        if (performance.now() - lastRocket < 120000 || Math.random() > 0.25) return;
-        lastRocket = performance.now(); rocketPass();
-      }, 30000);
     }
     return { start, planePass, farBoom, rocketPass, rocketTo, rocketImpact };
   })();
@@ -6753,6 +6959,18 @@
     showMenu("menuMain");
   });
 
+  // ⚙️ in the game: the same settings panel, shown over the battle
+  const setPanel = document.getElementById("menuSettings"), setHome = setPanel.parentNode, gameSet = document.getElementById("gameSet");
+  function openGameSettings() {
+    document.getElementById("setNameVal").textContent = myName || "—";
+    gameSet.appendChild(setPanel); setPanel.classList.add("show"); gameSet.classList.add("show"); Sound.play("select");
+  }
+  function closeGameSettings() { gameSet.classList.remove("show"); setPanel.classList.remove("show"); setHome.appendChild(setPanel); }
+  document.getElementById("gearbtn").onclick = e => { e.stopPropagation(); gameSet.classList.contains("show") ? closeGameSettings() : openGameSettings(); };
+  gameSet.addEventListener("mousedown", e => { if (e.target === gameSet) closeGameSettings(); });
+  setPanel.querySelector("[data-back]").addEventListener("click", e => { if (gameSet.contains(setPanel)) { e.stopImmediatePropagation(); closeGameSettings(); } }, true);
+  document.getElementById("setName").addEventListener("click", e => { if (gameSet.contains(setPanel)) { e.stopImmediatePropagation(); closeGameSettings(); } }, true);
+
   // in-game menu button: leave the game and go back home
   document.getElementById("menubtn").onclick = () => {
     if (phase === "over" || confirmLeave()) leaveGame();
@@ -6958,7 +7176,7 @@
     const game = inGame();
     const key = active >= 0 && sides.me.inv ? sides.me.inv[active] : null;
     const myTurn = phase === "battle" && whose === "me" && !busy;
-    const rot = phase === "place" || key === "move" || key === "decoy" || key === "volley";
+    const rot = phase === "place" || key === "move" || key === "decoy" || (key && LINE_H[key] !== undefined);
     const set = (el, prop, v) => { if (el[prop] !== v) el[prop] = v; };
     const show = game && (phase === "place" || myTurn);
     if (bar.classList.contains("show") !== show) bar.classList.toggle("show", show);
