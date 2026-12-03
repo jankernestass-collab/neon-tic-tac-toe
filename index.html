@@ -2525,6 +2525,38 @@
   .gameset .menu > * + * { margin-top: 10px; }
   .gameset .menu .mbtn.small { display: flex; width: 100%; }
 
+
+  /* ---- v100: feedback box ---- */
+  .fbbox { position: fixed; inset: 0; z-index: 300; display: none; place-items: center; background: #00050dcc; backdrop-filter: blur(2px); }
+  .fbbox.show { display: grid; animation: menuIn .25s ease-out; }
+  .fb-plate { width: min(460px, 92vw); display: flex; flex-direction: column; gap: 12px; padding: 24px 24px 20px; border-radius: 4px; border: 1px solid #8fa8bf3a;
+    background: var(--lb-plate); box-shadow: 0 34px 80px #000d, inset 0 1px 0 #ffffff1c; font-family: var(--lb-ui); color: #dbe6ef; }
+  .fb-title { font-family: var(--lb-stencil); font-size: 1.35rem; letter-spacing: 5px; text-align: center; color: #eef4f9; padding-bottom: 12px;
+    background: linear-gradient(90deg, transparent, #d6a24aaa, transparent) center bottom / 72% 1px no-repeat; text-shadow: 0 2px 0 #000; }
+  .fb-kinds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 6px; border-radius: 3px; background: #040b14; box-shadow: inset 0 2px 8px #000c; }
+  .fb-kinds button { font: 600 .85rem var(--lb-ui); padding: 9px 0; border: none; border-radius: 2px; background: transparent; color: #a9bdd0; cursor: pointer; }
+  .fb-kinds button:hover { color: #fff; background: #ffffff0a; }
+  .fb-kinds button[aria-checked="true"] { color: #2a1903; background: linear-gradient(180deg, #ffeab0, #d9a548 55%, #a8701e); box-shadow: inset 0 1px 0 #fff6d8; }
+  .fbbox textarea { height: 140px; resize: vertical; padding: 12px; border-radius: 3px; border: 1px solid #8fa8bf44; background: #03080f; color: #eef4f9;
+    font: .95rem/1.45 var(--lb-ui); box-shadow: inset 0 2px 6px #000a; outline: none; user-select: text; -webkit-user-select: text; }
+  .fbbox textarea:focus { border-color: var(--lb-sonar); box-shadow: inset 0 2px 6px #000a, 0 0 0 2px #74e0cc44; }
+  .fbbox textarea::placeholder { color: #6f8499; }
+  .fb-meta { display: flex; justify-content: space-between; gap: 10px; font-size: .76rem; color: #8ea3b8; margin-top: -4px; }
+  .fb-meta span:last-child { white-space: nowrap; }
+  .fbbox .m-status { font-family: var(--lb-ui); min-height: 1.2em; color: #c8d6e3; }
+  .fbbox .m-status.good { color: #8dffb0; } .fbbox .m-status.bad { color: #ff9a85; }
+  .fb-row { display: flex; gap: 10px; }
+  .fb-row button { flex: 1; padding: 12px 0; cursor: pointer; font-family: var(--lb-stencil); letter-spacing: 3px; font-size: .95rem; border: none; }
+  .fb-cancel { border-radius: 3px; background: transparent; color: #b3c5d6; box-shadow: inset 0 0 0 1px #8fa8bf44; }
+  .fb-cancel:hover { color: #fff; box-shadow: inset 0 0 0 1px #d6a24a99; }
+  .fb-send { clip-path: var(--lb-chamfer); color: #2a1903; background: linear-gradient(180deg, #fff0bf, #ebbd63 38%, #cf9636 52%, #b07a24); box-shadow: inset 0 2px 0 #fff6d8, inset 0 -3px 0 #8a5c18; }
+  .fb-send:hover { filter: brightness(1.08); } .fb-send:disabled { filter: grayscale(.6) brightness(.8); cursor: default; }
+  .fb-row button:focus-visible, .fb-kinds button:focus-visible { outline: 2px solid var(--lb-sonar); outline-offset: 2px; }
+  #home .lb-fb svg { width: 19px; height: 19px; }
+  .endbtns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .endbtns .startbtn { margin: 0; }
+  body.touch #home .lb-fb svg { width: 15px; height: 15px; }
+  @media (max-height: 520px) { .fb-plate { transform: scale(.8); } .fbbox textarea { height: 90px; } }
 </style>
 </head>
 <body>
@@ -2595,7 +2627,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 99</div>
+  <div class="buildtag">build 100</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -2611,6 +2643,18 @@
   <button class="menubtn" id="menubtn" title="Menu">☰</button>
   <button class="soundbtn gearbtn" id="gearbtn" title="Settings">⚙️</button>
   <div class="gameset" id="gameSet"></div>
+  <div class="fbbox" id="fbBox" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
+    <div class="fb-plate">
+      <div class="fb-title" id="fbTitle">SEND FEEDBACK</div>
+      <div class="fb-kinds" id="fbKinds" role="radiogroup" aria-label="What is it about?">
+        <button role="radio" aria-checked="true" data-k="bug">🐞 Bug</button><button role="radio" aria-checked="false" data-k="balance">⚖️ Balance</button><button role="radio" aria-checked="false" data-k="idea">💡 Idea</button><button role="radio" aria-checked="false" data-k="other">💬 Other</button>
+      </div>
+      <textarea id="fbText" maxlength="1500" placeholder="What happened? What did you expect instead?" aria-label="Your feedback"></textarea>
+      <div class="fb-meta"><span>Your build, device and the current match are attached automatically.</span><span id="fbCount">0 / 1500</span></div>
+      <div class="m-status" id="fbStatus" aria-live="polite"></div>
+      <div class="fb-row"><button class="fb-cancel" id="fbCancel">CANCEL</button><button class="fb-send" id="fbSend">SEND</button></div>
+    </div>
+  </div>
   <div class="leavebox" id="leaveBox">
     <div class="lb-title">LEAVE THIS GAME?</div>
     <div class="lb-row"><button class="startbtn" id="leaveYes">LEAVE</button><button class="startbtn ghost" id="leaveNo">STAY</button></div>
@@ -2726,6 +2770,7 @@
       </nav>
       <div class="lb-right">
         <div class="wallet show" id="wallet" title="Coins from multiplayer games"><span class="w-coins">🪙 <b id="wCoins">0</b></span><span class="w-rec" id="wRec"></span><span class="w-rank" id="wRank"></span></div>
+        <button class="lb-icon lb-fb" data-feedback="1" title="Send feedback" aria-label="Send feedback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 9h10M7 13h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
         <button class="lb-icon" data-go="settings" data-view="menuSettings" title="Settings">⚙</button>
         <button class="lb-icon" data-go="quit" data-view="menuQuit" title="Quit">⏻</button>
       </div>
@@ -2826,6 +2871,7 @@
         <label class="set pc-only"><span>📐 Flat view <small>(no 3D tilt — try this if the screen flickers)</small></span><input type="checkbox" id="setFlat"></label>
         <label class="set"><span>🖥️ Graphics</span><select id="setGfx"><option value="auto">Auto</option><option value="high">High</option><option value="low">Low (smoother)</option></select></label>
         <div class="m-status small" id="gfxNote"></div>
+        <button class="mbtn" data-feedback="1"><span>💬</span>SEND FEEDBACK</button>
         <button class="mbtn small" data-back="1">BACK</button>
       </div>
 
@@ -2843,12 +2889,17 @@
     <div class="big" id="endText"></div>
     <div class="endstats" id="endStats"></div>
     <div class="endrow"><div class="endreward" id="endReward"></div><div class="endrank" id="endRank"></div></div>
-    <button class="startbtn" onclick="location.reload()">BACK TO MENU</button>
+    <div class="endbtns"><button class="startbtn" onclick="location.reload()">BACK TO MENU</button><button class="startbtn ghost" data-feedback="1">💬 SEND FEEDBACK</button></div>
   </div>
 
 <script>
   const N = 40;                                 // board is N × N squares (both players must have the same)
   let svgUid = 0;                               // unique ids inside generated SVG drawings
+  // beta: errors are collected from the very start and sent to the server once it's reachable (see Tele)
+  const ERRQ = []; let onErr = null;
+  const noteErr = (m, st) => onErr ? onErr(m, st) : ERRQ.length < 20 && ERRQ.push([m, st]);
+  addEventListener("error", e => noteErr(String(e.message || e.error || "error"), (e.error && e.error.stack) || (e.filename ? `at ${e.filename}:${e.lineno}:${e.colno}` : "")));
+  addEventListener("unhandledrejection", e => { const r = e.reason; noteErr(String((r && r.message) || r), (r && r.stack) || ""); });
   const PROTO = N + "-r99";                     // board size + rules version: both players must match
   // phones get a flat top-down view: tilted 3D boards make phone browsers (iPhone Safari) run out of memory
   const PHONE = matchMedia("(pointer: coarse)").matches;
@@ -4040,6 +4091,7 @@
   }
   async function playCard(A, key, opts) {
     actionCharge = 0;
+    Tele.card(A === sides.me, key);
     const T = other(A), who = A === sides.me ? "You" : mode === "mp" && oppName ? oppName : "Enemy", name = CARDS[key].name;
     if (isUlt(key)) await ultCinema(A, key);
     if (key === "aoe") {
@@ -4688,7 +4740,7 @@
     const t0 = performance.now();
     const ban = document.createElement("div"); ban.className = "turnbanner barrage"; ban.textContent = "⚠ BOMBARDMENT!";
     document.body.appendChild(ban); setTimeout(() => ban.remove(), 1500);
-    Sound.play("whoosh"); setLog(`💥 BOMBARDMENT! ${n} shells fall on each board`);
+    Sound.play("whoosh"); setLog(`💥 BOMBARDMENT! ${n} shells fall on each board`); Tele.bombardment();
     await wait(900);
     let hits = [0, 0];
     for (let k = 0; k < n; k++) for (let b = 0; b < 2; b++) {
@@ -4723,7 +4775,7 @@
         addShip(sides.bot, size, horiz, at);
       }
     });
-    phase = "battle"; shopQueue = []; seedMatch();
+    phase = "battle"; shopQueue = []; seedMatch(); Tele.start();
     document.body.classList.add("battle-in");
     starterDue = true; setTimeout(starterPack, BANNER_MS + 200);
     document.getElementById("turnbar").style.display = "block";
@@ -4863,6 +4915,7 @@
     document.getElementById("overlay").style.display = "flex";
     Sound.play(win ? "win" : "lose");
     if (mode === "mp") Acct.finish(win, false);
+    Tele.match(win ? "win" : "loss");
   }
 
   // my actions --------------------------------------------------------
@@ -5171,13 +5224,13 @@
         if (o) o.reserved = false;
         const price = o ? offerPrice(o, me) : Infinity;
         if (!o || o.sold || o.key !== it.key || me.gold < price || me.inv.length > handMax(me)) { setLog(`🛒 ${CARDS[it.key].name} could not be delivered — order cancelled`); return; }
-        me.gold -= price; noteBuy(me, it.key); o.sold = true; me.inv.push(it.key); newCard = true;
+        me.gold -= price; noteBuy(me, it.key); o.sold = true; me.inv.push(it.key); newCard = true; Tele.buy(it.key);
         if (mode === "mp") Net.send({ t: "act", a: "shop", cost: price, key: it.key });
         setLog(`🛒 Delivered: ${CARDS[it.key].name}`);
       } else {
         const cost = packPrice(it.p, me);
         if (me.gold < cost || me.inv.length > handMax(me)) { setLog(`🛒 ${it.p.name} could not be delivered — order cancelled`); return; }
-        const keys = rollPack(it.p.rar);
+        const keys = rollPack(it.p.rar); Tele.pack(it.p.rar);
         me.gold -= cost; me.inv.push(...keys); newCard = true;
         if (mode === "mp") Net.send({ t: "act", a: "pack", rar: it.p.rar, cost, keys });
         setLog(`🛒 Delivered ${it.p.name.toLowerCase()}: ${keys.map(k => CARDS[k].name).join(", ")}`);
@@ -5287,7 +5340,7 @@
       renderShop(); return;
     }
     if (phase !== "battle" || whose !== "me" || busy || me.gold < packPrice(p, me) || me.inv.length > handMax(sides.me)) return;
-    const keys = rollPack(p.rar);
+    const keys = rollPack(p.rar); Tele.pack(p.rar);
     const cost = packPrice(p, me);
     me.gold -= cost;
     me.inv.push(...keys); newCard = true;
@@ -5422,7 +5475,7 @@
       renderShop(); return;
     }
     if (phase !== "battle" || whose !== "me" || busy || me.gold < price || !me.unl.has(key) || me.inv.length > handMax(sides.me)) return;
-    me.gold -= price; noteBuy(me, key); o.sold = true;
+    me.gold -= price; noteBuy(me, key); o.sold = true; Tele.buy(key);
     me.inv.push(key); newCard = true;
     if (mode === "mp") Net.send({ t: "act", a: "shop", cost: price, key });
     Sound.play("coin"); setTimeout(() => Sound.play("pick"), 80);
@@ -6069,7 +6122,7 @@
   });
   function nudgeHand() { const p = document.querySelector(".hand"); if (!p) return; p.classList.remove("nudge"); void p.offsetWidth; p.classList.add("nudge"); }
   window.addEventListener("keydown", e => {
-    if (e.target.tagName === "INPUT") return;
+    if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT") return;
     if (e.key.toLowerCase() === "r") { horizontal = !horizontal; refreshHover(); }
     if (e.key === "Escape" && active >= 0 && !busy) { active = -1; moving = null; renderPanel(); refreshHover(); }
   });
@@ -6902,12 +6955,12 @@
     const ACCT_KEY = BOTMODE ? "bs-acct-bot" : "bs-acct";
     try { sess = JSON.parse(localStorage.getItem(ACCT_KEY) || "null"); } catch (e) {}
     const save = () => { try { localStorage.setItem(ACCT_KEY, JSON.stringify(sess)); } catch (e) {} };
-    async function call(path, body, auth) {
+    async function call(path, body, auth, keepalive) {
       const h = { apikey: SUPA_KEY, "Content-Type": "application/json" };
       if (auth) h.Authorization = "Bearer " + sess.access_token;
       const ctl = typeof AbortController === "function" ? new AbortController() : null, to = setTimeout(() => ctl && ctl.abort(), 12000);
       try {
-        const r = await fetch(SUPA_URL.replace(/\/+$/, "") + path, { method: "POST", headers: h, body: JSON.stringify(body || {}), signal: ctl ? ctl.signal : undefined });
+        const r = await fetch(SUPA_URL.replace(/\/+$/, "") + path, { method: "POST", headers: h, body: JSON.stringify(body || {}), signal: ctl ? ctl.signal : undefined, keepalive: !!keepalive });
         const j = await r.json().catch(() => null);
         if (!r.ok) { const e = new Error((j && (j.msg || j.message || j.error_description || j.error)) || "HTTP " + r.status); e.status = r.status; throw e; }
         return j;
@@ -6927,13 +6980,13 @@
         keep(await call("/auth/v1/signup", {}));   // first visit on this device: new guest account
       })().finally(() => { signing = null; }));
     }
-    async function rpc(fn, args) {
+    async function rpc(fn, args, keepalive) {
       await session();
-      try { return await call("/rest/v1/rpc/" + fn, args, true); }
+      try { return await call("/rest/v1/rpc/" + fn, args, true, keepalive); }
       catch (e) {
         if (e.status !== 401) throw e;
         sess.exp = 0; await session();
-        return call("/rest/v1/rpc/" + fn, args, true);
+        return call("/rest/v1/rpc/" + fn, args, true, keepalive);
       }
     }
     function renderWallet() {
@@ -7011,6 +7064,7 @@
     }
     return {
       on, ready, uid,
+      send: (fn, args, keepalive) => on ? rpc(fn, args, keepalive) : Promise.reject(new Error("offline")),
       whenReady: (ms = 5000) => Promise.race([ready, wait(ms).then(() => false)]),
       setName(n) { if (on) rpc("my_profile", { p_name: n }).then(gotProfile).catch(() => {}); },
       online: () => !!prof,
@@ -7048,6 +7102,101 @@
     };
   })();
 
+  // =====================================================================
+  //  BETA: automatic error reports, match stats and the feedback box (server: send_feedback / report_error / record_match)
+  //  Players can only add these records; you read them in the Supabase dashboard.
+  // =====================================================================
+  const BUILD = ((document.querySelector(".buildtag") || {}).textContent || "").trim();
+  const PLATFORM = (() => {
+    const u = navigator.userAgent;
+    const dev = /iPhone|iPad|iPod/.test(u) ? "iPhone/iPad" : /Android/.test(u) ? "Android" : /Electron/.test(u) ? "Desktop app" : /Mac/.test(u) ? "Mac" : /Windows/.test(u) ? "Windows" : /Linux/.test(u) ? "Linux" : "Other";
+    const br = /Edg\//.test(u) ? "Edge" : /Firefox\/|FxiOS/.test(u) ? "Firefox" : /OPR\//.test(u) ? "Opera" : /Chrome\/|CriOS/.test(u) ? "Chrome" : /Safari\//.test(u) ? "Safari" : "";
+    return `${dev} ${br} ${innerWidth}×${innerHeight}`.replace(/  +/g, " ");
+  })();
+  const Tele = (() => {
+    const live = Acct.on && !BOTMODE && !/[?&]notele\b/.test(location.search);
+    const seen = new Set(); let sent = 0;
+    const m = { kind: "bot", played: {}, foe: {}, bought: {}, packs: {}, bomb: 0, t0: 0, done: false };
+    const bump = (o, k) => { if (k) o[k] = (o[k] || 0) + 1; };
+    function sendErr(msg, stack) {
+      msg = String(msg || "").slice(0, 400); stack = String(stack || "").slice(0, 2000);
+      if (!live || !msg) return;
+      // network hiccups and browser-extension noise aren't game bugs
+      if (/^Script error\.?$|ResizeObserver loop|Failed to fetch|NetworkError|Load failed|AbortError|aborted|offline|HTTP \d/i.test(msg) || /-extension:\/\//.test(stack)) return;
+      const key = msg + "|" + (stack.split("\n")[1] || stack.split("\n")[0] || "");
+      if (seen.has(key) || sent >= 15) return;
+      seen.add(key); sent++;
+      Acct.ready.then(ok => ok && Acct.send("report_error", { p_message: msg, p_stack: stack, p_build: BUILD, p_platform: PLATFORM })).catch(() => {});
+    }
+    ERRQ.splice(0).forEach(([a, b]) => sendErr(a, b));
+    onErr = sendErr;
+    return {
+      live,
+      kind(k) { m.kind = k; },
+      start() { Object.assign(m, { played: {}, foe: {}, bought: {}, packs: {}, bomb: 0, t0: performance.now(), done: false }); },
+      card(mine, key) { bump(mine ? m.played : m.foe, key); },
+      buy(key) { bump(m.bought, key); },
+      pack(rar) { bump(m.packs, rar); },
+      bombardment() { m.bomb++; },
+      match(result) {                                 // once per game: win / loss / left
+        if (!live || m.done || !m.t0) return;
+        m.done = true;
+        const kind = mode !== "mp" ? "bot" : rankedGame ? "ranked" : m.kind === "normal" ? "normal" : "private";
+        const p = { build: BUILD, platform: PLATFORM, kind, difficulty: mode === "mp" ? null : botLevel, result,
+          turns: sides.me.turns || 0, seconds: Math.round((performance.now() - m.t0) / 1000),
+          my_sunk: stats.me.sunk, foe_sunk: stats.bot.sunk, my_fired: stats.me.fired, my_hits: stats.me.hits,
+          cards_played: m.played, foe_cards: m.foe, cards_bought: m.bought, packs_bought: m.packs, bombardments: m.bomb };
+        Acct.ready.then(ok => ok && Acct.send("record_match", { p }, result === "left")).catch(() => {});
+      },
+      // what the game looked like when the feedback was written
+      context() {
+        const c = { screen: document.body.classList.contains("in-menu") ? "menu: " + (home.dataset.view || "menuMain").replace(/^menu/, "")
+                          : phase === "battle" || phase === "over" ? "game" : "placing ships" };
+        if (phase === "battle" || phase === "over") Object.assign(c, { mode: mode === "mp" ? (rankedGame ? "ranked" : "online") : "bot " + botLevel,
+          turn: sides.me.turns || 0, whose, my_ships_left: alive(sides.me).length, foe_ships_left: alive(sides.bot).length,
+          hand: sides.me.inv.slice(0, 8), pp: sides.me.pp, gold: sides.me.gold });
+        return c;
+      },
+      feedback: (kind, text) => Acct.send("send_feedback", { p_kind: kind, p_message: text, p_name: myName || null, p_build: BUILD, p_platform: PLATFORM, p_context: Tele.context() }),
+    };
+  })();
+
+  // ---- the feedback box (lobby top bar, Settings, end of game) ----
+  const FB_HINT = { bug: "What happened? What did you expect instead?", balance: "Which card or rule feels too strong or too weak — and why?",
+                    idea: "What would make the game more fun?", other: "Anything on your mind" };
+  let fbKind = "bug";
+  function openFeedback() {
+    const box = document.getElementById("fbBox"), st = document.getElementById("fbStatus"), ta = document.getElementById("fbText");
+    st.textContent = Acct.on ? "" : "Feedback needs an internet connection"; st.className = "m-status";
+    document.getElementById("fbSend").disabled = false;
+    box.classList.add("show"); setTimeout(() => ta.focus(), 50);
+  }
+  function closeFeedback() { document.getElementById("fbBox").classList.remove("show"); }
+  document.querySelectorAll("#fbKinds button").forEach(b => b.onclick = () => {
+    fbKind = b.dataset.k;
+    document.querySelectorAll("#fbKinds button").forEach(x => x.setAttribute("aria-checked", x === b ? "true" : "false"));
+    document.getElementById("fbText").placeholder = FB_HINT[fbKind];
+  });
+  document.getElementById("fbText").addEventListener("input", e => { document.getElementById("fbCount").textContent = `${e.target.value.length} / 1500`; });
+  document.getElementById("fbText").addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Escape") closeFeedback(); });
+  document.getElementById("fbCancel").onclick = closeFeedback;
+  document.getElementById("fbBox").addEventListener("click", e => { if (e.target.id === "fbBox") closeFeedback(); });
+  document.getElementById("fbSend").onclick = async () => {
+    const ta = document.getElementById("fbText"), st = document.getElementById("fbStatus"), btn = document.getElementById("fbSend"), text = ta.value.trim();
+    if (text.length < 3) { st.textContent = "Write a few words first"; st.className = "m-status bad"; ta.focus(); return; }
+    btn.disabled = true; st.className = "m-status"; st.innerHTML = '<span class="dots">Sending</span>';
+    try {
+      await Tele.feedback(fbKind, text);
+      st.textContent = "Sent — thank you! Every message gets read."; st.className = "m-status good";
+      ta.value = ""; document.getElementById("fbCount").textContent = "0 / 1500"; Sound.play("coin");
+      setTimeout(closeFeedback, 1600);
+    } catch (e) {
+      st.textContent = /too much/.test(e.message) ? "That's a lot of feedback at once — try again in a few minutes" : "Couldn't send — check your internet and try again";
+      st.className = "m-status bad"; btn.disabled = false;
+    }
+  };
+  document.querySelectorAll("[data-feedback]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); openFeedback(); }));
+
   let afterName = null;
   // the name is picked once (first visit) and then remembered — change it in Settings or by clicking your name tag
   function askName(next) {
@@ -7079,7 +7228,7 @@
 
   document.querySelector('[data-go="host"]').onclick = () => askName(hostGame);
   async function hostGame() {
-    rankedGame = false; oppRp = null;            // custom games (HOST / JOIN) never touch your rank
+    rankedGame = false; oppRp = null; Tele.kind("private");   // custom games (HOST / JOIN) never touch your rank
     showMenu("menuHost");
     const st = document.getElementById("hostStatus"), codeEl = document.getElementById("hostCode");
     codeEl.textContent = "·····"; st.textContent = "Opening a room…";
@@ -7171,7 +7320,7 @@
     QM.phase = "";
   }
   async function quickMatch(ranked) {
-    QM.ranked = ranked === true;
+    QM.ranked = ranked === true; Tele.kind("normal");
     showMenu("menuQuick");
     document.getElementById("qmTitle").textContent = QM.ranked ? "RANKED MATCH" : "NORMAL MATCH";
     document.getElementById("menuQuick").classList.toggle("ranked", QM.ranked);
@@ -7288,7 +7437,7 @@
     const code = document.getElementById("joinCode").value.trim();
     const st = document.getElementById("joinStatus");
     if (code.length !== 5) { st.textContent = "Room codes have 5 characters"; return; }
-    rankedGame = false; oppRp = null;            // custom games (HOST / JOIN) never touch your rank
+    rankedGame = false; oppRp = null; Tele.kind("private");   // custom games (HOST / JOIN) never touch your rank
     st.innerHTML = '<span class="dots">Connecting</span>';
     try {
       await Acct.whenReady();
@@ -7429,6 +7578,7 @@
   document.getElementById("leaveYes").onclick = () => leaveGame();
   document.getElementById("leaveNo").onclick = () => document.getElementById("leaveBox").classList.remove("show");
   function leaveGame() {
+    if (phase === "battle") Tele.match("left");
     if (mode === "mp") Net.send({ t: "bye" });
     setTimeout(() => location.reload(), 250);
   }

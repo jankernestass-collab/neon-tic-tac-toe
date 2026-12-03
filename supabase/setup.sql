@@ -583,3 +583,175 @@ revoke all on function public.start_match(text, uuid, boolean) from public, anon
 revoke all on function public.mm_search(text, boolean, boolean) from public, anon;
 grant execute on function public.start_match(text, uuid, boolean) to authenticated;
 grant execute on function public.mm_search(text, boolean, boolean) to authenticated;
+
+-- =====================================================================
+--  v100 — BETA: player feedback, automatic error reports, match stats
+--  Players can only ADD rows (through the functions below, with size and
+--  rate limits). Nobody can read them through the game — you read them in
+--  the Supabase dashboard (Table Editor, or the bs_report_* views below).
+-- =====================================================================
+
+create table if not exists public.bs_feedback (
+  id bigserial primary key,
+  created_at timestamptz not null default now(),
+  player uuid,
+  name text,
+  kind text not null,
+  message text not null,
+  build text,
+  platform text,
+  context jsonb,
+  done boolean not null default false          -- tick it in the dashboard once you've dealt with it
+);
+create index if not exists bs_feedback_recent on public.bs_feedback (player, created_at);
+alter table public.bs_feedback enable row level security;
+
+create table if not exists public.bs_errors (
+  id bigserial primary key,
+  sig text not null unique,                     -- same message + place + build = one row with a counter
+  message text not null,
+  stack text,
+  build text,
+  platform text,
+  count integer not null default 1,
+  players integer not null default 1,
+  last_player uuid,
+  first_seen timestamptz not null default now(),
+  last_seen timestamptz not null default now()
+);
+alter table public.bs_errors enable row level security;
+
+create table if not exists public.bs_error_log (   -- who reported what recently (only used for the rate limit)
+  player uuid not null,
+  at timestamptz not null default now()
+);
+create index if not exists bs_error_log_recent on public.bs_error_log (player, at);
+alter table public.bs_error_log enable row level security;
+
+create table if not exists public.bs_match_stats (
+  id bigserial primary key,
+  created_at timestamptz not null default now(),
+  player uuid,
+  build text,
+  platform text,
+  kind text,                -- bot / private / normal / ranked
+  difficulty text,          -- bot games: easy / medium / hard
+  result text,              -- win / loss / left
+  turns integer,
+  seconds integer,
+  my_sunk integer, foe_sunk integer,
+  my_fired integer, my_hits integer,
+  cards_played jsonb,       -- {"nuke": 2, "scan": 1, ...}
+  foe_cards jsonb,
+  cards_bought jsonb,
+  packs_bought jsonb,
+  bombardments integer
+);
+create index if not exists bs_match_stats_recent on public.bs_match_stats (player, created_at);
+alter table public.bs_match_stats enable row level security;
+
+-- keep a json object small and made only of "name": number pairs
+create or replace function public.bs_count_map(j jsonb) returns jsonb language sql immutable as $$
+  select coalesce((select jsonb_object_agg(left(k, 24), least(greatest(coalesce((v #>> '{}')::numeric, 0), 0), 999)::int)
+                   from (select key k, value v from jsonb_each(case when jsonb_typeof(j) = 'object' then j else '{}'::jsonb end)
+                         where jsonb_typeof(value) = 'number' limit 80) x), '{}'::jsonb)
+$$;
+
+create or replace function public.send_feedback(p_kind text, p_message text, p_name text default null,
+  p_build text default null, p_platform text default null, p_context jsonb default null)
+returns json language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); msg text := btrim(coalesce(p_message, ''));
+begin
+  if me is null then raise exception 'not signed in'; end if;
+  if length(msg) < 3 then raise exception 'feedback is empty'; end if;
+  if (select count(*) from bs_feedback where player = me and created_at > now() - interval '10 minutes') >= 8 then
+    raise exception 'too much feedback at once — try again in a few minutes';
+  end if;
+  insert into bs_feedback (player, name, kind, message, build, platform, context)
+  values (me, left(p_name, 20),
+          case when p_kind in ('bug', 'balance', 'idea', 'other') then p_kind else 'other' end,
+          left(msg, 1500), left(p_build, 20), left(p_platform, 60),
+          case when pg_column_size(p_context) < 6000 then p_context else null end);
+  return json_build_object('ok', true);
+end $$;
+
+create or replace function public.report_error(p_message text, p_stack text default null,
+  p_build text default null, p_platform text default null)
+returns void language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); m text := left(btrim(coalesce(p_message, '')), 400); st text := left(coalesce(p_stack, ''), 2000);
+        s text; prev uuid;
+begin
+  if me is null or length(m) = 0 then return; end if;
+  if (select count(*) from bs_error_log where player = me and at > now() - interval '10 minutes') >= 25 then return; end if;
+  insert into bs_error_log (player) values (me);
+  delete from bs_error_log where at < now() - interval '1 day';
+  -- the signature ignores line/column numbers so one bug stays one row
+  s := md5(m || '|' || regexp_replace(split_part(st, E'\n', 1) || split_part(st, E'\n', 2), ':[0-9]+', '', 'g') || '|' || coalesce(left(p_build, 20), ''));
+  select last_player into prev from bs_errors where sig = s for update;
+  if found then
+    update bs_errors set count = count + 1, last_seen = now(), last_player = me,
+      players = players + case when prev is distinct from me then 1 else 0 end where sig = s;
+  else
+    insert into bs_errors (sig, message, stack, build, platform, last_player)
+    values (s, m, st, left(p_build, 20), left(p_platform, 60), me);
+  end if;
+end $$;
+
+create or replace function public.record_match(p jsonb)
+returns void language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid();
+begin
+  if me is null or jsonb_typeof(p) <> 'object' then return; end if;
+  if (select count(*) from bs_match_stats where player = me and created_at > now() - interval '10 minutes') >= 12 then return; end if;
+  insert into bs_match_stats (player, build, platform, kind, difficulty, result, turns, seconds, my_sunk, foe_sunk, my_fired, my_hits,
+                              cards_played, foe_cards, cards_bought, packs_bought, bombardments)
+  values (me, left(p->>'build', 20), left(p->>'platform', 60),
+    case when p->>'kind' in ('bot', 'private', 'normal', 'ranked') then p->>'kind' end,
+    case when p->>'difficulty' in ('easy', 'medium', 'hard') then p->>'difficulty' end,
+    case when p->>'result' in ('win', 'loss', 'left') then p->>'result' end,
+    least(greatest(coalesce((p->>'turns')::numeric, 0), 0), 10000)::int,
+    least(greatest(coalesce((p->>'seconds')::numeric, 0), 0), 86400)::int,
+    least(greatest(coalesce((p->>'my_sunk')::numeric, 0), 0), 100)::int,
+    least(greatest(coalesce((p->>'foe_sunk')::numeric, 0), 0), 100)::int,
+    least(greatest(coalesce((p->>'my_fired')::numeric, 0), 0), 100000)::int,
+    least(greatest(coalesce((p->>'my_hits')::numeric, 0), 0), 100000)::int,
+    bs_count_map(p->'cards_played'), bs_count_map(p->'foe_cards'), bs_count_map(p->'cards_bought'), bs_count_map(p->'packs_bought'),
+    least(greatest(coalesce((p->>'bombardments')::numeric, 0), 0), 1000)::int);
+exception when others then return;          -- a broken stats row must never bother the player
+end $$;
+
+revoke all on table public.bs_feedback, public.bs_errors, public.bs_error_log, public.bs_match_stats from public, anon, authenticated;
+revoke all on function public.bs_count_map(jsonb) from public, anon, authenticated;
+revoke all on function public.send_feedback(text, text, text, text, text, jsonb) from public, anon;
+revoke all on function public.report_error(text, text, text, text) from public, anon;
+revoke all on function public.record_match(jsonb) from public, anon;
+grant execute on function public.send_feedback(text, text, text, text, text, jsonb) to authenticated;
+grant execute on function public.report_error(text, text, text, text) to authenticated;
+grant execute on function public.record_match(jsonb) to authenticated;
+
+-- ---------- reading the results (dashboard only) ----------
+create or replace view public.bs_report_feedback with (security_invoker = true) as
+  select created_at, kind, name, message, build, platform, context, done, id
+  from bs_feedback order by done, created_at desc;
+
+create or replace view public.bs_report_errors with (security_invoker = true) as
+  select count, players, message, build, platform, last_seen, first_seen, stack
+  from bs_errors order by last_seen desc;
+
+create or replace view public.bs_report_games with (security_invoker = true) as
+  select kind, coalesce(difficulty, '') as difficulty, build, count(*) as games,
+    round(100.0 * count(*) filter (where result = 'win') / nullif(count(*) filter (where result in ('win', 'loss')), 0), 1) as win_pct,
+    count(*) filter (where result = 'left') as left_early,
+    round(avg(turns), 1) as avg_turns, round(avg(seconds) / 60.0, 1) as avg_minutes,
+    round(avg(bombardments), 1) as avg_bombardments
+  from bs_match_stats group by 1, 2, 3 order by build desc, games desc;
+
+-- how often each card is played, and how often the player who played it won that game
+create or replace view public.bs_report_cards with (security_invoker = true) as
+  select c.key as card, count(*) as games_played_in, sum(c.value::int) as times_played,
+    round(100.0 * count(*) filter (where m.result = 'win') / nullif(count(*) filter (where m.result in ('win', 'loss')), 0), 1) as win_pct_when_played,
+    (select sum((b.value)::int) from bs_match_stats m2, jsonb_each_text(m2.cards_bought) b where b.key = c.key) as times_bought
+  from bs_match_stats m, jsonb_each_text(m.cards_played) c
+  group by c.key order by games_played_in desc;
+
+revoke all on public.bs_report_feedback, public.bs_report_errors, public.bs_report_games, public.bs_report_cards from public, anon, authenticated;
