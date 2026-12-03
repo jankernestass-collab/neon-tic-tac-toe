@@ -2343,7 +2343,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 92</div>
+  <div class="buildtag">build 93</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -2512,7 +2512,7 @@
 
 <script>
   const N = 40;                                 // board is N × N squares (both players must have the same)
-  const PROTO = N + "-r92";                     // board size + rules version: both players must match
+  const PROTO = N + "-r93";                     // board size + rules version: both players must match
   // phones get a flat top-down view: tilted 3D boards make phone browsers (iPhone Safari) run out of memory
   const PHONE = matchMedia("(pointer: coarse)").matches;
   let flatView = false;                         // Settings → Flat view
@@ -3191,6 +3191,14 @@
     sd.ships.push(ship);
     return ship;
   }
+  // a ship sails away: the squares it leaves become normal water again (no hit marks, can be shot again), on both screens
+  function vacate(sd, ship) {
+    ship.cells.forEach(j => {
+      if (sd.marks[j] && (sd.marks[j].kind === "hit" || sd.marks[j].kind === "detect")) setMark(sd, j, null);
+      if (sd.firedAt) sd.firedAt.delete(j);
+      if (sd === sides.me) { botMem.hits.delete(j); botMem.shot.delete(j); botMem.detected.delete(j); }
+    });
+  }
   function relocate(sd, ship, horiz, at) {
     ship.cells.forEach(j => sd.grid[j] = -1);
     ship.horiz = horiz; ship.at = at;
@@ -3736,10 +3744,8 @@
     }
     if (key === "move") {
       const ship = opts.ship;
-      if (A === sides.me) {
-        fxSplash(A, ship.cells[0]); Sound.play("splash");
-        ship.cells.forEach(j => { if (A.marks[j] && A.marks[j].kind === "hit") setMark(A, j, null); });
-      }
+      if (A === sides.me) { fxSplash(A, ship.cells[0]); Sound.play("splash"); }
+      vacate(A, ship);
       relocate(A, ship, opts.horiz, opts.at);
       if (A === sides.me) {
         drawModel(A, ship);
@@ -4069,11 +4075,7 @@
         if (!dest) continue;
         moved++;
         fxSplash(A, ship.cells[Math.floor(ship.cells.length / 2)]);
-        ship.cells.forEach(j => {
-          if (A === sides.me) { botMem.detected.delete(j); if (A.marks[j] && A.marks[j].kind === "hit") setMark(A, j, "miss"); }
-          else if (A.marks[j] && A.marks[j].kind === "detect") setMark(A, j, null);
-          else if (A.marks[j] && A.marks[j].kind === "hit") setMark(A, j, "miss");
-        });
+        vacate(A, ship);
         relocate(A, ship, dest[0], dest[1]);
         if (A === sides.me) {
           drawModel(A, ship);
