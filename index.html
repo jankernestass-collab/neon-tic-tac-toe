@@ -1614,6 +1614,21 @@
   }
 
   /* ---- v52: phones — much cheaper boards to redraw while zooming / moving ---- */
+  /* ---- v94: 👁 revealed badge on your ships + ship hover card ---- */
+  .seenbadge { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; display: grid; place-items: center; z-index: 5;
+    font-size: 28px; border-width: 2px !important; border-radius: 50%; background: #2a0d0dee; border: 1px solid #ff8a6b; box-shadow: 0 0 10px #ff5a3c99; animation: seenBob 2.2s ease-in-out infinite; }
+  .shipmodel.vertical .seenbadge { rotate: -90deg; }
+  @keyframes seenBob { 50% { box-shadow: 0 0 18px #ff5a3ccc; scale: 1.12; } }
+  .shiptip { position: fixed; z-index: 60; pointer-events: none; min-width: 190px; max-width: 220px; padding: 8px 10px; border-radius: 10px;
+    background: linear-gradient(180deg, #0c2f5af5, #04162cf7); border: 1px solid #7fd8ff88; box-shadow: 0 8px 22px #000a; color: #dff6ff;
+    font: .74rem "Segoe UI", sans-serif; opacity: 0; transform: translateY(4px); transition: opacity .12s, transform .12s; }
+  .shiptip.show { opacity: 1; transform: none; }
+  .shiptip .st-head { font: .72rem "Black Ops One", sans-serif; letter-spacing: 2px; color: #9fe6ff; margin-bottom: 5px; }
+  .shiptip .st-row { display: grid; grid-template-columns: 20px auto; column-gap: 6px; align-items: center; padding: 3px 0; border-top: 1px solid #ffffff12; }
+  .shiptip .st-row span { grid-row: span 2; font-size: 1rem; text-align: center; }
+  .shiptip .st-row small { opacity: .75; } .shiptip .st-row.dim { opacity: .65; } .shiptip .st-row.dim span { grid-row: auto; }
+  .shiptip .st-row.seen b { color: #ff9a7a; }
+
   /* ---- v91: Power Points + END TURN ---- */
   .ppbar { position: absolute; right: calc(50% + 100px); top: -46px; white-space: nowrap; display: none; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; border-radius: 12px;
     background: linear-gradient(180deg, #0c2f5aee, #04162cf0); border: 1px solid #7fd8ff88; box-shadow: 0 6px 16px #0008, inset 0 1px 0 #ffffff22; }
@@ -2236,7 +2251,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 93</div>
+  <div class="buildtag">build 94</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -2405,7 +2420,7 @@
 
 <script>
   const N = 40;                                 // board is N × N squares (both players must have the same)
-  const PROTO = N + "-r93";                     // board size + rules version: both players must match
+  const PROTO = N + "-r94";                     // board size + rules version: both players must match
   // phones get a flat top-down view: tilted 3D boards make phone browsers (iPhone Safari) run out of memory
   const PHONE = matchMedia("(pointer: coarse)").matches;
   let flatView = false;                         // Settings → Flat view
@@ -2659,11 +2674,11 @@
   // ---- ULTIMATE cards: forged from the 5 cards of a blueprint. They can't be bought, stolen or sold ----
   const ULT = {
     orbital:  { name: "Orbital Laser", icon: "🔆", type: "attack",  target: "enemy", desc: "Burns 3 whole rows and 3 whole columns through one square",
-                recipe: ["volley", "broadside", "torpedo", "airstrike", "recon"] },
+                recipe: ["volley", "airstrike", "homing", "barrage", "carpet"] },
     tempest:  { name: "Tempest",       icon: "🌪️", type: "attack",  target: "none",  desc: "8 storms hit random 4×4 areas of the enemy zone",
-                recipe: ["net", "depth", "gamble", "cluster", "aoe"] },
+                recipe: ["gamble", "cluster", "aoe", "mines", "kraken"] },
     mutiny:   { name: "Mutiny",        icon: "⚔️", type: "tactic",  target: "none",  desc: "Take ALL of the enemy's cards and gold, and drain their charges",
-                recipe: ["pickpocket", "stealam", "jammer", "cardthief", "heist"] },
+                recipe: ["pickpocket", "jammer", "cardthief", "stealpro", "heist"] },
   };
   Object.entries(ULT).forEach(([k, u]) => { CARDS[k] = { name: u.name, icon: u.icon, type: u.type, desc: u.desc, target: u.target }; });
   const isUlt = k => !!ULT[k];
@@ -2773,7 +2788,7 @@
       case "kraken": return `${v} random 2×2 grabs — at least one lands on a ship`;
       case "shield": return `Protect a ${sq(v)} area of your zone for 2 enemy turns`;
       case "mines": return `Hide mines in a ${sq(v)} area of your zone — each enemy hit on one costs them 20 gold`;
-      case "armor": return `One of your ships ignores the next ${v} hits`;
+      case "armor": return `One of your ships ignores the next ${v} hits (one per ship)`;
       case "flare": return v === 1 ? "Reveal one whole hidden enemy ship" : `Reveal ${v} whole hidden enemy ships`;
       case "satellite": return `Scan ${v} random 3×3 spots — ships inside them get revealed`;
       case "plunder": return `Get ${v} gold right away`;
@@ -2789,7 +2804,7 @@
       case "net": return `Blast a ${v}×${v} area`;
       case "firecracker": return `${v} random hits anywhere on the enemy zone`;
       case "spyglass": return `Reveal enemy ships in a ${v}×${v} area`;
-      case "sandbags": return `One of your ships ignores the next hit`;
+      case "sandbags": return `One of your ships ignores the next hit (one per ship)`;
       case "cardthief": return v === 1 ? "Steal a random card from the enemy's hand" : `Steal ${v} random cards from the enemy's hand`;
       case "jammer": return v === 1 ? "Destroy a random card in the enemy's hand" : `Destroy ${v} random cards in the enemy's hand`;
       case "rocket": return `Blast a ${sq(v)} area — but 13% chance it misfires onto your own fleet`;
@@ -3241,7 +3256,49 @@
     }
     return html;
   }
+  // 👁 above your ships the enemy has found (scanned or hit), so you know what they can see
+  function renderShipBadges() {
+    const seen = new Set(revealedShips(sides.me));
+    sides.me.ships.forEach(sh => {
+      if (!sh.model) return;
+      let b = sh.model.querySelector(".seenbadge");
+      const on = seen.has(sh) && !sh.sunk;
+      if (on && !b) { b = document.createElement("div"); b.className = "seenbadge"; b.textContent = "👁"; sh.model.appendChild(b); }
+      else if (!on && b) b.remove();
+    });
+  }
+  const shipTip = document.createElement("div"); shipTip.className = "shiptip"; document.body.appendChild(shipTip);
+  function shipTipHTML(sh) {
+    const dv = sh.def || {}, rows = [];
+    if (dv.sandbags > 0) rows.push(`<div class="st-row"><span>${CARDS.sandbags.icon}</span><b>Sandbags</b><small>blocks the next hit</small></div>`);
+    if (dv.armor > 0) rows.push(`<div class="st-row"><span>${CARDS.armor.icon}</span><b>Armor Plating</b><small>blocks ${dv.armor} more hit${dv.armor > 1 ? "s" : ""}</small></div>`);
+    if (!rows.length) rows.push(`<div class="st-row dim"><span>🛡️</span><small>No defense cards</small></div>`);
+    const seen = revealedShips(sides.me).includes(sh);
+    return `<div class="st-head">${sh.decoy ? "DECOY SHIP" : "SHIP"} · ${sh.size} square${sh.size > 1 ? "s" : ""}${sh.hits.size ? ` · ${sh.hits.size} hit${sh.hits.size > 1 ? "s" : ""}` : ""}</div>` +
+      rows.join("") + (seen ? `<div class="st-row seen"><span>👁</span><b>Revealed</b><small>the enemy knows where it is</small></div>` : "");
+  }
+  function showShipTip(sh, x, y) {
+    if (!sh) { shipTip.classList.remove("show"); return; }
+    shipTip.innerHTML = shipTipHTML(sh);
+    shipTip.style.left = Math.min(innerWidth - 230, x + 16) + "px"; shipTip.style.top = Math.max(8, y - 20) + "px";
+    shipTip.classList.add("show");
+  }
+  document.addEventListener("mousemove", e => {
+    if (document.body.classList.contains("touch")) return;
+    const c = phase === "battle" && e.target.closest && e.target.closest("#zone1 .cell");
+    const sh = c ? shipAt(sides.me, +c.dataset.i) : null;
+    showShipTip(sh && !sh.sunk ? sh : null, e.clientX, e.clientY);
+  });
+  let tipTimer = 0;
+  document.getElementById("zone1").addEventListener("click", e => {          // phones: tap your ship to see it
+    if (!document.body.classList.contains("touch") || phase !== "battle" || active >= 0) return;
+    const c = e.target.closest(".cell"), sh = c ? shipAt(sides.me, +c.dataset.i) : null;
+    if (!sh || sh.sunk) return;
+    showShipTip(sh, e.clientX, e.clientY); clearTimeout(tipTimer); tipTimer = setTimeout(() => showShipTip(null), 2600);
+  });
+
   function renderFleet(justSunk) {
+    renderShipBadges();
     const el = document.getElementById("fleet"), mine = document.getElementById("myfleet");
     el.innerHTML = fleetPanelHTML(sides.bot, mode === "mp" && oppName ? (Look.opp ? lookOf("icon", Look.opp.icon).e + " " : "") + oppName.toUpperCase() + "'S FLEET" : "ENEMY FLEET", "their", typeof enemyPlayed !== "undefined" ? enemyPlayed : [], justSunk);
     mine.innerHTML = fleetPanelHTML(sides.me, "YOUR FLEET", "your", myPlayed, justSunk);
@@ -3338,9 +3395,10 @@
       return "miss";
     }
     const seg = ship.cells.indexOf(j);
-    if (ship.armor > 0 && !ship.hits.has(seg)) {             // armor plating soaks the hit
-      ship.armor--;
-      if (!ship.armor && ship.model) ship.model.classList.remove("armored");
+    const dv = ship.def || {};
+    if ((dv.sandbags > 0 || dv.armor > 0) && !ship.hits.has(seg)) {   // Sandbags, then Armor Plating, soak the hit
+      if (dv.sandbags > 0) dv.sandbags--; else dv.armor--;
+      if (!dv.sandbags && !dv.armor && ship.model) ship.model.classList.remove("armored");
       const [x, y] = center(j); fx(T, "ring blocked", x, y, 700);
       if (T === sides.me) botMem.shot.delete(j);
       return "blocked";
@@ -3384,6 +3442,7 @@
   // a ship can only move onto free squares the enemy hasn't shot at
   const shotAt = (sd, j) => !!(sd.firedAt && sd.firedAt.has(j));     // fired at (same on both screens, unlike the marks you see)
   const isRevealed = (sd, j) => sd === sides.me ? botMem.detected.has(j) : !!(sd.marks[j] && sd.marks[j].kind === "detect");
+  const hasDef = (ship, key) => !!(ship.def && ship.def[key] > 0);
   const revealedShips = sd => alive(sd).filter(sh => sh.hits.size > 0 || sh.cells.some(j => isRevealed(sd, j)));
   const canMoveTo = (sd, ship, list) => fits(sd, list, ship.id) && list.every(j => ship.cells.includes(j) || !shotAt(sd, j));
 
@@ -3391,7 +3450,8 @@
   function canUse(sd, key) {
     if (cardCost(key) > (sd.pp || 0)) return false;     // not enough Power Points
     if (ultWait(sd, key)) return false;                 // a freshly forged Ultimate is still charging up
-    if (key === "move" || key === "armor" || key === "sandbags") return alive(sd).length > 0;
+    if (key === "armor" || key === "sandbags") return alive(sd).some(sh => !hasDef(sh, key));
+    if (key === "move") return alive(sd).length > 0;
     if (key === "repair") return alive(sd).some(s => s.hits.size > 0);
     return true;
   }
@@ -3935,9 +3995,9 @@
       await wait(500);
       return `${who}: ${name} — ${A === sides.me ? "a fake ship is in the water" : "something moved in the water…"}`;
     }
-    if (key === "armor" || key === "sandbags") {
+    if (key === "armor" || key === "sandbags") {             // one of each defense per ship (it doesn't stack)
       const ship = opts.ship;
-      ship.armor = (ship.armor || 0) + val(A, key);
+      (ship.def || (ship.def = {}))[key] = val(A, key);
       if (A === sides.me && ship.model) ship.model.classList.add("armored");
       Sound.play("upgrade");
       await wait(500);
@@ -4084,6 +4144,8 @@
     if (whose === "me" && ms <= 0 && !busy) timeUp();
   }
   setInterval(tickClock, 200);
+  // safety net: if both players are ready, the battle must start (a missed check can never leave a screen stuck in placement)
+  setInterval(() => { if (mode === "mp" && phase === "place" && mp.myReady && mp.oppReady) maybeStartMP(); }, 500);
   function timeUp() {
     turnDeadline = 0;
     const popup = document.getElementById("popup");
@@ -4103,6 +4165,7 @@
   }
 
   function startBattle(oppFleet) {
+    if (phase !== "place") return;                 // the battle starts once, whatever order the "ready" messages arrive in
     if (oppFleet) oppFleet.forEach(([size, horiz, at]) => addShip(sides.bot, size, !!horiz, at));   // multiplayer: the opponent's real fleet (never drawn)
     else FLEET_DEF.forEach(([size, count]) => {
       for (let k = 0; k < count; k++) {
@@ -4175,6 +4238,7 @@
     sd.ppMax = Math.min(PP_MAX, (sd.ppMax || 0) + 1);
     sd.pp = sd.ppMax + leftPP;
     sd.shotsLeft = 1;                                                    // one free basic shot per turn
+    renderShipBadges();
     if (!sd.offers || sd.turns % RESTOCK_TURNS === 1) rollOffers(sd);   // the shop restocks every 2 turns
     sd.rerolls = 0;                                                      // reroll price goes back to 10 each turn
     const oc = val(sd, "overcharge");
@@ -4820,7 +4884,7 @@
       const key = A.inv.splice(idx, 1)[0];
       spendPP(A, key); renderFleet();
       await showEnemyCard(key);
-      setLog(await playCard(A, key, opts));
+      setLog(await playCard(A, key, opts)); renderShipBadges();
       if (checkOver()) return;
       await wait(600);
     }
@@ -4828,7 +4892,7 @@
     while (A.shotsLeft > 0) {
       A.shotsLeft--;
       const t = Math.random() < smart ? botTarget() : -1;
-      setLog(await shoot(A, t >= 0 ? t : randomUnshot()));
+      setLog(await shoot(A, t >= 0 ? t : randomUnshot())); renderShipBadges();
       if (checkOver()) return;
       await wait(500);
     }
@@ -4865,8 +4929,10 @@
     else if (hot < 0 && pick("torpedo") >= 0) { idx = pick("torpedo"); opts = { at: rand(N * N) }; }
     else if (hot < 0 && pick("aoe") >= 0) { idx = pick("aoe"); opts = { at: clampCenter(randomUnshot(), val(A, "aoe")) }; }
     else if (hot < 0 && pick("cluster") >= 0) { idx = pick("cluster"); opts = { at: clampCenter(randomUnshot(), clusterArea(A)) }; }
-    if (idx < 0 && damagedAny && pick("armor") >= 0) { idx = pick("armor"); opts = { ship: damagedAny }; }
-    if (idx < 0 && damagedAny && pick("sandbags") >= 0) { idx = pick("sandbags"); opts = { ship: damagedAny }; }
+    for (const dk of ["armor", "sandbags"]) {                  // protect a damaged ship that doesn't have this defense yet
+      const target = idx < 0 && pick(dk) >= 0 ? alive(A).find(sh => sh.hits.size > 0 && !hasDef(sh, dk)) : null;
+      if (target) { idx = pick(dk); opts = { ship: target }; }
+    }
     if (idx < 0 && hot >= 0 && pick("volley") >= 0) { idx = pick("volley"); opts = { at: hot, horiz: Math.random() < 0.5 }; }
     if (idx < 0 && hot >= 0 && pick("net") >= 0) { idx = pick("net"); opts = { at: hot }; }
     if (idx < 0 && hot < 0 && pick("spyglass") >= 0) { idx = pick("spyglass"); opts = { at: clampCenter(randomUnshot(), 3) }; }
@@ -5232,7 +5298,7 @@
         if (ship && !ship.sunk) { picked = ship; ship.model.classList.add("pick"); }
       }
       if (key === "shield" || key === "mines") area(i, val(me, key)).forEach(j => mark(me, j, "aim-scan"));
-      if (key === "armor" || key === "sandbags") { const ship = shipAt(me, i); if (ship && !ship.sunk && !ship.decoy) { picked = ship; ship.model.classList.add("pick"); } }
+      if (key === "armor" || key === "sandbags") { const ship = shipAt(me, i); if (ship && !ship.sunk && !ship.decoy && !hasDef(ship, key)) { picked = ship; ship.model.classList.add("pick"); } }
       if (key === "decoy") { const list = footprint(3, horizontal, i); const ok = !!list && fits(me, list); (list || [i]).forEach(j => mark(me, j, ok ? "ok" : "bad")); if (list) showGhost(3, horizontal, i, ok); }
     }
   }
@@ -5316,7 +5382,10 @@
       myCard(active, { at: i });
     } else if ((key === "armor" || key === "sandbags") && onZone === "zone1") {
       const ship = shipAt(me, i);
-      if (ship && !ship.sunk && !ship.decoy) myCard(active, { ship });
+      if (ship && !ship.sunk && !ship.decoy) {
+        if (hasDef(ship, key)) { setLog(`This ship already has ${CARDS[key].name} — one of each defense per ship`); Sound.play("deny"); return; }
+        myCard(active, { ship });
+      }
     } else if (key === "decoy" && onZone === "zone1") {
       const list = footprint(3, horizontal, i);
       if (list && fits(me, list)) myCard(active, { horiz: horizontal, at: i });
@@ -6002,7 +6071,7 @@
       goPlacement();
     }
     else if (m.t === "welcome" && !Net.state.isHost) { oppIsBot = !!m.bot; oppRp = Number.isFinite(m.rp) ? m.rp : null; oppName = cleanName(m.name); Look.opp = cleanLook(m.look); applyLook(); Acct.pair(m.match, m.uid); goPlacement(); }
-    else if (m.t === "ready") { mp.oppReady = true; mp.oppFleet = m.fleet; renderPanel(); maybeStartMP(); }
+    else if (m.t === "ready") { if (mp.oppReady) return; mp.oppReady = true; mp.oppFleet = m.fleet; maybeStartMP(); renderPanel(); }
     else if (m.t === "bye") opponentLeft();
     else if (m.t === "aim") showFoeAim(m.j, typeof m.k === "string" ? m.k : null);
     else if (m.t === "act") mp.queue = mp.queue.then(() => replay(m)).catch(e => console.error(e));
@@ -6031,7 +6100,7 @@
     if (mp.myReady || sides.me.ships.length < FLEET_TOTAL) return;
     mp.myReady = true;
     Net.send({ t: "ready", fleet: sides.me.ships.map(sh => [sh.size, sh.horiz ? 1 : 0, sh.at]) });
-    renderPanel(); maybeStartMP();
+    maybeStartMP(); renderPanel();
   }
   function maybeStartMP() { if (mp.myReady && mp.oppReady && phase === "place") { startBattle(mp.oppFleet); if (!BOTMODE && !oppIsBot) Acct.startMatch(rankedGame); if (rankedGame) setLog(`🏆 Ranked match vs ${foeName()}${oppRp !== null ? " (" + rankOf(oppRp).label + ")" : ""}`); } }
 
@@ -6052,13 +6121,13 @@
       { const i = B.inv.indexOf(m.key); if (i >= 0) B.inv.splice(i, 1); }
       spendPP(B, m.key); renderFleet();
       await showEnemyCard(m.key);
-      setLog(await playSeeded(B, m.key, deserOpts(m.opts || {}, B), m.seed));
+      setLog(await playSeeded(B, m.key, deserOpts(m.opts || {}, B), m.seed)); renderShipBadges();
       checkOver();
       return;
     }
     if (m.a === "shot") {
       B.shotsLeft = Math.max(0, (B.shotsLeft || 0) - 1);
-      setLog(await shoot(B, m.j));
+      setLog(await shoot(B, m.j)); renderShipBadges();
       checkOver();
       return;
     }
