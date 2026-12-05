@@ -2184,6 +2184,9 @@
 
   /* ---- v57: Android — don't keep the boards as one huge GPU picture (it ran out of memory and parts went missing) ---- */
   body.android #world, body.android.pinching #world { will-change: auto !important; }
+  /* v103: …but while you pinch or slide, keep just the two boards as ready pictures: about 5× less redrawing per frame.
+     Only during the move, so memory stays low the rest of the time and the boards redraw sharp when you let go */
+  body.android.pinching .zone { will-change: transform; }
 
   /* ---- v73: anti-flicker ----
      1) don't keep the whole battlefield / the huge sea as fixed giant GPU pictures (weaker graphics cards ran out of memory and blinked)
@@ -2523,7 +2526,7 @@
   }
   /* in-game settings use the same plate; it is a block there, so space the rows by hand */
   .gameset .menu > * + * { margin-top: 10px; }
-  .gameset .menu .mbtn.small { display: flex; width: 100%; }
+  .gameset .menu .mbtn.small, .gameset .menu .mbtn { display: flex; width: 100%; box-sizing: border-box; }
 
 
   /* ---- v100: feedback box ---- */
@@ -2577,6 +2580,31 @@
   @media (max-height: 520px) and (max-width: 620px) {
     body.touch .panel.handmode { left: calc(50% - 16px) !important; transform: translateX(-50%) scale(.35) !important; }
   }
+
+  /* ---- v103: phone lobby bar fits every phone width ---- */
+  @media (max-height: 520px) {
+    body.touch.in-menu #soundbtn { left: calc(8px + env(safe-area-inset-left, 0px)) !important; z-index: 60 !important; opacity: 1 !important; pointer-events: auto !important; }
+    body.touch.in-menu .fsbtn { left: calc(40px + env(safe-area-inset-left, 0px)) !important; }
+    body.touch #home .lobbybar { padding: 0 calc(8px + env(safe-area-inset-right, 0px)) 0 calc(76px + env(safe-area-inset-left, 0px)); gap: 6px; }
+    body.touch #home .lb-play { padding: 6px 24px; font-size: .78rem; letter-spacing: 2px; }
+    body.touch #home .lb-tab { padding: 0 7px; font-size: .66rem; letter-spacing: 1.5px; }
+    body.touch #home .lb-tab::after { left: 7px; right: 7px; }
+    body.touch #home .lb-right { gap: 6px; margin-right: 0; }
+    body.touch #home .lobbybar .wallet { padding: 3px 8px; }
+  }
+  @media (max-height: 520px) and (max-width: 620px) {
+    body.touch #home .lb-play { padding: 6px 20px; letter-spacing: 1px; }
+    body.touch #home .lb-tab { padding: 0 5px; font-size: .6rem; letter-spacing: 1px; }
+    body.touch #home .lb-tab::after { left: 5px; right: 5px; }
+  }
+
+  /* the in-game shop covers the corner buttons instead of having them float on top (the gear still closes in-game settings) */
+  body:not(.in-menu):has(#shop.show) :is(.gearbtn, .fsbtn, .soundbtn, .menubtn, .viewreset) { visibility: hidden; }
+  /* in-game settings on short screens: same size as the lobby's settings */
+  .gameset .menu { zoom: var(--gsz, 1); max-height: calc(100vh / var(--gsz, 1) - 24px); overflow-y: auto; }
+  @media (max-height: 820px) { .gameset .menu { --gsz: .82; } }
+  @media (max-height: 680px) { .gameset .menu { --gsz: .68; } }
+  @media (max-height: 420px) { .gameset .menu { --gsz: .56; } .gameset .menu > * + * { margin-top: 6px; } }
 </style>
 </head>
 <body>
@@ -2647,7 +2675,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 102</div>
+  <div class="buildtag">build 103</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -7682,7 +7710,7 @@
   fitCamera = function () { worldW = 0; boardsHalf = null; fit0.apply(this, arguments); baseZoom = zoom; home = { x: cam.x, y: cam.y }; };
 
   const inGame = () => !document.body.classList.contains("in-menu") && (phase === "place" || phase === "battle");
-  const blocked = t => t.closest(".panel, .charges, .overlay, .popup, .soundbtn, .fleetpanel, .upgrades, .passives, .home, .menubtn, .leavebox, .shop, .touchbar, .tb, .packopen, .fstip, .ultpanel, .bpov");
+  const blocked = t => t.closest(".panel, .endturn, .ppbar, .charges, .overlay, .popup, .soundbtn, .fleetpanel, .upgrades, .passives, .home, .menubtn, .leavebox, .shop, .touchbar, .tb, .packopen, .fstip, .ultpanel, .bpov");
 
   // ---- aiming with one finger, pinch/pan with two ----
   let pinch = null, aimTouch = false, tapStart = null, aimedBefore = -1, pan = null, aimQ = null;
