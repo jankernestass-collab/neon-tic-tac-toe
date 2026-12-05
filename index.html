@@ -2179,7 +2179,7 @@
   }
 
   /* ---- v54: phones — boards without 5,000 square elements ---- */
-  .zone.lazygrid { display: block; width: 1949px; height: 1949px; box-sizing: content-box; }
+  .zone.lazygrid { display: block; box-sizing: content-box; }            /* width/height set from N in the script */
   .cell.lazy { position: absolute; width: 38px; height: 38px; pointer-events: none; z-index: 1; }
 
   /* ---- v57: Android — don't keep the boards as one huge GPU picture (it ran out of memory and parts went missing) ---- */
@@ -2647,7 +2647,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 101</div>
+  <div class="buildtag">build 102</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -2964,7 +2964,7 @@
   ["zone1", "zone2"].forEach(id => {
     const z = document.getElementById(id);
     zoneCells[id] = [];
-    if (PHONE) { z.classList.add("lazygrid"); for (let i = 0; i < N * N; i++) zoneCells[id].push(new LazyCell(z, i)); return; }
+    if (PHONE) { z.classList.add("lazygrid"); z.style.width = z.style.height = (N * 39 - 1) + "px"; for (let i = 0; i < N * N; i++) zoneCells[id].push(new LazyCell(z, i)); return; }
     for (let i = 0; i < N * N; i++) {
       const d = document.createElement("div");
       d.className = "cell";
