@@ -2168,7 +2168,7 @@
     .shipmodel.armored { filter: none !important; outline: 2px solid #ffd84a; }
     .mark.hit { animation: none !important; will-change: auto !important; }
     .fx, .creature { will-change: auto; }
-    body.pinching .phonesea *, body.pinching .phonesea { animation-play-state: paused !important; }
+    /* (v104: the sea is no longer paused while you move the view — pausing/unpausing it froze the game for a moment on every pinch and swipe) */
   }
 
   /* ---- v53: phones — sea is still like on PC (only the creatures swim); creatures hide while you move the view ---- */
@@ -2184,9 +2184,9 @@
 
   /* ---- v57: Android — don't keep the boards as one huge GPU picture (it ran out of memory and parts went missing) ---- */
   body.android #world, body.android.pinching #world { will-change: auto !important; }
-  /* v103: …but while you pinch or slide, keep just the two boards as ready pictures: about 5× less redrawing per frame.
-     Only during the move, so memory stays low the rest of the time and the boards redraw sharp when you let go */
-  body.android.pinching .zone { will-change: transform; }
+  /* v104: …but keep just the two boards as ready pictures: about 5× less redrawing while you pinch or slide,
+     and no hitch from switching it on and off at every move (still far smaller than the old whole-battlefield picture) */
+  body.android .zone { will-change: transform; }
 
   /* ---- v73: anti-flicker ----
      1) don't keep the whole battlefield / the huge sea as fixed giant GPU pictures (weaker graphics cards ran out of memory and blinked)
@@ -2675,7 +2675,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 103</div>
+  <div class="buildtag">build 104</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
