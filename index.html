@@ -2717,7 +2717,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 106</div>
+  <div class="buildtag">build 107</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -3826,7 +3826,7 @@
     let html = `<h3>${title}</h3><div class="fleft"><b>${left}</b> / ${ships.length} left</div>` +
       `<div class="fstats"><span class="chip" title="Cards in ${who} hand">🃏 <b>${sd.inv.length}</b> card${sd.inv.length === 1 ? "" : "s"}</span><span class="chip" title="${who} gold">🪙 <b>${sd.gold}</b></span>` +
       (who === "their" ? `<span class="chip chg" title="Their Power Points this turn">💎 <b>${sd.pp || 0}</b> PP</span>` : "") + `</div>` +
-      (sd.bp ? `<div class="fstatus">` +
+      (sd.bp && who !== "their" ? `<div class="fstatus">` +
         (sd.bp ? `<span class="chip st-bp" title="Building an ULTIMATE">${ULT[sd.bp.key].icon} ${sd.bp.slots.filter(Boolean).length}/5</span>` : "") + `</div>` : "");
     FLEET_DEF.forEach(([size]) => {
       const group = ships.filter(sh => sh.size === size);
@@ -6016,13 +6016,13 @@
   let aimSent = "", aimTimer = 0, aimLast = 0;
   function sendAim() {
     if (mode !== "mp" || phase !== "battle" || whose !== "me") return;
-    const j = hover.zone === "zone2" ? hover.i : -1, k = active >= 0 ? sides.me.inv[active] || null : null;
-    const sig = j + "|" + k;
+    const j = hover.zone === "zone2" ? hover.i : -1;            // only where you aim — never which card you picked (you can still change your mind)
+    const sig = "" + j;
     if (sig === aimSent) return;
     clearTimeout(aimTimer);
-    const go = () => { aimSent = sig; aimLast = performance.now(); try { Net.send({ t: "aim", j, k }); } catch (e) {} };
+    const go = () => { aimSent = sig; aimLast = performance.now(); try { Net.send({ t: "aim", j }); } catch (e) {} };
     const wait = 90 - (performance.now() - aimLast);          // at most ~11 updates a second
-    if (wait <= 0) go(); else aimTimer = setTimeout(() => { if (sig === (hover.zone === "zone2" ? hover.i : -1) + "|" + (active >= 0 ? sides.me.inv[active] || null : null)) go(); }, wait);
+    if (wait <= 0) go(); else aimTimer = setTimeout(() => { if (sig === "" + (hover.zone === "zone2" ? hover.i : -1)) go(); }, wait);
   }
   let foeAimEl = null, foeAimHide = 0;
   function showFoeAim(j, k) {
@@ -6033,7 +6033,7 @@
     if (foeAimEl.parentNode !== z) z.appendChild(foeAimEl);
     const [r, c] = rc(j);
     foeAimEl.style.left = (10 + c * 39) + "px"; foeAimEl.style.top = (10 + r * 39) + "px";
-    foeAimEl.innerHTML = k && CARDS[k] ? `<span>${CARDS[k].icon}</span>` : "";
+    foeAimEl.innerHTML = "";                                   // no card icon, even if an older version still sends one
     foeAimEl.classList.add("on");
     foeAimHide = setTimeout(() => foeAimEl.classList.remove("on"), 5000);   // they stopped moving / left the board
   }
