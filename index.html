@@ -2409,35 +2409,35 @@
   #home .botplay .diff button:focus-visible { outline: 2px solid var(--lamp); outline-offset: 1px; }
 
   /* ---- PLAYER CARD: a service record with your icon in a porthole ---- */
-  #home .pcard { width: 344px; padding: 22px 22px 16px; gap: 12px; border-radius: 4px; border: 1px solid #8fa8bf3a; overflow: hidden;
+  :is(#home, #vsScreen) .pcard { width: 344px; padding: 22px 22px 16px; gap: 12px; border-radius: 4px; border: 1px solid #8fa8bf3a; overflow: hidden;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%23a9d2ff' stroke-opacity='.07'%3E%3Ccircle cx='100' cy='100' r='96'/%3E%3Ccircle cx='100' cy='100' r='80' stroke-dasharray='2 4'/%3E%3Ccircle cx='100' cy='100' r='56'/%3E%3Cpath d='M100 0v200M0 100h200M29 29l142 142M171 29 29 171'/%3E%3C/g%3E%3Cpath d='M100 6l9 85 85 9-85 9-9 85-9-85-85-9 85-9z' fill='%23a9d2ff' fill-opacity='.05'/%3E%3C/svg%3E") center 58px / 280px 280px no-repeat,
       var(--lb-plate);
     box-shadow: 0 34px 80px #000d, 0 0 0 1px #00000080, inset 0 1px 0 #ffffff1c, 0 0 60px color-mix(in srgb, var(--rc) 16%, transparent); }
-  #home .pcard:hover { box-shadow: 0 34px 80px #000d, 0 0 0 1px #00000080, inset 0 1px 0 #ffffff26, 0 0 70px color-mix(in srgb, var(--rc) 30%, transparent); }
-  #home .pcard::before { content: ""; position: absolute; left: 30px; right: 30px; top: 0; height: 3px; border-radius: 0 0 3px 3px;
+  :is(#home, #vsScreen) .pcard:hover { box-shadow: 0 34px 80px #000d, 0 0 0 1px #00000080, inset 0 1px 0 #ffffff26, 0 0 70px color-mix(in srgb, var(--rc) 30%, transparent); }
+  :is(#home, #vsScreen) .pcard::before { content: ""; position: absolute; left: 30px; right: 30px; top: 0; height: 3px; border-radius: 0 0 3px 3px;
     background: linear-gradient(90deg, transparent, var(--rc), transparent); opacity: .8; }
-  #home .pc-glow { top: -10%; height: 70%; background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--rc) 22%, transparent), transparent 65%); }
-  #home .pc-icon { width: 190px; height: 190px; display: grid; place-items: center; margin: 2px 0 -4px; }
-  #home .pc-icon::before { content: ""; position: absolute; inset: 0; border-radius: 50%;
+  :is(#home, #vsScreen) .pc-glow { top: -10%; height: 70%; background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--rc) 22%, transparent), transparent 65%); }
+  :is(#home, #vsScreen) .pc-icon { width: 190px; height: 190px; display: grid; place-items: center; margin: 2px 0 -4px; }
+  :is(#home, #vsScreen) .pc-icon::before { content: ""; position: absolute; inset: 0; border-radius: 50%;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 190'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff0c4'/%3E%3Cstop offset='.3' stop-color='%23d6a24a'/%3E%3Cstop offset='.6' stop-color='%237a5418'/%3E%3Cstop offset='.85' stop-color='%23c99438'/%3E%3Cstop offset='1' stop-color='%236e4b14'/%3E%3C/linearGradient%3E%3CradialGradient id='r'%3E%3Cstop offset='.4' stop-color='%23fff6d6'/%3E%3Cstop offset='1' stop-color='%23805a1c'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='95' cy='95' r='88' fill='none' stroke='%2300000088' stroke-width='16'/%3E%3Ccircle cx='95' cy='95' r='86' fill='none' stroke='url(%23b)' stroke-width='14'/%3E%3Ccircle cx='95' cy='95' r='79' fill='none' stroke='%2300000066' stroke-width='1.5'/%3E%3Ccircle cx='95' cy='95' r='93' fill='none' stroke='%23fff3' stroke-width='1'/%3E%3Cg fill='url(%23r)' stroke='%235a3c10' stroke-width='.8'%3E%3Ccircle cx='95' cy='9' r='3.6'/%3E%3Ccircle cx='155.8' cy='34.2' r='3.6'/%3E%3Ccircle cx='181' cy='95' r='3.6'/%3E%3Ccircle cx='155.8' cy='155.8' r='3.6'/%3E%3Ccircle cx='95' cy='181' r='3.6'/%3E%3Ccircle cx='34.2' cy='155.8' r='3.6'/%3E%3Ccircle cx='9' cy='95' r='3.6'/%3E%3Ccircle cx='34.2' cy='34.2' r='3.6'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
     filter: drop-shadow(0 10px 16px #000c); }
-  #home .pc-icon::after { content: ""; position: absolute; inset: 22px; border-radius: 50%; pointer-events: none; z-index: 2;
+  :is(#home, #vsScreen) .pc-icon::after { content: ""; position: absolute; inset: 22px; border-radius: 50%; pointer-events: none; z-index: 2;
     background: radial-gradient(ellipse 60% 40% at 34% 22%, #ffffff40, transparent 60%), radial-gradient(circle, transparent 62%, #00000055 100%); }
-  #home .pc-icon .picon.big { position: relative; z-index: 1; width: 146px; height: 146px; border: none; box-shadow: inset 0 -14px 26px #0008, inset 0 0 0 3px #0a1422; }
-  #home .pc-tag { margin-bottom: 2px; }
-  #home .pc-rank { gap: 5px; }
-  #home .pc-emblem svg { width: 80px; height: 80px; }
-  #home .pc-rname { font-size: 1.2rem; letter-spacing: 6px; }
-  #home .pc-bar { position: relative; width: 82%; height: 10px; border-radius: 3px; background: #030910; border: 1px solid #ffffff14; box-shadow: inset 0 2px 4px #000c, 0 1px 0 #ffffff12; }
-  #home .pc-bar::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), #00000099 calc(10% - 1px) 10%); }
-  #home .pc-bar s { box-shadow: 0 0 10px color-mix(in srgb, var(--rc) 60%, transparent); }
-  #home .pc-sp { font-family: var(--lb-ui); font-size: .8rem; color: #a9bdd0; opacity: 1; letter-spacing: .2px; }
-  #home .pc-stats { padding-top: 12px; border-top: 1px dashed #8fa8bf33; gap: 0; }
-  #home .pc-stats span { flex: 1; gap: 2px; }
-  #home .pc-stats span + span { border-left: 1px solid #8fa8bf22; }
-  #home .pc-stats em { font-family: var(--lb-stencil); letter-spacing: 1px; font-size: .95rem; color: #e6eef5; }
-  #home .pc-stats em b { font-weight: normal; color: #fff; }
-  #home .pc-stats small { font-family: var(--lb-ui); font-size: .74rem; letter-spacing: .2px; color: #8ea3b8; opacity: 1; }
+  :is(#home, #vsScreen) .pc-icon .picon.big { position: relative; z-index: 1; width: 146px; height: 146px; border: none; box-shadow: inset 0 -14px 26px #0008, inset 0 0 0 3px #0a1422; }
+  :is(#home, #vsScreen) .pc-tag { margin-bottom: 2px; }
+  :is(#home, #vsScreen) .pc-rank { gap: 5px; }
+  :is(#home, #vsScreen) .pc-emblem svg { width: 80px; height: 80px; }
+  :is(#home, #vsScreen) .pc-rname { font-size: 1.2rem; letter-spacing: 6px; }
+  :is(#home, #vsScreen) .pc-bar { position: relative; width: 82%; height: 10px; border-radius: 3px; background: #030910; border: 1px solid #ffffff14; box-shadow: inset 0 2px 4px #000c, 0 1px 0 #ffffff12; }
+  :is(#home, #vsScreen) .pc-bar::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), #00000099 calc(10% - 1px) 10%); }
+  :is(#home, #vsScreen) .pc-bar s { box-shadow: 0 0 10px color-mix(in srgb, var(--rc) 60%, transparent); }
+  :is(#home, #vsScreen) .pc-sp { font-family: var(--lb-ui); font-size: .8rem; color: #a9bdd0; opacity: 1; letter-spacing: .2px; }
+  :is(#home, #vsScreen) .pc-stats { padding-top: 12px; border-top: 1px dashed #8fa8bf33; gap: 0; }
+  :is(#home, #vsScreen) .pc-stats span { flex: 1; gap: 2px; }
+  :is(#home, #vsScreen) .pc-stats span + span { border-left: 1px solid #8fa8bf22; }
+  :is(#home, #vsScreen) .pc-stats em { font-family: var(--lb-stencil); letter-spacing: 1px; font-size: .95rem; color: #e6eef5; }
+  :is(#home, #vsScreen) .pc-stats em b { font-weight: normal; color: #fff; }
+  :is(#home, #vsScreen) .pc-stats small { font-family: var(--lb-ui); font-size: .74rem; letter-spacing: .2px; color: #8ea3b8; opacity: 1; }
 
   /* ---- sub-screens (shop, ranks, settings, join, host, name, matchmaking, quit) + in-game settings ---- */
   #home .menu:not(#menuMain), .gameset .menu { width: 410px; gap: 12px; padding: 26px 24px 20px; border-radius: 4px; border: 1px solid #8fa8bf3a;
@@ -2610,6 +2610,43 @@
      looks the same, but the phone has ~45% less to redraw on every camera frame (pinch / slide) ---- */
   body.touch .zone { background: url("data:image/png;base64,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") 0 0 / 195px 195px,
       radial-gradient(ellipse 70% 60% at 50% 42%, var(--deep1) 0%, var(--deep2) 42%, var(--deep3) 78%, var(--deep4) 100%) !important; }
+
+  /* ---- v106: VERSUS SCREEN ---- */
+  .vs-screen { position: fixed; inset: 0; z-index: 400; display: flex; align-items: center; justify-content: center; overflow: hidden; opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s .35s; cursor: pointer;
+    background: radial-gradient(ellipse 80% 70% at 50% 46%, #0d2a42, #030a12 72%); }
+  .vs-screen.show { opacity: 1; visibility: visible; transition: opacity .25s; }
+  .vs-stage { flex: none; display: flex; flex-direction: column; align-items: center; gap: 22px; transform: scale(var(--vs, 1)); }
+  .vs-row { display: flex; align-items: stretch; gap: 30px; }
+  .vs-side { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  #vsScreen .pcard.vs-card { flex: 1; }
+  #vsScreen .vs-card .pc-stats { margin-top: auto; }
+  .vs-mid { align-self: center; margin-top: -26px; }
+  #vsScreen .pcard.vs-card { animation: none; transform: none; cursor: default; }
+  #vsScreen .pc-tag { cursor: default; }
+  .vs-unranked svg { filter: grayscale(1) brightness(.7) !important; }
+  .vs-who { font-family: var(--lb-ui); font-size: .8rem; letter-spacing: 3px; color: #8ea3b8; }
+  .vs-mid { position: relative; z-index: 2; display: grid; place-items: center; width: 120px; }
+  .vs-mid::before, .vs-mid::after { content: ""; position: absolute; left: 50%; width: 2px; height: 150px; transform: translateX(-50%); background: linear-gradient(transparent, #d6a24acc); }
+  .vs-mid::before { bottom: calc(50% + 62px); } .vs-mid::after { top: calc(50% + 62px); transform: translateX(-50%) scaleY(-1); }
+  .vs-mid b { font-family: var(--lb-stencil); font-weight: normal; font-size: 5.6rem; line-height: 1; color: #f4e4bd;
+    background: linear-gradient(180deg, #fff6dc, #e0b45e 55%, #9c6a22); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 4px 0 #000) drop-shadow(0 0 24px #d6a24a77); }
+  .vs-kind { font-family: var(--lb-stencil); font-size: 1.5rem; letter-spacing: 8px; color: #c9d6e2; padding: 0 30px 10px; text-shadow: 0 2px 0 #000;
+    background: linear-gradient(90deg, transparent, #8fa8bf88, transparent) center bottom / 100% 1px no-repeat; }
+  .vs-kind.ranked { color: #f0c66a; background-image: linear-gradient(90deg, transparent, #d6a24acc, transparent); text-shadow: 0 2px 0 #000, 0 0 18px #d6a24a66; }
+  .vs-hint { font-family: var(--lb-ui); font-size: .85rem; color: #8ea3b8; letter-spacing: .3px; }
+  .vs-screen.show .vs-side.me { animation: vsInL .6s cubic-bezier(.2, .9, .3, 1.12) both; }
+  .vs-screen.show .vs-side.opp { animation: vsInR .6s cubic-bezier(.2, .9, .3, 1.12) .08s both; }
+  .vs-screen.show .vs-mid b { animation: vsSlam .42s cubic-bezier(.3, 1.4, .5, 1) .34s both; }
+  .vs-screen.show .vs-mid::before, .vs-screen.show .vs-mid::after { animation: vsFade .5s .5s both; }
+  .vs-screen.show .vs-kind { animation: vsDrop .5s .1s both; }
+  .vs-screen.show .vs-hint { animation: vsFade .6s 1.1s both; }
+  @keyframes vsInL { from { opacity: 0; transform: translateX(-160px); } to { opacity: 1; transform: none; } }
+  @keyframes vsInR { from { opacity: 0; transform: translateX(160px); } to { opacity: 1; transform: none; } }
+  @keyframes vsSlam { from { opacity: 0; transform: scale(2.6); } to { opacity: 1; transform: scale(1); } }
+  @keyframes vsDrop { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: none; } }
+  @keyframes vsFade { from { opacity: 0; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .vs-screen.show * , .vs-screen.show *::before, .vs-screen.show *::after { animation: none !important; } }
 </style>
 </head>
 <body>
@@ -2680,7 +2717,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 105</div>
+  <div class="buildtag">build 106</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -6824,14 +6861,14 @@
       versionMismatch(); return;
     }
     if (m.t === "hello" && Net.state.isHost) {
-      oppName = cleanName(m.name);
+      oppName = cleanName(m.name); oppStats = cleanStats(m.st);
       Look.opp = cleanLook(m.look); applyLook();
       const match = Acct.makeId(); Acct.pair(match, m.uid);
       oppIsBot = !!m.bot; oppRp = Number.isFinite(m.rp) ? m.rp : null;
-      Net.send({ t: "welcome", n: PROTO, name: myName, uid: Acct.uid(), match, bot: BOTMODE, rp: Acct.rank(), look: { board: Look.me.board, ship: Look.me.ship, icon: Look.me.icon, tag: Look.me.tag } });
-      goPlacement();
+      Net.send({ t: "welcome", n: PROTO, name: myName, uid: Acct.uid(), match, bot: BOTMODE, rp: Acct.rank(), st: myStats(), look: { board: Look.me.board, ship: Look.me.ship, icon: Look.me.icon, tag: Look.me.tag } });
+      showVersus(goPlacement);
     }
-    else if (m.t === "welcome" && !Net.state.isHost) { oppIsBot = !!m.bot; oppRp = Number.isFinite(m.rp) ? m.rp : null; oppName = cleanName(m.name); Look.opp = cleanLook(m.look); applyLook(); Acct.pair(m.match, m.uid); goPlacement(); }
+    else if (m.t === "welcome" && !Net.state.isHost) { oppStats = cleanStats(m.st); oppIsBot = !!m.bot; oppRp = Number.isFinite(m.rp) ? m.rp : null; oppName = cleanName(m.name); Look.opp = cleanLook(m.look); applyLook(); Acct.pair(m.match, m.uid); showVersus(goPlacement); }
     else if (m.t === "ready") { if (mp.oppReady) return; mp.oppReady = true; mp.oppFleet = m.fleet; maybeStartMP(); renderPanel(); }
     else if (m.t === "bye") opponentLeft();
     else if (m.t === "aim") showFoeAim(m.j, typeof m.k === "string" ? m.k : null);
@@ -6840,6 +6877,7 @@
   Net.onOpponentLeft(() => opponentLeft());
 
   function versionMismatch() {
+    hideVersus(false);
     if (typeof stopQuick === "function") try { stopQuick(); } catch (e) {}
     phase = "over"; busy = true;
     const t = document.getElementById("endText");
@@ -6849,6 +6887,7 @@
   }
 
   function opponentLeft() {
+    hideVersus(false);
     if (phase === "over") return;
     phase = "over"; busy = true;
     const t = document.getElementById("endText");
@@ -7284,7 +7323,7 @@
 
   document.querySelector('[data-go="host"]').onclick = () => askName(hostGame);
   async function hostGame() {
-    rankedGame = false; oppRp = null; Tele.kind("private");   // custom games (HOST / JOIN) never touch your rank
+    rankedGame = false; oppRp = null; Tele.kind("private"); vsKind = "private";   // custom games (HOST / JOIN) never touch your rank
     showMenu("menuHost");
     const st = document.getElementById("hostStatus"), codeEl = document.getElementById("hostCode");
     codeEl.textContent = "·····"; st.textContent = "Opening a room…";
@@ -7298,6 +7337,48 @@
     } catch (e) {
       st.textContent = netError(e);
     }
+  }
+
+  // ---- VERSUS SCREEN: both player cards before an online match (tap to skip) ----
+  let oppStats = null, vsKind = "private", vsTimer = 0, vsThen = null;
+  function myStats() { const pr = Acct.profile && Acct.profile(); return pr ? [pr.wins | 0, pr.losses | 0, pr.ranked_wins | 0, pr.ranked_losses | 0] : null; }
+  const cleanStats = st => Array.isArray(st) && st.length === 4 && st.every(n => Number.isInteger(n) && n >= 0 && n < 1e7) ? st : null;
+  function vsCard(name, look, rp, st) {
+    const k = rp === null ? null : rankOf(rp);
+    const rank = k
+      ? `<div class="pc-emblem">${rankEmblem(rp)}</div><div class="pc-rname">${k.label.toUpperCase()}</div>` +
+        `<div class="pc-bar"><s style="width:${k.cap ? Math.min(100, k.sp / k.cap * 100) : 100}%"></s></div><div class="pc-sp">${spText(k)}</div>`
+      : `<div class="pc-emblem vs-unranked">${rankEmblem(0)}</div><div class="pc-rname">UNRANKED</div><div class="pc-sp">Plays offline or as a guest</div>`;
+    const stats = st
+      ? `<span><em><b>${st[0]}</b>W · <b>${st[1]}</b>L</em><small>All games</small></span><span><em><b>${st[2]}</b>W · <b>${st[3]}</b>L</em><small>Ranked</small></span>`
+      : `<span><small>No online record yet</small></span>`;
+    return `<div class="pcard vs-card" style="--rc:${k ? k.c : "#7f8a96"}"><div class="pc-glow"></div>` +
+      `<div class="pc-tag ntag tag-${look.tag}"><span>${cleanName(name) || "Captain"}</span></div>` +
+      `<div class="pc-icon">${iconHTML(look.icon, "big")}</div><div class="pc-rank">${rank}</div><div class="pc-stats">${stats}</div></div>`;
+  }
+  function showVersus(then) {                     // then: what runs once it closes (ship placement starts after, so it doesn't stutter the intro)
+    if (mode !== "mp") { if (then) then(); return; }
+    vsThen = then || null;
+    let el = document.getElementById("vsScreen");
+    if (!el) { el = document.createElement("div"); el.id = "vsScreen"; el.className = "vs-screen"; document.body.append(el); el.onclick = () => hideVersus(); }
+    const kind = rankedGame ? ["RANKED MATCH", "ranked"] : vsKind === "quick" ? ["QUICK MATCH", "quick"] : ["PRIVATE GAME", "private"];
+    const myPr = Acct.profile && Acct.profile();
+    el.innerHTML = `<div class="vs-stage"><div class="vs-kind ${kind[1]}">${kind[0]}</div><div class="vs-row">` +
+      `<div class="vs-side me">${vsCard(myName, Look.me, myPr || !Acct.on ? Acct.rank() : null, myStats())}<div class="vs-who">YOU</div></div>` +
+      `<div class="vs-mid"><b>VS</b></div>` +
+      `<div class="vs-side opp">${vsCard(oppName || "Opponent", Look.opp || cleanLook(null), oppRp, oppStats)}<div class="vs-who">OPPONENT</div></div>` +
+      `</div><div class="vs-hint">${rankedGame ? "Win to earn SP · " : ""}Tap to continue</div></div>`;
+    el.classList.add("show");
+    const st = el.querySelector(".vs-stage");                                  // fit any screen, from phones to wide monitors
+    st.style.setProperty("--vs", 1);
+    const w = st.offsetWidth, h = st.offsetHeight;
+    st.style.setProperty("--vs", Math.min(1.15, innerWidth * .94 / w, innerHeight * .9 / h).toFixed(3));
+    Sound.play("whoosh"); setTimeout(() => el.classList.contains("show") && Sound.play("farboom"), 380);
+    clearTimeout(vsTimer); vsTimer = setTimeout(hideVersus, 3800);
+  }
+  function hideVersus(run = true) {
+    clearTimeout(vsTimer); const el = document.getElementById("vsScreen"); if (el) el.classList.remove("show");
+    const f = vsThen; vsThen = null; if (run && f && phase !== "battle" && phase !== "over") f();   // never restart placement once the battle is on
   }
   // ---- LOBBY: player card, play menu, ranks page ----
   function renderLobby() {
@@ -7376,7 +7457,7 @@
     QM.phase = "";
   }
   async function quickMatch(ranked) {
-    QM.ranked = ranked === true; Tele.kind("normal");
+    QM.ranked = ranked === true; Tele.kind("normal"); vsKind = "quick";
     showMenu("menuQuick");
     document.getElementById("qmTitle").textContent = QM.ranked ? "RANKED MATCH" : "NORMAL MATCH";
     document.getElementById("menuQuick").classList.toggle("ranked", QM.ranked);
@@ -7428,7 +7509,7 @@
       try {
         await Net.open(room, false);
         mode = "mp";
-        Net.send({ t: "hello", n: PROTO, name: myName, uid: Acct.uid(), bot: BOTMODE, rp: Acct.rank(), look: { board: Look.me.board, ship: Look.me.ship, icon: Look.me.icon, tag: Look.me.tag } });
+        Net.send({ t: "hello", n: PROTO, name: myName, uid: Acct.uid(), bot: BOTMODE, rp: Acct.rank(), st: myStats(), look: { board: Look.me.board, ship: Look.me.ship, icon: Look.me.icon, tag: Look.me.tag } });
         for (let w = 0; w < 30 && QM.on; w++) {
           await wait(500);
           if (!document.body.classList.contains("in-menu")) { QM.on = false; clearInterval(QM.clock); return true; }
@@ -7493,13 +7574,13 @@
     const code = document.getElementById("joinCode").value.trim();
     const st = document.getElementById("joinStatus");
     if (code.length !== 5) { st.textContent = "Room codes have 5 characters"; return; }
-    rankedGame = false; oppRp = null; Tele.kind("private");   // custom games (HOST / JOIN) never touch your rank
+    rankedGame = false; oppRp = null; Tele.kind("private"); vsKind = "private";   // custom games (HOST / JOIN) never touch your rank
     st.innerHTML = '<span class="dots">Connecting</span>';
     try {
       await Acct.whenReady();
       await Net.open(code, false);
       mode = "mp";
-      Net.send({ t: "hello", n: PROTO, name: myName, uid: Acct.uid(), bot: BOTMODE, rp: Acct.rank(), look: { board: Look.me.board, ship: Look.me.ship, icon: Look.me.icon, tag: Look.me.tag } });
+      Net.send({ t: "hello", n: PROTO, name: myName, uid: Acct.uid(), bot: BOTMODE, rp: Acct.rank(), st: myStats(), look: { board: Look.me.board, ship: Look.me.ship, icon: Look.me.icon, tag: Look.me.tag } });
       st.innerHTML = '<span class="dots">Waiting for the host</span>';
     } catch (e) {
       st.textContent = netError(e, true);
@@ -7715,7 +7796,7 @@
   fitCamera = function () { worldW = 0; boardsHalf = null; fit0.apply(this, arguments); baseZoom = zoom; home = { x: cam.x, y: cam.y }; };
 
   const inGame = () => !document.body.classList.contains("in-menu") && (phase === "place" || phase === "battle");
-  const blocked = t => t.closest(".panel, .endturn, .ppbar, .charges, .overlay, .popup, .soundbtn, .fleetpanel, .upgrades, .passives, .home, .menubtn, .leavebox, .shop, .touchbar, .tb, .packopen, .fstip, .ultpanel, .bpov");
+  const blocked = t => t.closest(".panel, .endturn, .ppbar, .vs-screen, .charges, .overlay, .popup, .soundbtn, .fleetpanel, .upgrades, .passives, .home, .menubtn, .leavebox, .shop, .touchbar, .tb, .packopen, .fstip, .ultpanel, .bpov");
 
   // ---- aiming with one finger, pinch/pan with two ----
   let pinch = null, aimTouch = false, tapStart = null, aimedBefore = -1, pan = null, aimQ = null;
