@@ -2647,6 +2647,28 @@
   @keyframes vsDrop { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: none; } }
   @keyframes vsFade { from { opacity: 0; } to { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .vs-screen.show * , .vs-screen.show *::before, .vs-screen.show *::after { animation: none !important; } }
+  /* ---- v108: rank art animations ---- */
+  .emblem { overflow: visible; }
+  .emblem .em-sheen { animation: emSheen 4.2s ease-in-out infinite; }
+  .emblem.t5 .em-sheen, .emblem.t6 .em-sheen { animation-duration: 3.4s; }
+  .emblem.t7 .em-sheen, .emblem.t8 .em-sheen { animation-duration: 2.8s; }
+  .emblem .em-rays, .rframe .em-rays { animation: emSpin 26s linear infinite; }
+  .emblem .em-twinkle, .rframe .em-twinkle { animation: emTwinkle 2.2s ease-in-out infinite; }
+  .rframe .fr-sheen { animation: emSpin 6s linear infinite; }
+  .rframe .fr-pulse { animation: frPulse 2.6s ease-in-out infinite; }
+  @keyframes emSheen { 0%, 55% { transform: skewX(-18deg) translateX(0); } 100% { transform: skewX(-18deg) translateX(190px); } }
+  @keyframes emSpin { to { transform: rotate(360deg); } }
+  @keyframes emTwinkle { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+  @keyframes frPulse { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .emblem *, .rframe * { animation: none !important; } }
+  /* the rank frame replaces the plain brass porthole */
+  .pc-icon.rf::before { display: none !important; }
+  .pc-icon .rframe { position: absolute; left: -30px; top: -30px; width: 250px; height: 250px; z-index: 0; pointer-events: none; overflow: visible; filter: drop-shadow(0 8px 12px #000b); }
+  .pc-icon .rframe.t5, .pc-icon .rframe.t6 { filter: drop-shadow(0 8px 12px #000b) drop-shadow(0 0 12px color-mix(in srgb, var(--rc) 45%, transparent)); }
+  /* the grander frames reach further out (spokes, laurels, crown, ribbon): give them room */
+  :is(#home, #vsScreen) .pc-icon:has(> .rframe.t4, > .rframe.t5, > .rframe.t6) { margin: 10px 0 8px; }
+  :is(#home, #vsScreen) .pc-icon:has(> .rframe.t7, > .rframe.t8) { margin: 18px 0 20px; }
+  .pc-icon .rframe.t7, .pc-icon .rframe.t8 { filter: drop-shadow(0 8px 12px #000b) drop-shadow(0 0 18px color-mix(in srgb, var(--rc) 60%, transparent)); }
 </style>
 </head>
 <body>
@@ -2717,7 +2739,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 107</div>
+  <div class="buildtag">build 108</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -7000,36 +7022,145 @@
     { name: "Mastership", icon: "⚓", c: "#c98bff", c1: "#efd8ff", c2: "#4e1f92" }, { name: "Captain", icon: "🎖️", c: "#ff9a6a", c1: "#ffd2b8", c2: "#9a2f0c" },
     { name: "Admiral", icon: "👑", c: "#ffe9a8", c1: "#fffbe8", c2: "#a87a08" },
   ];
-  // rank emblems: a shield in the tier's colours with its own mark (chevrons → star → gem → anchor → ship's wheel → crown)
-  function emblemSVG(t, div = 0) {
-    const n = ++svgUid, T = TIERS[t], g = "emg" + t + "_" + n, w = "emw" + t + "_" + n;
-    const ink = `fill="#fffdf6" stroke="${T.c2}" stroke-width="2.2" stroke-linejoin="round"`;
-    const chev = y => `<path d="M30 ${y + 10} L50 ${y} L70 ${y + 10} L70 ${y + 18} L50 ${y + 8} L30 ${y + 18} Z" ${ink}/>`;
-    const star = (cx, cy, r) => { let d = ""; for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * .45 : r; d += (k ? "L" : "M") + (cx + rr * Math.cos(a)).toFixed(1) + " " + (cy + rr * Math.sin(a)).toFixed(1) + " "; } return `<path d="${d}Z" ${ink}/>`; };
-    const marks = [
-      chev(40),
-      chev(32) + chev(48),
-      chev(26) + chev(40) + chev(54),
-      star(50, 47, 20),
-      `<circle cx="50" cy="47" r="22" fill="none" stroke="#fffdf6" stroke-width="3" opacity=".85"/>` + star(50, 47, 16),
-      `<path d="M50 24 L68 40 L50 72 L32 40 Z" ${ink}/><path d="M32 40 L68 40 M50 24 L42 40 L50 72 L58 40 Z" fill="none" stroke="${T.c2}" stroke-width="1.6"/>`,
-      `<circle cx="50" cy="28" r="5" fill="none" stroke="#fffdf6" stroke-width="4"/><path d="M50 33 V68 M38 42 H62 M30 56 Q34 70 50 70 Q66 70 70 56" fill="none" stroke="#fffdf6" stroke-width="5" stroke-linecap="round"/><path d="M26 58 L32 52 L36 60 Z M74 58 L68 52 L64 60 Z" fill="#fffdf6"/>`,
-      `<circle cx="50" cy="47" r="15" fill="none" stroke="#fffdf6" stroke-width="5"/><circle cx="50" cy="47" r="5" fill="#fffdf6"/>` +
-        Array.from({ length: 8 }, (_, k) => { const a = k * Math.PI / 4; return `<path d="M${50 + 5 * Math.cos(a)} ${47 + 5 * Math.sin(a)} L${50 + 25 * Math.cos(a)} ${47 + 25 * Math.sin(a)}" stroke="#fffdf6" stroke-width="4" stroke-linecap="round"/>`; }).join(""),
-      `<path d="M28 58 L30 34 L40 46 L50 28 L60 46 L70 34 L72 58 Z" ${ink}/><circle cx="50" cy="28" r="3.5" fill="#fffdf6"/><circle cx="30" cy="34" r="3" fill="#fffdf6"/><circle cx="70" cy="34" r="3" fill="#fffdf6"/>` + star(50, 68, 7),
-    ];
-    const wings = t >= 7 ? `<path d="M14 30 Q-2 44 4 66 Q10 56 18 54 Q8 64 12 78 Q20 66 26 62 Z" fill="url(#${w})" stroke="${T.c2}" stroke-width="1.5"/>` +
-                           `<path d="M86 30 Q102 44 96 66 Q90 56 82 54 Q92 64 88 78 Q80 66 74 62 Z" fill="url(#${w})" stroke="${T.c2}" stroke-width="1.5"/>` : "";
-    const pips = div ? Array.from({ length: 3 }, (_, k) => `<path d="M${38 + k * 12} 84 l4 -4 l4 4 l-4 4 Z" fill="${k < div ? "#fffdf6" : "#00000055"}" stroke="${T.c2}" stroke-width="1"/>`).join("") : "";
-    return `<svg viewBox="-4 -2 108 104" class="emblem"><defs>` +
-      `<linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.c1}"/><stop offset=".55" stop-color="${T.c}"/><stop offset="1" stop-color="${T.c2}"/></linearGradient>` +
-      `<linearGradient id="${w}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.c1}"/><stop offset="1" stop-color="${T.c2}"/></linearGradient></defs>` +
-      wings +
-      `<path d="M50 4 L88 18 L84 56 Q78 82 50 96 Q22 82 16 56 L12 18 Z" fill="url(#${g})" stroke="${T.c2}" stroke-width="3"/>` +
-      `<path d="M50 11 L81 23 L78 55 Q73 76 50 88 Q27 76 22 55 L19 23 Z" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="2"/>` +
-      `<path d="M50 4 L88 18 L86 36 Q50 26 14 36 L12 18 Z" fill="#ffffff" opacity=".16"/>` +
-      marks[t] + pips + `</svg>`;
-  }
+  // ---- v108: RANK ART — badges and icon frames get grander with every tier ----
+  const RANK_ART = (() => {
+    const f = n => (+n).toFixed(1);
+    const pol = (cx, cy, r, a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+    // shiny metal: light → base → dark → base → light bands
+    const metal = (id, T, x2 = 1, y2 = 1) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${T.c1}"/><stop offset=".28" stop-color="${T.c}"/>` +
+      `<stop offset=".55" stop-color="${T.c2}"/><stop offset=".78" stop-color="${T.c}"/><stop offset="1" stop-color="${T.c2}"/></linearGradient>`;
+    const star = (cx, cy, r, attr, pts = 5, inner = .45) => { let d = ""; for (let k = 0; k < pts * 2; k++) { const [x, y] = pol(cx, cy, k % 2 ? r * inner : r, -Math.PI / 2 + k * Math.PI / pts); d += (k ? "L" : "M") + f(x) + " " + f(y); } return `<path d="${d}Z" ${attr}/>`; };
+    // a laurel branch: leaves along an arc (angles in degrees, 90 = straight down)
+    const laurel = (cx, cy, r, a0, a1, n, fill, stroke, size = 1) => {
+      let s = "";
+      for (let k = 0; k < n; k++) {
+        const a = (a0 + (a1 - a0) * k / (n - 1)) * Math.PI / 180, [x, y] = pol(cx, cy, r, a), dir = a1 > a0 ? 1 : -1;
+        const out = a * 180 / Math.PI + 90, sc = size * (1 - k / n * .45);      // leaves point outwards, leaning the way the branch grows
+        for (const side of [-1, 1]) s += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(3.2 * sc)}" ry="${f(8 * sc)}" transform="rotate(${f(out + dir * 28 + side * 34)} ${f(x)} ${f(y)}) translate(0 ${f(-7 * sc)})" fill="${fill}" stroke="${stroke}" stroke-width=".9"/>`;
+      }
+      return `<path d="M${f(pol(cx, cy, r, a0 * Math.PI / 180)[0])} ${f(pol(cx, cy, r, a0 * Math.PI / 180)[1])} A${r} ${r} 0 0 ${a1 > a0 ? 1 : 0} ${f(pol(cx, cy, r, a1 * Math.PI / 180)[0])} ${f(pol(cx, cy, r, a1 * Math.PI / 180)[1])}" fill="none" stroke="${stroke}" stroke-width="2.2"/>` + s;
+    };
+    // a feathered wing (side -1 = left)
+    const wing = (side, cx, cy, span, fill, stroke) => {
+      let s = "";
+      for (let k = 0; k < 6; k++) {
+        const len = span * (1 - k * .13), ang = (-28 + k * 17) * Math.PI / 180, w = 7 - k * .5;
+        const tip = [cx + side * len * Math.cos(ang), cy + len * Math.sin(ang)];
+        const b1 = [cx + side * 4, cy - w + k * 3], b2 = [cx + side * 4, cy + w + k * 3];
+        s += `<path d="M${f(b1[0])} ${f(b1[1])} Q${f(cx + side * len * .6)} ${f(cy + len * Math.sin(ang) * .6 - w - 2)} ${f(tip[0])} ${f(tip[1])} Q${f(cx + side * len * .55)} ${f(cy + len * Math.sin(ang) * .6 + w)} ${f(b2[0])} ${f(b2[1])} Z" fill="${fill}" stroke="${stroke}" stroke-width="1.3" stroke-linejoin="round"/>`;
+      }
+      return s;
+    };
+    const rays = (cx, cy, r0, r1, n, fill, cls = "em-rays") => `<g class="${cls}" style="transform-origin:${cx}px ${cy}px">` + Array.from({ length: n }, (_, k) => {
+      const a = k * 2 * Math.PI / n, w = Math.PI / n * .42, [x1, y1] = pol(cx, cy, r0, a - w), [x2, y2] = pol(cx, cy, r1, a), [x3, y3] = pol(cx, cy, r0, a + w);
+      return `<path d="M${f(x1)} ${f(y1)} L${f(x2)} ${f(y2)} L${f(x3)} ${f(y3)} Z" fill="${fill}"/>`; }).join("") + `</g>`;
+    const anchor = (x, y, s, rot, fill, stroke) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"><circle cx="0" cy="-44" r="6" fill="none" stroke="${stroke}" stroke-width="7"/><circle cx="0" cy="-44" r="6" fill="none" stroke="${fill}" stroke-width="3.6"/>` +
+      `<path d="M0 -38 V40 M-14 -26 H14 M-30 20 Q-26 44 0 44 Q26 44 30 20" fill="none" stroke="${stroke}" stroke-width="9" stroke-linecap="round"/><path d="M0 -38 V40 M-14 -26 H14 M-30 20 Q-26 44 0 44 Q26 44 30 20" fill="none" stroke="${fill}" stroke-width="5" stroke-linecap="round"/>` +
+      `<path d="M-36 24 L-28 12 L-22 26 Z M36 24 L28 12 L22 26 Z" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/></g>`;
+    const crown = (cx, by, w, fill, stroke, gem) => { const h = w * .62, l = cx - w / 2, r = cx + w / 2;
+      return `<path d="M${f(l)} ${f(by)} L${f(l - w * .04)} ${f(by - h)} L${f(cx - w * .24)} ${f(by - h * .55)} L${f(cx)} ${f(by - h * 1.12)} L${f(cx + w * .24)} ${f(by - h * .55)} L${f(r + w * .04)} ${f(by - h)} L${f(r)} ${f(by)} Z" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>` +
+        `<rect x="${f(l - 2)}" y="${f(by - 3)}" width="${f(w + 4)}" height="${f(w * .16)}" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="2"/>` +
+        [[l - w * .04, by - h], [cx, by - h * 1.12], [r + w * .04, by - h]].map(([x, y]) => `<circle cx="${f(x)}" cy="${f(y)}" r="${f(w * .07)}" fill="${gem}" stroke="${stroke}" stroke-width="1.2"/>`).join("") +
+        `<path d="M${f(cx)} ${f(by - h * .5)} l${f(w * .08)} ${f(w * .1)} l${f(-w * .08)} ${f(w * .1)} l${f(-w * .08)} ${f(-w * .1)} Z" fill="${gem}" stroke="${stroke}" stroke-width="1"/>`; };
+
+    // ---------- the badge ----------
+    function emblem(t, div = 0) {
+      const T = TIERS[t], n = ++svgUid, id = s => `e${s}${t}_${n}`, g = id("g"), m = id("m"), w = id("w"), c = id("c"), gl = id("l");
+      const ink = `fill="#fffdf6" stroke="${T.c2}" stroke-width="2.4" stroke-linejoin="round"`;
+      const chev = y => `<path d="M30 ${y + 10} L50 ${y} L70 ${y + 10} L70 ${y + 18} L50 ${y + 8} L30 ${y + 18} Z" ${ink}/>`;
+      const SH = t >= 4 ? "M50 1 L91 15 L87 55 Q81 83 50 99 Q19 83 13 55 L9 15 Z" : "M50 4 L88 18 L84 56 Q78 82 50 96 Q22 82 16 56 L12 18 Z";
+      const IN = t >= 4 ? "M50 9 L83 21 L80 54 Q75 76 50 90 Q25 76 20 54 L17 21 Z" : "M50 11 L81 23 L78 55 Q73 76 50 88 Q27 76 22 55 L19 23 Z";
+      let back = "", front = "", mark = "";
+      const dark = "#0b1018";
+      // behind the shield
+      if (t === 3) back += laurel(50, 50, 47, 212, 112, 8, `url(#${w})`, T.c2) + laurel(50, 50, 47, -32, 68, 8, `url(#${w})`, T.c2);
+      if (t === 4) back += `<path d="M10 24 L-8 40 L6 44 L-4 62 L14 58 Z M90 24 L108 40 L94 44 L104 62 L86 58 Z" fill="url(#${w})" stroke="${T.c2}" stroke-width="1.8" stroke-linejoin="round"/>`;
+      if (t === 5) back += [-64, -34, 0, 34, 64].map((a, k) => { const L = k === 2 ? 30 : k % 2 ? 34 : 30, x = 50, y = 50 - 40; return `<path d="M${x} ${y + 12} l-8 -${f(L * .45)} l8 -${L} l8 ${f(L * .55)} Z" transform="rotate(${a} 50 50)" fill="url(#${w})" stroke="${T.c2}" stroke-width="1.4" stroke-linejoin="round"/><path d="M${x} ${y + 12} l0 -${L}" stroke="#fff" stroke-opacity=".55" stroke-width="1" transform="rotate(${a} 50 50)"/>`; }).join("");
+      if (t === 6) back += anchor(50, 54, 1.34, -42, T.c1, T.c2) + anchor(50, 54, 1.34, 42, T.c1, T.c2);
+      if (t === 7) back += wing(-1, 16, 36, 36, `url(#${w})`, T.c2) + wing(1, 84, 36, 36, `url(#${w})`, T.c2);
+      if (t === 8) back += rays(50, 48, 30, 74, 18, `${T.c}66`) + wing(-1, 14, 34, 44, `url(#${w})`, T.c2) + wing(1, 86, 34, 44, `url(#${w})`, T.c2);
+      // the mark in the middle
+      mark = [
+        chev(40),
+        chev(32) + chev(48),
+        chev(26) + chev(40) + chev(54),
+        star(50, 47, 21, ink),
+        `<circle cx="50" cy="47" r="23" fill="none" stroke="#fffdf6" stroke-width="3.4"/><circle cx="50" cy="47" r="23" fill="none" stroke="${T.c2}" stroke-width="1" stroke-dasharray="2 4"/>` + star(50, 47, 16, ink),
+        `<path d="M50 22 L70 40 L50 74 L30 40 Z" ${ink}/><path d="M30 40 L70 40 M50 22 L41 40 L50 74 L59 40 Z" fill="none" stroke="${T.c2}" stroke-width="1.7"/><path d="M50 22 L41 40 L30 40 Z" fill="#ffffff" opacity=".7"/>`,
+        anchor(50, 50, .5, 0, "#fffdf6", T.c2),
+        `<circle cx="50" cy="47" r="15" fill="none" stroke="${T.c2}" stroke-width="8"/><circle cx="50" cy="47" r="15" fill="none" stroke="#fffdf6" stroke-width="4.6"/><circle cx="50" cy="47" r="5.5" fill="#fffdf6" stroke="${T.c2}" stroke-width="1.5"/>` +
+          Array.from({ length: 8 }, (_, k) => { const a = k * Math.PI / 4, [x1, y1] = pol(50, 47, 5, a), [x2, y2] = pol(50, 47, 26, a); return `<path d="M${f(x1)} ${f(y1)} L${f(x2)} ${f(y2)}" stroke="${T.c2}" stroke-width="6" stroke-linecap="round"/><path d="M${f(x1)} ${f(y1)} L${f(x2)} ${f(y2)}" stroke="#fffdf6" stroke-width="3" stroke-linecap="round"/>`; }).join(""),
+        crown(50, 62, 46, "#fffdf6", T.c2, "#e0344a") + star(50, 75, 6.5, ink),
+      ][t];
+      // on top of the shield
+      const rivet = (x, y, r = 2.4) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${m})" stroke="${dark}" stroke-opacity=".6" stroke-width=".8"/>`;
+      if (t === 0) front += rivet(20, 22) + rivet(80, 22) + rivet(24, 58) + rivet(76, 58) + `<path d="M26 30 l9 6 M68 66 l7 -4 M62 26 l4 7" stroke="#00000055" stroke-width="1.2"/>`;
+      if (t === 1) front += [[20, 22], [50, 10], [80, 22], [22, 46], [78, 46], [28, 68], [72, 68]].map(([x, y]) => rivet(x, y)).join("");
+      if (t === 2) front += [[20, 22], [80, 22], [21, 40], [79, 40], [24, 58], [76, 58]].map(([x, y]) => rivet(x, y, 2.1)).join("");
+      if (t >= 4) front += `<path d="M50 -6 l7 9 l-7 9 l-7 -9 Z" fill="${t === 5 ? "#e9f6ff" : `url(#${w})`}" stroke="${T.c2}" stroke-width="1.6"/>`;
+      if (t === 5) front += `<g class="em-twinkle">` + [[16, 10, 4], [86, 6, 3], [92, 70, 3.4]].map(([x, y, r]) => star(x, y, r, `fill="#ffffff"`, 4, .25)).join("") + `</g>`;
+      if (t >= 6) front += `<path d="M14 82 Q32 92 50 90 Q68 92 86 82 L92 94 L78 92 L82 102 Q66 96 50 98 Q34 96 18 102 L22 92 L8 94 Z" fill="${t === 6 ? T.c : "#b3202e"}" stroke="${dark}" stroke-opacity=".7" stroke-width="1.6" stroke-linejoin="round"/>`;
+      if (t === 7) front += star(50, -6, 9, `fill="url(#${w})" stroke="${T.c2}" stroke-width="1.6"`);
+      if (t === 8) front += `<g class="em-twinkle">` + [[24, -4], [50, -10], [76, -4]].map(([x, y]) => star(x, y, 6.5, `fill="#fff6c8" stroke="${T.c2}" stroke-width="1.2"`)).join("") + `</g>`;
+      const pips = div ? Array.from({ length: 3 }, (_, k) => `<path d="M${38 + k * 12} ${t >= 4 ? 86 : 84} l4 -4 l4 4 l-4 4 Z" fill="${k < div ? "#fffdf6" : "#00000066"}" stroke="${T.c2}" stroke-width="1"/>`).join("") : "";
+      const sheen = t >= 3 ? `<g clip-path="url(#${c})"><rect class="em-sheen" x="-60" y="-10" width="26" height="130" fill="url(#${gl})" transform="skewX(-18)"/></g>` : "";
+      const vb = t <= 2 ? "-6 -4 112 108" : t === 3 ? "-8 -6 116 112" : t <= 5 ? "-11 -10 122 118" : t === 6 ? "-16 -12 132 124" : "-18 -14 136 126";
+      return `<svg viewBox="${vb}" class="emblem t${t}"><defs>` +
+        metal(g, T, .3, 1) + metal(m, T) + `<linearGradient id="${w}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.c1}"/><stop offset=".5" stop-color="${T.c}"/><stop offset="1" stop-color="${T.c2}"/></linearGradient>` +
+        `<linearGradient id="${gl}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>` +
+        `<clipPath id="${c}"><path d="${SH}"/></clipPath></defs>` +
+        back +
+        `<path d="${SH}" fill="${dark}" transform="translate(0 3)" opacity=".55"/>` +
+        `<path d="${SH}" fill="url(#${g})" stroke="${T.c2}" stroke-width="3"/>` +
+        (t >= 2 ? `<path d="${IN}" fill="none" stroke="${dark}" stroke-opacity=".35" stroke-width="2.6"/>` : "") +
+        `<path d="${IN}" fill="none" stroke="#ffffff" stroke-opacity="${t === 0 ? .18 : .4}" stroke-width="1.6"/>` +
+        `<path d="M50 ${t >= 4 ? 1 : 4} L${t >= 4 ? "91 15 L89 34 Q50 24 11 34 L9 15" : "88 18 L86 36 Q50 26 14 36 L12 18"} Z" fill="#ffffff" opacity="${t === 0 ? .08 : .18}"/>` +
+        mark + sheen + front + pips + `</svg>`;
+    }
+
+    // ---------- the frame around the profile icon (190×190 porthole, drawn in a 250 box) ----------
+    function frame(t) {
+      const T = TIERS[t], n = ++svgUid, id = s => `f${s}${t}_${n}`, g = id("g"), w = id("w"), gl = id("l");
+      const C = 95, dark = "#070b12";
+      let back = "", front = "";
+      const ringW = t >= 6 ? 15 : 14;
+      // the base ring
+      let ring = `<circle cx="${C}" cy="${C}" r="88" fill="none" stroke="#000000aa" stroke-width="${ringW + 3}" transform="translate(0 3)"/>` +
+        `<circle cx="${C}" cy="${C}" r="86" fill="none" stroke="url(#${g})" stroke-width="${ringW}"/>` +
+        `<circle cx="${C}" cy="${C}" r="${86 - ringW / 2}" fill="none" stroke="${dark}" stroke-opacity=".6" stroke-width="1.6"/>` +
+        `<circle cx="${C}" cy="${C}" r="${86 + ringW / 2}" fill="none" stroke="#ffffff" stroke-opacity="${t ? .3 : .15}" stroke-width="1.2"/>`;
+      const bolt = (a, r = 4, hex = false) => { const [x, y] = pol(C, C, 86, a);
+        return hex ? `<path d="${Array.from({ length: 6 }, (_, k) => { const [px, py] = pol(x, y, r, k * Math.PI / 3); return (k ? "L" : "M") + f(px) + " " + f(py); }).join("")}Z" fill="url(#${w})" stroke="${dark}" stroke-width="1"/>`
+                   : `<circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="url(#${w})" stroke="${dark}" stroke-opacity=".7" stroke-width="1"/><circle cx="${f(x - r * .3)}" cy="${f(y - r * .3)}" r="${f(r * .35)}" fill="#fff" opacity=".6"/>`; };
+      const around = (k, fn, off = 0) => Array.from({ length: k }, (_, i) => fn(off + i * 2 * Math.PI / k)).join("");
+      if (t === 0) front += around(8, a => bolt(a, 4.6, true), Math.PI / 8);
+      if (t === 1) front += around(12, a => bolt(a, 3.6));
+      if (t === 2) { ring += `<circle cx="${C}" cy="${C}" r="97" fill="none" stroke="url(#${g})" stroke-width="3"/>`; front += around(12, a => bolt(a, 3.4)); }
+      if (t === 3) { ring += `<circle cx="${C}" cy="${C}" r="86" fill="none" stroke="${T.c2}" stroke-width="4" stroke-dasharray="5 4" opacity=".55"/><circle cx="${C}" cy="${C}" r="98" fill="none" stroke="url(#${g})" stroke-width="3.5"/>`;
+        front += around(4, a => star(...pol(C, C, 86, a), 9, `fill="url(#${w})" stroke="${T.c2}" stroke-width="1.5"`), -Math.PI / 2); }
+      if (t === 4) { ring += `<circle cx="${C}" cy="${C}" r="86" fill="none" stroke="${T.c2}" stroke-width="5" stroke-dasharray="1.5 7.5" opacity=".7"/>`;
+        back += around(4, a => { const [x1, y1] = pol(C, C, 92, a - .12), [x2, y2] = pol(C, C, 116, a), [x3, y3] = pol(C, C, 92, a + .12); return `<path d="M${f(x1)} ${f(y1)} L${f(x2)} ${f(y2)} L${f(x3)} ${f(y3)} Z" fill="url(#${w})" stroke="${T.c2}" stroke-width="1.6"/>`; }, -Math.PI / 2) +
+                around(4, a => { const [x1, y1] = pol(C, C, 92, a - .08), [x2, y2] = pol(C, C, 106, a), [x3, y3] = pol(C, C, 92, a + .08); return `<path d="M${f(x1)} ${f(y1)} L${f(x2)} ${f(y2)} L${f(x3)} ${f(y3)} Z" fill="url(#${w})" stroke="${T.c2}" stroke-width="1.4"/>`; }, -Math.PI / 4); }
+      if (t === 5) { back += `<circle cx="${C}" cy="${C}" r="104" fill="none" stroke="${T.c}" stroke-opacity=".35" stroke-width="6" class="fr-pulse"/>`;
+        front += around(8, a => { const [x, y] = pol(C, C, 86, a), r = 9; return `<path d="M${f(x)} ${f(y - r)} L${f(x + r * .7)} ${f(y)} L${f(x)} ${f(y + r)} L${f(x - r * .7)} ${f(y)} Z" fill="#e9f6ff" stroke="${T.c2}" stroke-width="1.4" transform="rotate(${f(a * 180 / Math.PI + 90)} ${f(x)} ${f(y)})"/>`; }, -Math.PI / 2) +
+          `<g class="em-twinkle">` + [[20, 26, 6], [172, 40, 5], [168, 168, 6], [14, 150, 4]].map(([x, y, r]) => star(x, y, r, `fill="#ffffff"`, 4, .22)).join("") + `</g>`; }
+      if (t === 6) back += around(8, a => { const [x1, y1] = pol(C, C, 92, a), [x2, y2] = pol(C, C, 112, a), [x3, y3] = pol(C, C, 118, a);
+          return `<path d="M${f(x1)} ${f(y1)} L${f(x2)} ${f(y2)}" stroke="${dark}" stroke-width="9" stroke-linecap="round"/><path d="M${f(x1)} ${f(y1)} L${f(x2)} ${f(y2)}" stroke="url(#${w})" stroke-width="6" stroke-linecap="round"/>` +
+                 `<ellipse cx="${f(x3)}" cy="${f(y3)}" rx="6.5" ry="9" transform="rotate(${f(a * 180 / Math.PI + 90)} ${f(x3)} ${f(y3)})" fill="url(#${w})" stroke="${dark}" stroke-width="1.4"/>`; }, -Math.PI / 2) ,
+        front += around(8, a => bolt(a, 4.2), -Math.PI / 2);
+      if (t >= 7) { back += (t === 8 ? rays(C, C, 92, 128, 24, `${T.c}40`) : "") + laurel(C, C, 104, 98, 246, 9, `url(#${w})`, T.c2, 1.25) + laurel(C, C, 104, 82, -66, 9, `url(#${w})`, T.c2, 1.25);
+        front += around(10, a => bolt(a, 3.6), -Math.PI / 2) +
+          (t === 7 ? star(C, 3, 15, `fill="url(#${w})" stroke="${T.c2}" stroke-width="2"`) : crown(C, 12, 56, `url(#${w})`, T.c2, "#e0344a")) +
+          `<path d="M${C - 34} ${C + 96} L${C + 34} ${C + 96} L${C + 40} ${C + 108} L${C + 26} ${C + 106} L${C} ${C + 112} L${C - 26} ${C + 106} L${C - 40} ${C + 108} Z" fill="#b3202e" stroke="${dark}" stroke-opacity=".7" stroke-width="1.6" stroke-linejoin="round"/>`; }
+      const sheen = t >= 3 ? `<circle cx="${C}" cy="${C}" r="86" fill="none" stroke="url(#${gl})" stroke-width="${ringW}" class="fr-sheen" style="transform-origin:${C}px ${C}px"/>` : "";
+      return `<svg class="rframe t${t}" viewBox="-30 -30 250 250" aria-hidden="true"><defs>` + metal(g, T) +
+        `<linearGradient id="${w}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.c1}"/><stop offset=".5" stop-color="${T.c}"/><stop offset="1" stop-color="${T.c2}"/></linearGradient>` +
+        `<linearGradient id="${gl}" x1="0" y1="0" x2="1" y2="1"><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".7"/><stop offset=".65" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>` +
+        back + ring + sheen + front + `</svg>`;
+    }
+    return { emblem, frame };
+  })();
+  const emblemSVG = (t, div = 0) => RANK_ART.emblem(t, div);
   const rankEmblem = rp => { const k = rankOf(rp); return emblemSVG(k.t, k.cap === 100 ? Math.floor((Math.max(0, rp) % 300) / 100) + 1 : 0); };
   function rankOf(rp) {
     rp = Math.max(0, rp | 0);
@@ -7354,7 +7485,7 @@
       : `<span><small>No online record yet</small></span>`;
     return `<div class="pcard vs-card" style="--rc:${k ? k.c : "#7f8a96"}"><div class="pc-glow"></div>` +
       `<div class="pc-tag ntag tag-${look.tag}"><span>${cleanName(name) || "Captain"}</span></div>` +
-      `<div class="pc-icon">${iconHTML(look.icon, "big")}</div><div class="pc-rank">${rank}</div><div class="pc-stats">${stats}</div></div>`;
+      `<div class="pc-icon${k ? " rf" : ""}">${k ? RANK_ART.frame(k.t) : ""}${iconHTML(look.icon, "big")}</div><div class="pc-rank">${rank}</div><div class="pc-stats">${stats}</div></div>`;
   }
   function showVersus(then) {                     // then: what runs once it closes (ship placement starts after, so it doesn't stutter the intro)
     if (mode !== "mp") { if (then) then(); return; }
@@ -7387,7 +7518,7 @@
     card.style.setProperty("--rc", k.c);
     document.getElementById("pcTag").className = "pc-tag ntag tag-" + Look.me.tag;
     document.getElementById("pcName").textContent = myName || "Captain";
-    document.getElementById("pcIcon").innerHTML = iconHTML(Look.me.icon, "big");
+    const pi = document.getElementById("pcIcon"); pi.innerHTML = RANK_ART.frame(k.t) + iconHTML(Look.me.icon, "big"); pi.classList.add("rf");
     document.getElementById("pcEmblem").innerHTML = rankEmblem(rp);
     document.getElementById("pcRName").textContent = k.label.toUpperCase();
     document.getElementById("pcBar").style.width = (k.cap ? Math.min(100, k.sp / k.cap * 100) : 100) + "%";
