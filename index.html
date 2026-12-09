@@ -2756,6 +2756,108 @@
   .sunkmark span { display: none; }
   .cell.shielded { background-image: url(assets/marks/shield.webp) !important; background-size: 100% 100% !important; background-repeat: no-repeat !important; box-shadow: none !important; }
   .cell.mined { background-image: url(assets/marks/mine.webp) !important; background-size: 100% 100% !important; background-repeat: no-repeat !important; box-shadow: none !important; }
+
+  /* ---- v110: DRAWN UI PIECES (stretch edges from the art notes, art at 2x) ---- */
+  #home .lobbybar { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/menu_top_bar.webp) 0 40 0 40 fill / 0px 20px 0px 20px stretch !important; background: none !important; box-shadow: none !important; }
+  #home .lb-play { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/menu_play_button.webp) 0 64 0 64 fill / 0px 32px 0px 32px stretch !important; background: none !important; box-shadow: none !important; color: #3a2200 !important; text-shadow: 0 1px 0 #fff6 !important;}
+  #home .lb-tab { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/menu_menu_tab.webp) 0 28 0 28 fill / 0px 14px 0px 14px stretch !important; background: none !important; box-shadow: none !important; height: 63px; align-self: center; padding: 0 20px 0 24px !important; }
+  #home .lobbybar .wallet { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/menu_coins_wallet.webp) 0 36 0 56 fill / 0px 18px 0px 28px stretch !important; background: none !important; box-shadow: none !important; padding-left: 5px !important; padding-right: 16px !important;}
+  #home .lb-fb { background: url(assets/ui/menu_feedback_button.webp) center / 100% 100% no-repeat !important; border: 0 !important; box-shadow: none !important; color: transparent !important; font-size: 0 !important; text-shadow: none !important;}
+  #home [data-go="settings"] { background: url(assets/ui/menu_settings_button.webp) center / 100% 100% no-repeat !important; border: 0 !important; box-shadow: none !important; color: transparent !important; font-size: 0 !important; text-shadow: none !important;}
+  #home [data-go="quit"] { background: url(assets/ui/menu_exit_button.webp) center / 100% 100% no-repeat !important; border: 0 !important; box-shadow: none !important; color: transparent !important; font-size: 0 !important; text-shadow: none !important;}
+  #soundbtn#soundbtn { background: url(assets/ui/menu_sound_button.webp) center / 100% 100% no-repeat !important; border: 0 !important; box-shadow: none !important; color: transparent !important; font-size: 0 !important; text-shadow: none !important;}
+  #soundbtn#soundbtn.off { background: url(assets/ui/menu_sound_button_off.webp) center / 100% 100% no-repeat !important; border: 0 !important; box-shadow: none !important; color: transparent !important; font-size: 0 !important; text-shadow: none !important;}
+  #fsbtn#fsbtn { background: url(assets/ui/menu_fullscreen_button.webp) center / 100% 100% no-repeat !important; border: 0 !important; box-shadow: none !important; color: transparent !important; font-size: 0 !important; text-shadow: none !important;}
+  #fsbtn#fsbtn.on { background: url(assets/ui/menu_fullscreen_button_exit.webp) center / 100% 100% no-repeat !important; border: 0 !important; box-shadow: none !important; color: transparent !important; font-size: 0 !important; text-shadow: none !important;}
+  #gearbtn#gearbtn { background: url(assets/ui/battle_settings_button_ingame.webp) center / 100% 100% no-repeat !important; border: 0 !important; box-shadow: none !important; color: transparent !important; font-size: 0 !important; text-shadow: none !important;}
+  #menubtn#menubtn { background: url(assets/ui/battle_menu_button_ingame.webp) center / 100% 100% no-repeat !important; border: 0 !important; box-shadow: none !important; color: transparent !important; font-size: 0 !important; text-shadow: none !important;}
+  #home .lb-fb svg, #home .lb-icon::before, #home .lb-icon::after { display: none !important; }
+  .mbtn:not(.small) { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/menu_button.webp) 0 72 0 100 fill / 0px 36px 0px 50px stretch !important; background: none !important; box-shadow: none !important; min-height: 50px; position: relative;}
+  .mbtn.small { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/menu_button.webp) 0 44 0 60 fill / 0px 22px 0px 30px stretch !important; background: none !important; box-shadow: none !important; }
+  .mbtn:not(.small) > span:first-child { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; display: grid; place-items: center; margin: 0 !important; }
+  .mbtn:not(.small):has(> span:first-child) { padding-left: 52px !important; }
+  #home .botplay { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/menu_bot_play_panel.webp) 60 60 60 60 fill / 30px 30px 30px 30px stretch !important; background: none !important; box-shadow: none !important; }
+  #home .botplay .bp-main { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/menu_bot_play_panel__info_box.webp) 24 24 24 24 fill / 12px 12px 12px 12px stretch !important; background: none !important; box-shadow: none !important; }
+  #home .botplay .bp-radar { background: url(assets/ui/menu_bot_play_panel__radar.webp) center / 100% 100% no-repeat !important; border: 0 !important; box-shadow: none !important; border-radius: 50%;}
+  #home .botplay .diff button { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/menu_bot_play_panel__difficulty_button.webp) 20 24 28 24 fill / 10px 12px 14px 12px stretch !important; background: none !important; box-shadow: none !important; }
+  #home .botplay .diff button::before { background: url(assets/ui/menu_bot_play_panel__lamp_easy.webp) center / 100% 100% no-repeat !important; box-shadow: none !important; width: 12px; height: 12px; margin-left: -6px; }
+  #home .botplay .diff [data-lvl=medium]::before { background-image: url(assets/ui/menu_bot_play_panel__lamp_medium.webp) !important; }
+  #home .botplay .diff [data-lvl=hard]::before { background-image: url(assets/ui/menu_bot_play_panel__lamp_hard.webp) !important; }
+  #home .playdrop { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/menu_play_tiles.webp) 60 60 60 60 fill / 30px 30px 30px 30px stretch !important; background: none !important; box-shadow: none !important; }
+  #home .pd-tile.qm { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/menu_play_tiles__normal_tile.webp) 72 72 72 72 fill / 36px 36px 36px 36px stretch !important; background: none !important; box-shadow: none !important; }
+  #home .pd-tile.rk { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/menu_play_tiles__ranked_tile.webp) 72 72 72 72 fill / 36px 36px 36px 36px stretch !important; background: none !important; box-shadow: none !important; color: #3a2200;}
+  #home .pd-wheel { background: url(assets/ui/menu_play_tiles__wheel_icon.webp) center / 100% 100% no-repeat !important; border: 0 !important; box-shadow: none !important; }
+  #home .pd-wheel svg { visibility: hidden; }
+  :is(#home, #vsScreen) .pcard { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/menu_player_card.webp) 80 80 80 80 fill / 40px 40px 40px 40px stretch !important; background: none !important; box-shadow: none !important; }
+  :is(#home, #vsScreen) .pcard > .pc-glow, :is(#home, #vsScreen) .pcard::before, :is(#home, #vsScreen) .pcard::after { display: none !important; }
+  .set { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/settings_row_toggle.webp) 24 24 24 24 fill / 12px 12px 12px 12px stretch !important; background: none !important; box-shadow: none !important; }
+  #home .set input[type=checkbox], .gameset .set input[type=checkbox] { background: url(assets/ui/settings_row_toggle__switch_off.webp) center / 100% 100% no-repeat !important; box-shadow: none !important; border: 0 !important; width: 47px !important; height: 27px !important; }
+  #home .set input[type=checkbox]:checked, .gameset .set input[type=checkbox]:checked { background-image: url(assets/ui/settings_row_toggle__switch_on.webp) !important; }
+  #home .set input[type=checkbox]::before, .gameset .set input[type=checkbox]::before { display: none !important; }
+  #home .set input[type=range], .gameset .set input[type=range] { height: 10px !important; border-radius: 0 !important; box-shadow: none !important;
+    background: url(assets/ui/common__progress_fill_gold.webp) 0 0 / var(--v, 50%) 100% no-repeat, url(assets/ui/common__progress_track.webp) 0 0 / 100% 100% no-repeat !important; }
+  #home .set input[type=range]::-webkit-slider-thumb, .gameset .set input[type=range]::-webkit-slider-thumb { width: 20px !important; height: 20px !important; border: 0 !important; box-shadow: none !important; background: url(assets/ui/settings_row_toggle__slider_knob.webp) center / 100% 100% no-repeat !important; }
+  #home .set input[type=range]::-moz-range-thumb, .gameset .set input[type=range]::-moz-range-thumb { width: 20px !important; height: 20px !important; border: 0 !important; box-shadow: none !important; background: url(assets/ui/settings_row_toggle__slider_knob.webp) center / 100% 100% no-repeat !important; }
+  .pc-bar { background: url(assets/ui/common__progress_track.webp) 0 0 / 100% 100% no-repeat !important; border: 0 !important; box-shadow: none !important; }
+  .pc-bar > s, .pc-bar > i { border-style: solid; border-width: 0; border-color: transparent; border-image: url(assets/ui/common__progress_fill_gold.webp) 0 12 fill / 0 6px stretch; background: none !important; box-shadow: none !important; }
+  .rk-bar { background: url(assets/ui/common__progress_track.webp) 0 0 / 100% 100% no-repeat !important; border: 0 !important; box-shadow: none !important; }
+  .rk-bar > s, .rk-bar > i { border-style: solid; border-width: 0; border-color: transparent; border-image: url(assets/ui/common__progress_fill_gold.webp) 0 12 fill / 0 6px stretch; background: none !important; box-shadow: none !important; }
+  .erk-bar { background: url(assets/ui/common__progress_track.webp) 0 0 / 100% 100% no-repeat !important; border: 0 !important; box-shadow: none !important; }
+  .erk-bar > s, .erk-bar > i { border-style: solid; border-width: 0; border-color: transparent; border-image: url(assets/ui/common__progress_fill_gold.webp) 0 12 fill / 0 6px stretch; background: none !important; box-shadow: none !important; }
+  .pp-bar { background: url(assets/ui/common__progress_track.webp) 0 0 / 100% 100% no-repeat !important; border: 0 !important; box-shadow: none !important; }
+  .pp-bar > s, .pp-bar > i { border-style: solid; border-width: 0; border-color: transparent; border-image: url(assets/ui/common__progress_fill_green.webp) 0 12 fill / 0 6px stretch; background: none !important; box-shadow: none !important; }
+  .tbar { background: url(assets/ui/common__progress_track.webp) 0 0 / 100% 100% no-repeat !important; border: 0 !important; box-shadow: none !important; }
+  .tbar > s, .tbar > i { border-style: solid; border-width: 0; border-color: transparent; border-image: url(assets/ui/common__progress_fill_green.webp) 0 12 fill / 0 6px stretch; background: none !important; box-shadow: none !important; }
+  .ul-bar { background: url(assets/ui/common__progress_track.webp) 0 0 / 100% 100% no-repeat !important; border: 0 !important; box-shadow: none !important; }
+  .ul-bar > s, .ul-bar > i { border-style: solid; border-width: 0; border-color: transparent; border-image: url(assets/ui/common__progress_fill_red.webp) 0 12 fill / 0 6px stretch; background: none !important; box-shadow: none !important; }
+  .pt-bar { background: url(assets/ui/common__progress_track.webp) 0 0 / 100% 100% no-repeat !important; border: 0 !important; box-shadow: none !important; }
+  .pt-bar > s, .pt-bar > i { border-style: solid; border-width: 0; border-color: transparent; border-image: url(assets/ui/common__progress_fill_purple.webp) 0 12 fill / 0 6px stretch; background: none !important; box-shadow: none !important; }
+  #turnside.them .tbar > s { border-image-source: url(assets/ui/common__progress_fill_red.webp) !important; }
+  .panel.handmode { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/battle_card_hand.webp) 104 72 72 72 fill / 52px 36px 36px 36px stretch !important; background: none !important; box-shadow: none !important; }
+  .panel:not(.handmode) { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/placement_panel.webp) 84 72 72 72 fill / 42px 36px 36px 36px stretch !important; background: none !important; box-shadow: none !important; }
+  .panel.handmode .hand { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/battle_card_hand__card_well.webp) 32 32 32 32 fill / 16px 16px 16px 16px stretch !important; background: none !important; box-shadow: none !important; }
+  .hcount { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/battle_card_hand__count_chip.webp) 0 24 0 24 fill / 0px 12px 0px 12px stretch !important; background: none !important; box-shadow: none !important; padding: 0 10px !important;}
+  #charges { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/battle_card_pick_box.webp) 84 48 48 48 fill / 42px 24px 24px 24px stretch !important; background: none !important; box-shadow: none !important; }
+  #upgrades { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/battle_shop_box.webp) 84 56 56 56 fill / 42px 28px 28px 28px stretch !important; background: none !important; box-shadow: none !important; }
+  #endTurn { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/battle_end_turn_button.webp) 0 44 0 44 fill / 0px 22px 0px 22px stretch !important; background: none !important; box-shadow: none !important; }
+  #openShop { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/battle_end_turn_button.webp) 0 44 0 44 fill / 0px 22px 0px 22px stretch !important; background: none !important; box-shadow: none !important; }
+  #fleet { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/battle_enemy_fleet_panel.webp) 84 56 56 56 fill / 42px 28px 28px 28px stretch !important; background: none !important; box-shadow: none !important; }
+  #myfleet { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/battle_your_fleet_panel.webp) 84 56 56 56 fill / 42px 28px 28px 28px stretch !important; background: none !important; box-shadow: none !important; }
+  .fleetpanel .fsize { background: url(assets/ui/battle_fleet_panel__row_badge.webp) center / 100% 100% no-repeat !important; border: 0 !important; box-shadow: none !important; width: 17px; height: 17px;}
+  .fleetpanel .chip { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/battle_fleet_panel__stat_chip.webp) 0 22 0 22 fill / 0px 11px 0px 11px stretch !important; background: none !important; box-shadow: none !important; }
+  #passives { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/battle_passives.webp) 84 56 56 56 fill / 42px 28px 28px 28px stretch !important; background: none !important; box-shadow: none !important; }
+  #passives .ptile { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/battle_passives__slot.webp) 20 20 20 20 fill / 10px 10px 10px 10px stretch !important; background: none !important; box-shadow: none !important; }
+  #passives .pastimer { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/battle_passives__turns_pill.webp) 0 44 0 52 fill / 0px 22px 0px 26px stretch !important; background: none !important; box-shadow: none !important; }
+  #ppbar { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/battle_power_points_bar.webp) 0 24 0 24 fill / 0px 12px 0px 12px stretch !important; background: none !important; box-shadow: none !important; }
+  #ppbar .pp-gems i { background: url(assets/ui/battle_power_points_bar__pip_empty.webp) center / 100% 100% no-repeat !important; border: 0 !important; box-shadow: none !important; transform: none !important; border-radius: 0 !important; }
+  #ppbar .pp-gems i.on { background-image: url(assets/ui/battle_power_points_bar__pip_full.webp) !important; }
+  #ppbar .pp-gems i.lock { opacity: .45; }
+  #ppbar .pp-gems i::before, #ppbar .pp-gems i::after { display: none !important; }
+  #turnbar { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/battle_turn_bar.webp) 32 36 36 36 fill / 16px 18px 18px 18px stretch !important; background: none !important; box-shadow: none !important; }
+  #turnside { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/battle_turn_reminder.webp) 28 30 32 30 fill / 14px 15px 16px 15px stretch !important; background: none !important; box-shadow: none !important; }
+  #turnside .tclock { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/battle_turn_reminder__timer_box.webp) 0 16 0 16 fill / 0px 8px 0px 8px stretch !important; background: none !important; box-shadow: none !important; padding: 0 7px !important;}
+  .shipbtn { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/placement_panel__ship_slot.webp) 32 32 32 32 fill / 16px 16px 16px 16px stretch !important; background: none !important; box-shadow: none !important; }
+  .shipbtn.sel { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/placement_panel__ship_slot_selected.webp) 32 32 32 32 fill / 16px 16px 16px 16px stretch !important; background: none !important; box-shadow: none !important; }
+  .shipbtn .count { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/placement_panel__count_badge.webp) 0 22 0 22 fill / 0px 11px 0px 11px stretch !important; background: none !important; box-shadow: none !important; color: #fff !important;}
+  .panel kbd { background: url(assets/ui/placement_panel__key_badge.webp) center / 100% 100% no-repeat !important; border: 0 !important; box-shadow: none !important; color: #1a2a3a !important;}
+  .startbtn:not(.ghost) { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/placement_panel__ready_button.webp) 0 52 0 52 fill / 0px 26px 0px 26px stretch !important; background: none !important; box-shadow: none !important; color: #062a16 !important;}
+  .startbtn:not(.ghost):disabled, .startbtn:not(.ghost).locked { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/placement_panel__locked_button.webp) 0 52 0 52 fill / 0px 26px 0px 26px stretch !important; background: none !important; box-shadow: none !important; color: #e8eef4 !important;}
+  .startbtn.ghost { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/menu_button.webp) 0 52 0 72 fill / 0px 26px 0px 36px stretch !important; background: none !important; box-shadow: none !important; }
+  .hand .slot.empty, .hand .eslot { background: url(assets/ui/battle_card_hand__empty_slot.webp) center / 100% 100% no-repeat !important; border: 0 !important; }
+  .ai.ui { width: 1.15em; height: 1.15em; vertical-align: -.2em; }
+
+  /* phones: compact drawn top-bar pieces so everything fits on one row */
+  @media (max-height: 520px) {
+    body.touch #home .lobbybar { height: 46px; }
+    body.touch #home .lb-tab { height: 42px !important; padding: 0 10px 0 12px !important; border-image-width: 0 10px !important; font-size: .62rem !important; letter-spacing: 1px !important; }
+    body.touch #home .lb-play { height: 34px; padding: 0 22px !important; border-image-width: 0 24px !important; }
+    body.touch #home .lobbybar .wallet { border-image-width: 0 13px 0 20px !important; padding-left: 3px !important; }
+    body.touch #home :is(.lb-fb, [data-go="settings"], [data-go="quit"]) { width: 32px !important; height: 32px !important; }
+  }
+  @media (max-height: 520px) and (max-width: 620px) {
+    body.touch #home .lb-tab { padding: 0 7px 0 9px !important; border-image-width: 0 8px !important; font-size: .56rem !important; }
+    body.touch #home .lb-play { padding: 0 16px !important; }
+  }
 </style>
 </head>
 <body>
@@ -7647,6 +7749,45 @@
     }
   }
 
+
+  // ---- v110: the drawn interface icons replace the emoji wherever they show up as text ----
+  const UI_ICON = {"📳": "vibration_mode", "👁": "eye", "⚠": "warning_sign", "🥇": "first_place_medal", "⏱": "stopwatch", "🐞": "lady_beetle", "⏳": "hourglass_with_flowing_sand", "☰": "trigram_for_heaven", "🔄": "anticlockwise_downwards_and_upwards_open", "🛒": "shopping_trolley", "⚖": "scales", "🏆": "trophy", "✦": "black_four_pointed_star", "✕": "multiplication_x", "🕒": "clock_face_three_oclock", "⏻": "power_symbol", "🎁": "wrapped_present", "✨": "sparkles", "👤": "bust_in_silhouette", "🥈": "second_place_medal", "🥉": "third_place_medal", "🔊": "speaker_with_three_sound_waves", "🔗": "link_symbol", "⎙": "print_screen_symbol", "🎉": "party_popper", "🖥": "desktop_computer", "🔒": "lock", "⛶": "square_four_corners", "🗗": "overlap", "📐": "triangular_ruler", "✓": "check_mark", "🤖": "robot_face", "🎖": "military_medal", "💬": "speech_balloon", "🪙": "coin", "🔇": "speaker_with_cancellation_stroke", "💎": "gem_stone", "🎵": "musical_note", "💡": "electric_light_bulb", "✎": "lower_right_pencil", "✔": "heavy_check_mark", "📱": "mobile_phone"};
+  const UI_RE = new RegExp("(" + Object.keys(UI_ICON).join("|") + ")\uFE0F?", "g");
+  const ART_SKIP = new Set(["SCRIPT", "STYLE", "TEXTAREA", "OPTION", "TITLE", "INPUT", "SELECT"]);
+  function artText(t) {
+    const p = t.parentNode; if (!p || ART_SKIP.has(p.nodeName) || p.namespaceURI === "http://www.w3.org/2000/svg" || p.closest("[data-noart], #soundbtn, #fsbtn, #gearbtn, #menubtn, .lb-icon")) return;
+    const v = t.nodeValue; UI_RE.lastIndex = 0; if (!v || !UI_RE.test(v)) return;
+    UI_RE.lastIndex = 0; const frag = document.createDocumentFragment(); let last = 0, mm;
+    while ((mm = UI_RE.exec(v))) {
+      if (mm.index > last) frag.append(v.slice(last, mm.index));
+      const im = document.createElement("img"); im.className = "ai ui"; im.alt = mm[1]; im.draggable = false; im.src = ART + "ui/icons/" + UI_ICON[mm[1]] + ".webp";
+      frag.append(im); last = mm.index + mm[0].length;
+    }
+    if (last < v.length) frag.append(v.slice(last));
+    p.replaceChild(frag, t);
+  }
+  function artify(root) {
+    if (root.nodeType === 3) return artText(root);
+    if (root.nodeType !== 1) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [];
+    while (w.nextNode()) list.push(w.currentNode);
+    list.forEach(artText);
+  }
+  function syncArtBtns() {
+    const sb = document.getElementById("soundbtn"), fb = document.getElementById("fsbtn");
+    if (sb) sb.classList.toggle("off", sb.textContent.includes("🔇"));
+    if (fb) fb.classList.toggle("on", !fb.textContent.includes("⛶"));
+  }
+  function syncSliders() { document.querySelectorAll(".set input[type=range]").forEach(r => r.style.setProperty("--v", ((r.value - (r.min || 0)) / ((r.max || 100) - (r.min || 0)) * 100) + "%")); }
+  document.addEventListener("input", e => { if (e.target.matches && e.target.matches(".set input[type=range]")) syncSliders(); });
+  new MutationObserver(ms => {
+    for (const mu of ms) {
+      if (mu.type === "characterData") artText(mu.target);
+      else mu.addedNodes.forEach(artify);
+    }
+    syncArtBtns();
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  artify(document.body); syncArtBtns(); syncSliders(); setTimeout(syncSliders, 800);
   // ---- VERSUS SCREEN: both player cards before an online match (tap to skip) ----
   let oppStats = null, vsKind = "private", vsTimer = 0, vsThen = null;
   function myStats() { const pr = Acct.profile && Acct.profile(); return pr ? [pr.wins | 0, pr.losses | 0, pr.ranked_wins | 0, pr.ranked_losses | 0] : null; }
