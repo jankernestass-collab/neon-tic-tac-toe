@@ -3005,7 +3005,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 116</div>
+  <div class="buildtag">build 117</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -3322,12 +3322,14 @@
     <div class="endstats" id="endStats"></div>
     <div class="endrow"><div class="endreward" id="endReward"></div><div class="endrank" id="endRank"></div></div>
     <div class="rmnote" id="rematchNote"></div>
-    <div class="endbtns"><button class="startbtn" id="rematchBtn">REMATCH</button><button class="startbtn ghost" onclick="location.reload()">☰ BACK TO MENU</button><button class="startbtn ghost" data-feedback="1">💬 SEND FEEDBACK</button></div>
+    <div class="endbtns"><button class="startbtn" id="rematchBtn">REMATCH</button><button class="startbtn ghost" onclick="reloadGame()">☰ BACK TO MENU</button><button class="startbtn ghost" data-feedback="1">💬 SEND FEEDBACK</button></div>
   </div>
 
 <script>
   // v114: BASIC TRAINING — the tutorial is its own page load (flag set just before a reload): a 10×10 board, scripted by Admiral Laris
   const TUT = (() => { try { const v = sessionStorage.getItem("bs-tutorial"); sessionStorage.removeItem("bs-tutorial"); return v === "1"; } catch (e) { return false; } })();
+  // v117: the game reloads itself to go back to the menu / start the tutorial / rematch — full screen is remembered and comes back on the next click
+  function reloadGame() { try { if (document.fullscreenElement || document.webkitFullscreenElement) sessionStorage.setItem("bs-fs", "1"); } catch (e) {} location.reload(); }
   const N = TUT ? 10 : 40;                      // board is N × N squares (both players must have the same)
   let svgUid = 0;                               // unique ids inside generated SVG drawings
   // beta: errors are collected from the very start and sent to the server once it's reachable (see Tele)
@@ -7916,7 +7918,7 @@
     if (!/^[A-Z0-9]{5}$/.test(code || "")) return;
     try { sessionStorage.setItem("bs-again", JSON.stringify({ k: "mp", code, host: Net.state.isHost })); } catch (e) {}
     rmNote("Rematch! Setting up…");
-    setTimeout(() => location.reload(), Net.state.isHost ? 700 : 150);   // the host waits a moment so its message gets through
+    setTimeout(reloadGame, Net.state.isHost ? 700 : 150);   // the host waits a moment so its message gets through
   }
   function maybeRematch() {
     if (!myRematch || !oppRematch || !Net.state.isHost) return;
@@ -7935,7 +7937,7 @@
   document.getElementById("rematchBtn").onclick = () => {
     if (mode !== "mp") {
       try { sessionStorage.setItem("bs-again", JSON.stringify({ k: "bot", lvl: botLevel })); } catch (e) {}
-      location.reload(); return;
+      reloadGame(); return;
     }
     if (myRematch || rematchDead) return;
     myRematch = true;
@@ -8033,7 +8035,7 @@
     }
     setInterval(place, 120); addEventListener("resize", place);
     // ---- only the highlighted thing reacts ----
-    const allowed = el => !!(el && el.closest && (el.closest("#tutBox") || (allowFn && allowFn(el))));
+    const allowed = el => !!(el && el.closest && (el.closest("#tutBox, #fsbtn, #soundbtn") || (allowFn && allowFn(el))));   // full screen + sound always work
     ["pointerdown", "mousedown", "mouseup", "click", "dblclick", "contextmenu", "touchstart"].forEach(ev =>
       window.addEventListener(ev, e => { if (!allowed(e.target)) { e.stopImmediatePropagation(); e.preventDefault(); } }, true));
     window.addEventListener("keydown", e => {
@@ -8082,7 +8084,7 @@
     box.addEventListener("click", e => {                     // a click on the box finishes the typing at once
       if (typing && !e.target.closest("button")) { clearInterval(typing); typing = null; txt.innerHTML = txt.dataset.full; box.classList.remove("talking"); }
     });
-    ui.querySelector("#tutSkip").onclick = () => { try { localStorage.setItem("bs-tut-offered", "1"); } catch (e) {} location.reload(); };
+    ui.querySelector("#tutSkip").onclick = () => { try { localStorage.setItem("bs-tut-offered", "1"); } catch (e) {} reloadGame(); };
     const until = (fn, ms = 120) => new Promise(r => { const t = setInterval(() => { let v = false; try { v = fn(); } catch (e) {} if (v) { clearInterval(t); r(); } }, ms); });
     const me = () => sides.me;
     const slotOf = key => () => [...document.querySelectorAll(".hand .slot")].filter(s => me().inv[+s.dataset.k] === key);
@@ -8258,7 +8260,7 @@
         document.getElementById("rematchBtn").style.display = "none";
         const fb = document.querySelector('#overlay [data-feedback]'); if (fb) fb.style.display = "none";
         const back = document.querySelector('#overlay .endbtns .startbtn.ghost'); if (back) { back.textContent = "⚓ TO THE MENU"; back.classList.remove("ghost"); }
-        say("Outstanding, Captain! You're ready for real battles. Here's a little something for your trouble — don't spend it all on hats.", { nodim: true });
+        say("Outstanding, Captain! You're ready for real battles. Here's a little something for your trouble — don't spend it all on hats.", { nodim: true, allow: "#overlay" });
         const rb = document.getElementById("endReward");
         rb.className = "endreward show wait"; rb.innerHTML = '<span class="dots">Collecting your reward</span>';
         try {
@@ -8283,7 +8285,7 @@
     for (let k = 0; k < 9; k++) setTimeout(() => { if (el.isConnected) Sound.play("laris", k * 5 + 3); }, 120 + k * 78 + (k > 4 ? 120 : 0));
     el.onclick = e => { const b = e.target.closest("button"); if (!b) return; Sound.play("pick"); if (b.dataset.a === "yes") startTraining(); else el.remove(); };
   }
-  function startTraining() { try { sessionStorage.setItem("bs-tutorial", "1"); } catch (e) {} location.reload(); }
+  function startTraining() { try { sessionStorage.setItem("bs-tutorial", "1"); } catch (e) {} reloadGame(); }
 
   // ---- VERSUS SCREEN: both player cards before an online match (tap to skip) ----
   let oppStats = null, vsKind = "private", vsTimer = 0, vsThen = null;
@@ -8663,7 +8665,7 @@
   function leaveGame() {
     if (phase === "battle") Tele.match("left");
     if (mode === "mp") Net.send({ t: "bye" });
-    setTimeout(() => location.reload(), 250);
+    setTimeout(reloadGame, 250);
   }
 
   // ---- v111: fetch + decode the drawn art in the background right after start, so cards, panels and marks
@@ -8759,6 +8761,20 @@
   };
   const fsIcon = () => { fsb.textContent = isFs() ? "🗗" : "⛶"; setTimeout(() => { try { fitCamera(); } catch (x) {} }, 300); };
   document.addEventListener("fullscreenchange", fsIcon); document.addEventListener("webkitfullscreenchange", fsIcon);
+  // v117: after the game reloads itself (menu, tutorial, rematch) full screen returns on your first click — browsers only allow it on a click
+  if (!DESK && canFs) {
+    let want = false; try { want = sessionStorage.getItem("bs-fs") === "1"; sessionStorage.removeItem("bs-fs"); } catch (x) {}
+    if (want) {
+      const evs = ["pointerdown", "click", "keydown"];
+      const back = () => {
+        evs.forEach(ev => removeEventListener(ev, back, true));
+        if (isFs()) return;
+        const el = document.documentElement;
+        try { Promise.resolve((el.requestFullscreen || el.webkitRequestFullscreen).call(el, { navigationUI: "hide" })).catch(() => {}); } catch (x) {}
+      };
+      evs.forEach(ev => addEventListener(ev, back, true));
+    }
+  }
 
   const isTouch = matchMedia("(pointer: coarse)").matches;     // phones/tablets only: a PC with a touch screen keeps the full PC game
   if (!isTouch) return;
