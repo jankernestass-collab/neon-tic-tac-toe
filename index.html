@@ -2750,6 +2750,32 @@
   body.low-gfx .sea { background-image: none !important; }
   /* v112: on the main menu the harbor scene covers the battlefield completely — don't draw it underneath */
   body.in-menu #world { visibility: hidden; }
+  /* v113: rematch + quick chat */
+  .rmnote { min-height: 1.2em; font-weight: 700; color: #ffe45c; text-align: center; text-shadow: 0 1px 2px #000; }
+  #rematchBtn.waiting { filter: saturate(.4) brightness(.85); pointer-events: none; }
+  #rematchBtn.asked { animation: rmPulse 1s ease-in-out infinite; }
+  @keyframes rmPulse { 50% { transform: scale(1.07); } }
+  .chatbtn { position: fixed; left: 18px; bottom: 132px; z-index: 380; width: 52px; height: 52px; border-radius: 50%; display: none; place-items: center; cursor: pointer;
+    font-size: 1.5rem; color: #fff; border: 2px solid #8cc8e4; background: radial-gradient(circle at 35% 30%, #2a6fa8, #0b2f55); box-shadow: 0 4px 12px #000a; }
+  .chatbtn .ai { width: 30px; height: 30px; }
+  body.has-chat:not(.in-menu) .chatbtn { display: grid; }
+  .chatbtn.open { border-color: #ffe45c; }
+  .chatmenu { position: fixed; left: 80px; bottom: 132px; z-index: 380; display: none; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px; border-radius: 12px;
+    background: #071d36f2; border: 2px solid #8cc8e4; box-shadow: 0 8px 24px #000b; width: 270px; }
+  .chatmenu.open { display: grid; }
+  .chatmenu button { font: 700 .85rem "Segoe UI", sans-serif; color: #fff; padding: 8px 6px; border-radius: 8px; border: 1px solid #4b8fc0; background: #12406c; cursor: pointer; }
+  .chatmenu button:hover { background: #1d5a92; }
+  .chatmenu .cm-mute { grid-column: 1 / -1; background: none; border-color: #4b8fc077; color: #9cc3e0; font-weight: 600; }
+  .chatbub { position: fixed; top: 150px; z-index: 380; transform: translateX(-50%); pointer-events: none; padding: 9px 16px; border-radius: 16px; font: 800 1.05rem "Segoe UI", sans-serif;
+    color: #08223f; background: #fff; box-shadow: 0 6px 18px #000a; white-space: nowrap; animation: bubIn .25s cubic-bezier(.2, 1.5, .4, 1), bubOut .4s ease-in 2.8s forwards; }
+  .chatbub::after { content: ""; position: absolute; left: 50%; bottom: -8px; margin-left: -8px; border: 8px solid transparent; border-bottom: 0; border-top-color: #fff; }
+  .chatbub small { display: block; font-size: .7rem; font-weight: 700; color: #3b6a95; }
+  .chatbub.me { left: 30%; } .chatbub.them { left: 68%; background: #ffe9c7; } .chatbub.them::after { border-top-color: #ffe9c7; }
+  @keyframes bubIn { from { transform: translateX(-50%) scale(.4); opacity: 0; } }
+  @keyframes bubOut { to { transform: translateX(-50%) translateY(-14px); opacity: 0; } }
+  body.touch .chatbtn { left: 10px; bottom: auto; top: 46%; width: 44px; height: 44px; }
+  body.touch .chatmenu { left: 62px; bottom: auto; top: 30%; }
+  body.touch .chatbub { top: 54px; }
   /* board marks */
   .cell.m-miss { background-image: url(assets/marks/miss.webp) !important; background-size: 100% 100% !important; background-repeat: no-repeat !important; }
   .cell.m-detect { background-image: url(assets/marks/revealed.webp) !important; background-size: 100% 100% !important; background-repeat: no-repeat !important; }
@@ -2932,7 +2958,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 112</div>
+  <div class="buildtag">build 113</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -3241,11 +3267,14 @@
   </div>
 
 
+  <button class="chatbtn" id="chatBtn" title="Quick chat">💬</button>
+  <div class="chatmenu" id="chatMenu"></div>
   <div class="overlay" id="overlay">
     <div class="big" id="endText"></div>
     <div class="endstats" id="endStats"></div>
     <div class="endrow"><div class="endreward" id="endReward"></div><div class="endrank" id="endRank"></div></div>
-    <div class="endbtns"><button class="startbtn" onclick="location.reload()">BACK TO MENU</button><button class="startbtn ghost" data-feedback="1">💬 SEND FEEDBACK</button></div>
+    <div class="rmnote" id="rematchNote"></div>
+    <div class="endbtns"><button class="startbtn" id="rematchBtn">REMATCH</button><button class="startbtn ghost" onclick="location.reload()">☰ BACK TO MENU</button><button class="startbtn ghost" data-feedback="1">💬 SEND FEEDBACK</button></div>
   </div>
 
 <script>
@@ -3345,7 +3374,7 @@
 
   let moved = 0;
   window.addEventListener("mousedown", e => {
-    if (e.button !== 0 || e.target.closest(".panel, .charges, .overlay, .popup, .soundbtn, .fleetpanel, .upgrades, .home, .menubtn, .leavebox, .shop")) return;
+    if (e.button !== 0 || e.target.closest(".panel, .charges, .overlay, .popup, .soundbtn, .fleetpanel, .upgrades, .home, .menubtn, .leavebox, .shop, .chatbtn, .chatmenu")) return;
     moved = 0;                     // camera is fixed: clicks only, no dragging
     e.preventDefault();
   });
@@ -7129,6 +7158,10 @@
       if (m.t === "hello") Net.send({ t: "bye" });
       versionMismatch(); return;
     }
+    if (m.t === "hello" || m.t === "welcome") document.body.classList.add("has-chat");
+    if (m.t === "chat") { gotChat(m.i); return; }
+    if (m.t === "rematch") { gotRematch(); return; }
+    if (m.t === "rematchGo") { rematchGo(m.code); return; }
     if (m.t === "hello" && Net.state.isHost) {
       oppName = cleanName(m.name); oppStats = cleanStats(m.st);
       Look.opp = cleanLook(m.look); applyLook();
@@ -7150,17 +7183,17 @@
     if (typeof stopQuick === "function") try { stopQuick(); } catch (e) {}
     phase = "over"; busy = true;
     const t = document.getElementById("endText");
-    t.textContent = "DIFFERENT GAME VERSION"; t.style.color = "#ffe45c";
+    t.textContent = "DIFFERENT GAME VERSION"; t.style.color = "#ffe45c"; document.getElementById("rematchBtn").style.display = "none";
     setLog("You and your opponent have different versions of the game — both of you refresh (or update) and try again");
     document.getElementById("overlay").style.display = "flex";
   }
 
   function opponentLeft() {
     hideVersus(false);
-    if (phase === "over") return;
+    if (phase === "over") { rematchGone(); return; }
     phase = "over"; busy = true;
     const t = document.getElementById("endText");
-    t.textContent = "OPPONENT LEFT"; t.style.color = "#ffe45c";
+    t.textContent = "OPPONENT LEFT"; t.style.color = "#ffe45c"; rematchGone();
     document.getElementById("overlay").style.display = "flex";
     if (mode === "mp") Acct.finish(true, true);
   }
@@ -7738,13 +7771,14 @@
   document.getElementById("nameIn").addEventListener("keydown", e => { if (e.key === "Enter") nameDone(); });
 
   document.querySelector('[data-go="host"]').onclick = () => askName(hostGame);
-  async function hostGame() {
+  async function hostGame(fixed) {
     rankedGame = false; oppRp = null; Tele.kind("private"); vsKind = "private";   // custom games (HOST / JOIN) never touch your rank
     showMenu("menuHost");
     const st = document.getElementById("hostStatus"), codeEl = document.getElementById("hostCode");
     codeEl.textContent = "·····"; st.textContent = "Opening a room…";
     await Acct.whenReady();
-    const code = Array.from({ length: 5 }, () => CODE_CHARS[rand(CODE_CHARS.length)]).join("");
+    const code = typeof fixed === "string" ? fixed : Array.from({ length: 5 }, () => CODE_CHARS[rand(CODE_CHARS.length)]).join("");
+    if (typeof fixed === "string") document.getElementById("hostStatus").textContent = "Rematch — reconnecting…";
     try {
       await Net.open(code, true);
       mode = "mp";
@@ -7794,6 +7828,102 @@
     syncArtBtns();
   }).observe(document.body, { childList: true, subtree: true, characterData: true });
   artify(document.body); syncArtBtns(); syncSliders(); setTimeout(syncSliders, 800);
+  // ---- v113: REMATCH — same opponent again. vs the bot: straight into a new game at the same level.
+  //      Online: both press it, the host picks a fresh room code, both screens reload and reconnect on it (a friendly game, never ranked) ----
+  let myRematch = false, oppRematch = false, rematchDead = false;
+  function rmNote(t) { document.getElementById("rematchNote").textContent = t; }
+  function rematchGone() {
+    rematchDead = true;
+    const b = document.getElementById("rematchBtn");
+    if (mode === "mp" && b) { b.classList.remove("asked", "waiting"); b.disabled = true; b.style.opacity = .45; rmNote(myRematch || oppRematch ? `${oppName || "Your opponent"} left — no rematch` : ""); }
+  }
+  function rematchGo(code) {
+    if (!/^[A-Z0-9]{5}$/.test(code || "")) return;
+    try { sessionStorage.setItem("bs-again", JSON.stringify({ k: "mp", code, host: Net.state.isHost })); } catch (e) {}
+    rmNote("Rematch! Setting up…");
+    setTimeout(() => location.reload(), Net.state.isHost ? 700 : 150);   // the host waits a moment so its message gets through
+  }
+  function maybeRematch() {
+    if (!myRematch || !oppRematch || !Net.state.isHost) return;
+    const code = Array.from({ length: 5 }, () => CODE_CHARS[rand(CODE_CHARS.length)]).join("");
+    Net.send({ t: "rematchGo", code });
+    rematchGo(code);
+  }
+  function gotRematch() {
+    if (phase !== "over" || rematchDead || oppRematch) return;
+    oppRematch = true;
+    Sound.play("full");
+    if (myRematch) { rmNote("Rematch! Setting up…"); maybeRematch(); return; }
+    rmNote(`${oppName || "Your opponent"} wants a rematch!`);
+    document.getElementById("rematchBtn").classList.add("asked");
+  }
+  document.getElementById("rematchBtn").onclick = () => {
+    if (mode !== "mp") {
+      try { sessionStorage.setItem("bs-again", JSON.stringify({ k: "bot", lvl: botLevel })); } catch (e) {}
+      location.reload(); return;
+    }
+    if (myRematch || rematchDead) return;
+    myRematch = true;
+    const b = document.getElementById("rematchBtn"); b.classList.remove("asked"); b.classList.add("waiting");
+    Net.send({ t: "rematch" });
+    rmNote(oppRematch ? "Rematch! Setting up…" : `Waiting for ${oppName || "your opponent"}…`);
+    maybeRematch();
+  };
+  // after the reload: start the rematch right away
+  async function rejoinRematch(code) {
+    showMenu("menuJoin");
+    document.getElementById("joinCode").value = code;
+    const st = document.getElementById("joinStatus");
+    for (let k = 0; k < 8 && mode !== "mp"; k++) {      // the host's page may still be loading — keep trying for ~20 s
+      await wait(k ? 2500 : 1200);
+      if (mode === "mp") break;
+      await Net.close();
+      await doJoin();
+      if (mode !== "mp") st.innerHTML = '<span class="dots">Waiting for your opponent</span>';
+    }
+  }
+  function startAgain() {
+    let ag = null;
+    try { ag = JSON.parse(sessionStorage.getItem("bs-again") || "null"); sessionStorage.removeItem("bs-again"); } catch (e) {}
+    if (!ag || BOTMODE) return;
+    if (ag.k === "bot" && ["easy", "medium", "hard"].includes(ag.lvl)) { mode = "bot"; botLevel = ag.lvl; setTimeout(goPlacement, 300); }
+    else if (ag.k === "mp" && /^[A-Z0-9]{5}$/.test(ag.code || "") && myName) { if (ag.host) hostGame(ag.code); else rejoinRematch(ag.code); }
+  }
+
+  // ---- v113: QUICK CHAT — preset messages only, online matches only ----
+  const CHAT = ["Good luck!", "Nice shot!", "So close!", "Oops!", "Well played", "Thanks!", "Wow!", "GG"];
+  let chatMuted = false, lastChat = 0;
+  const chatBtn = document.getElementById("chatBtn"), chatMenu = document.getElementById("chatMenu");
+  function renderChatMenu() {
+    chatMenu.innerHTML = CHAT.map((t, i) => `<button data-i="${i}">${t}</button>`).join("") +
+      `<button class="cm-mute">${chatMuted ? "Unmute opponent" : "Mute opponent"}</button>`;
+  }
+  function chatBubble(who, text) {
+    document.querySelectorAll(".chatbub." + who).forEach(e => e.remove());
+    const el = document.createElement("div"); el.className = "chatbub " + who;
+    el.innerHTML = `<small></small><span></span>`;
+    el.querySelector("small").textContent = who === "me" ? (myName || "You") : (oppName || "Opponent");
+    el.querySelector("span").textContent = text;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3300);
+  }
+  function gotChat(i) {
+    if (chatMuted || !Number.isInteger(i) || !CHAT[i]) return;
+    chatBubble("them", CHAT[i]); Sound.play("pick");
+  }
+  chatBtn.onclick = e => { e.stopPropagation(); renderChatMenu(); chatMenu.classList.toggle("open"); chatBtn.classList.toggle("open", chatMenu.classList.contains("open")); };
+  chatMenu.onclick = e => {
+    e.stopPropagation();
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.classList.contains("cm-mute")) { chatMuted = !chatMuted; renderChatMenu(); return; }
+    const i = +b.dataset.i, now = performance.now();
+    if (now - lastChat < 1500 || mode !== "mp") return;          // no spamming
+    lastChat = now;
+    Net.send({ t: "chat", i }); chatBubble("me", CHAT[i]);
+    chatMenu.classList.remove("open"); chatBtn.classList.remove("open");
+  };
+  document.addEventListener("pointerdown", e => { if (!e.target.closest(".chatbtn, .chatmenu")) { chatMenu.classList.remove("open"); chatBtn.classList.remove("open"); } });
+
   // ---- VERSUS SCREEN: both player cards before an online match (tap to skip) ----
   let oppStats = null, vsKind = "private", vsTimer = 0, vsThen = null;
   function myStats() { const pr = Acct.profile && Acct.profile(); return pr ? [pr.wins | 0, pr.losses | 0, pr.ranked_wins | 0, pr.ranked_losses | 0] : null; }
@@ -8223,6 +8353,7 @@
   }
   applySettings();
   enterMenu();
+  startAgain();
   {
     const loaded = new Promise(r => document.readyState === "complete" ? r() : addEventListener("load", r, { once: true }));
     const cap = new Promise(r => setTimeout(r, 15000));
@@ -8285,7 +8416,7 @@
   fitCamera = function () { worldW = 0; boardsHalf = null; fit0.apply(this, arguments); baseZoom = zoom; home = { x: cam.x, y: cam.y }; };
 
   const inGame = () => !document.body.classList.contains("in-menu") && (phase === "place" || phase === "battle");
-  const blocked = t => t.closest(".panel, .endturn, .ppbar, .vs-screen, .charges, .overlay, .popup, .soundbtn, .fleetpanel, .upgrades, .passives, .home, .menubtn, .leavebox, .shop, .touchbar, .tb, .packopen, .fstip, .ultpanel, .bpov");
+  const blocked = t => t.closest(".panel, .endturn, .ppbar, .vs-screen, .chatbtn, .chatmenu, .charges, .overlay, .popup, .soundbtn, .fleetpanel, .upgrades, .passives, .home, .menubtn, .leavebox, .shop, .touchbar, .tb, .packopen, .fstip, .ultpanel, .bpov");
 
   // ---- aiming with one finger, pinch/pan with two ----
   let pinch = null, aimTouch = false, tapStart = null, aimedBefore = -1, pan = null, aimQ = null;
