@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <radialGradient id="al_bg" cx="50%" cy="42%" r="62%">
+      <stop offset="0" stop-color="#7cc4ff"/>
+      <stop offset="1" stop-color="#2f6fc0"/>
+    </radialGradient>
+    <clipPath id="al_clip"><circle cx="128" cy="128" r="114"/></clipPath>
+  </defs>
+  <!-- badge -->
+  <circle cx="128" cy="128" r="120" fill="#0d1b2e"/>
+  <circle cx="128" cy="128" r="114" fill="url(#al_bg)"/>
+  <g clip-path="url(#al_clip)">
+    <g fill="#ffffff" opacity=".13">
+      <path d="M128 128 L100 0 L156 0 Z"/><path d="M128 128 L256 70 L256 130 Z"/><path d="M128 128 L0 70 L0 130 Z"/>
+      <path d="M128 128 L230 -10 L256 30 Z"/><path d="M128 128 L26 -10 L0 30 Z"/>
+    </g>
+    <g fill="none" stroke="#ffffff" stroke-width="3" opacity=".45"><circle cx="36" cy="168" r="6"/><circle cx="50" cy="190" r="4"/><circle cx="222" cy="176" r="5"/></g>
+
+    <!-- coat -->
+    <path d="M26 262 Q30 204 92 190 L164 190 Q226 204 230 262 Z" fill="#1f3f78" stroke="#0d1b2e" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M104 190 L128 236 L152 190 Z" fill="#ffffff" stroke="#0d1b2e" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M120 208 L128 226 L136 208 L128 200 Z" fill="#c8323c" stroke="#0d1b2e" stroke-width="4" stroke-linejoin="round"/>
+    <g fill="#f5c04a" stroke="#0d1b2e" stroke-width="4"><circle cx="112" cy="246" r="5.5"/><circle cx="144" cy="246" r="5.5"/></g>
+    <!-- epaulettes -->
+    <g stroke="#0d1b2e" stroke-width="6" stroke-linejoin="round">
+      <ellipse cx="60" cy="204" rx="30" ry="13" fill="#f5c04a"/>
+      <ellipse cx="196" cy="204" rx="30" ry="13" fill="#f5c04a"/>
+    </g>
+    <g stroke="#c98a1a" stroke-width="4" stroke-linecap="round">
+      <path d="M40 214 L38 228 M50 217 L49 231 M60 218 L60 232 M70 217 L71 231 M80 214 L82 228"/>
+      <path d="M176 214 L174 228 M186 217 L185 231 M196 218 L196 232 M206 217 L207 231 M216 214 L218 228"/>
+    </g>
+    <g fill="#fff3c4" opacity=".8"><ellipse cx="52" cy="199" rx="12" ry="4"/><ellipse cx="188" cy="199" rx="12" ry="4"/></g>
+  </g>
+
+  <!-- ears -->
+  <g fill="#f2bf96" stroke="#0d1b2e" stroke-width="6"><ellipse cx="78" cy="134" rx="11" ry="15"/><ellipse cx="178" cy="134" rx="11" ry="15"/></g>
+  <!-- face -->
+  <ellipse cx="128" cy="132" rx="50" ry="54" fill="#f6c9a2" stroke="#0d1b2e" stroke-width="7"/>
+  <g fill="#f29a88" opacity=".55"><ellipse cx="98" cy="146" rx="11" ry="7"/><ellipse cx="158" cy="146" rx="11" ry="7"/></g>
+
+  <!-- beard -->
+  <path d="M82 140 Q78 176 96 192 Q104 206 118 204 Q124 214 128 212 Q132 214 138 204 Q152 206 160 192 Q178 176 174 140 Q160 160 128 162 Q96 160 82 140 Z"
+        fill="#f4f7fb" stroke="#0d1b2e" stroke-width="7" stroke-linejoin="round"/>
+  <g fill="none" stroke="#c9d3df" stroke-width="3" stroke-linecap="round"><path d="M100 176 Q104 186 110 190"/><path d="M156 176 Q152 186 146 190"/><path d="M128 180 L128 196"/></g>
+
+  <!-- mouth (opens while he talks) -->
+  <g class="al-mouth"><ellipse cx="128" cy="168" rx="11" ry="7" fill="#7a1f2e" stroke="#0d1b2e" stroke-width="4"/><ellipse cx="128" cy="172" rx="6" ry="2.6" fill="#e0606e"/></g>
+
+  <!-- moustache -->
+  <path class="al-stache" d="M128 150 C114 140 92 140 80 152 C72 160 74 170 84 170 C90 170 92 162 98 160 C110 158 120 162 128 162 C136 162 146 158 158 160 C164 162 166 170 172 170 C182 170 184 160 176 152 C164 140 142 140 128 150 Z"
+        fill="#ffffff" stroke="#0d1b2e" stroke-width="7" stroke-linejoin="round"/>
+  <!-- nose -->
+  <ellipse cx="128" cy="138" rx="13" ry="11" fill="#f0927f" stroke="#0d1b2e" stroke-width="6"/>
+  <ellipse cx="123" cy="134" rx="4" ry="3" fill="#ffffff" opacity=".7"/>
+
+  <!-- eyes (blink) -->
+  <g class="al-eyes">
+    <g fill="#0d1b2e"><ellipse cx="106" cy="120" rx="6.5" ry="8"/><ellipse cx="150" cy="120" rx="6.5" ry="8"/></g>
+    <g fill="#ffffff"><circle cx="108" cy="117" r="2.4"/><circle cx="152" cy="117" r="2.4"/></g>
+  </g>
+  <!-- bushy brows: left one raised -->
+  <path transform="translate(0 5)" d="M88 106 Q96 92 110 96 Q118 98 122 104 Q112 100 104 104 Q96 106 88 106 Z" fill="#f4f7fb" stroke="#0d1b2e" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M168 110 Q160 100 148 102 Q140 104 134 110 Q144 106 152 108 Q160 110 168 110 Z" fill="#f4f7fb" stroke="#0d1b2e" stroke-width="5" stroke-linejoin="round"/>
+
+  <!-- cap -->
+  <g transform="translate(0 -26)">
+  <path d="M70 96 Q70 56 128 52 Q186 56 186 96 Z" fill="#ffffff" stroke="#0d1b2e" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M84 70 Q104 60 128 60" fill="none" stroke="#dfe7f2" stroke-width="5" stroke-linecap="round"/>
+  <rect x="70" y="86" width="116" height="18" rx="4" fill="#1f3f78" stroke="#0d1b2e" stroke-width="6"/>
+  <path d="M74 104 Q128 124 182 104 L186 112 Q128 136 70 112 Z" fill="#14264a" stroke="#0d1b2e" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M86 112 Q128 126 170 112" fill="none" stroke="#f5c04a" stroke-width="4" stroke-dasharray="7 5" stroke-linecap="round"/>
+  <!-- gold anchor emblem -->
+  <g transform="translate(128 78)">
+    <path d="M-14 -4 Q-22 -16 -10 -22 M14 -4 Q22 -16 10 -22" fill="none" stroke="#f5c04a" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="0" cy="-2" r="13" fill="#f5c04a" stroke="#0d1b2e" stroke-width="5"/>
+    <path d="M0 -10 L0 7 M-6 -4 L6 -4 M-7 3 Q0 10 7 3" fill="none" stroke="#0d1b2e" stroke-width="3.2" stroke-linecap="round"/>
+    <circle cx="0" cy="-11" r="2.4" fill="none" stroke="#0d1b2e" stroke-width="2.4"/>
+  </g>
+  </g>
+  <!-- sparkle -->
+  <path d="M214 46 L218 58 L230 62 L218 66 L214 78 L210 66 L198 62 L210 58 Z" fill="#ffffff"/>
+</svg>

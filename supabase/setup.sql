@@ -755,3 +755,29 @@ create or replace view public.bs_report_cards with (security_invoker = true) as
   group by c.key order by games_played_in desc;
 
 revoke all on public.bs_report_feedback, public.bs_report_errors, public.bs_report_games, public.bs_report_cards from public, anon, authenticated;
+
+-- =====================================================================
+--  BATTLESHIPS — Basic Training reward (step 6). Safe to run again.
+--  Finishing Admiral Laris's tutorial pays 30 coins, once per account.
+-- =====================================================================
+alter table public.profiles add column if not exists tutorial_done boolean not null default false;
+
+create or replace function public.tutorial_reward()
+returns json language plpgsql security definer set search_path = public as $$
+declare
+  me uuid := auth.uid();
+  done boolean;
+  pay int := 30;
+begin
+  if me is null then raise exception 'not signed in'; end if;
+  select tutorial_done into done from profiles where id = me for update;
+  if not found then return json_build_object('status', 'unknown'); end if;
+  if done then
+    return json_build_object('status', 'done', 'reward', 0, 'coins', (select coins from profiles where id = me));
+  end if;
+  update profiles set tutorial_done = true, coins = coins + pay where id = me;
+  return json_build_object('status', 'done', 'reward', pay, 'coins', (select coins from profiles where id = me));
+end $$;
+
+revoke all on function public.tutorial_reward() from public, anon;
+grant execute on function public.tutorial_reward() to authenticated;

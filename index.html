@@ -2750,6 +2750,51 @@
   body.low-gfx .sea { background-image: none !important; }
   /* v112: on the main menu the harbor scene covers the battlefield completely — don't draw it underneath */
   body.in-menu #world { visibility: hidden; }
+  /* v114: Basic Training (Admiral Laris) */
+  body.tut .zone::after { font-size: 24px; letter-spacing: 8px; margin-bottom: 16px; }
+  body.tut #charges, body.tut #upgrades, body.tut .chatbtn { visibility: hidden; }
+  .tut-hole { position: fixed; z-index: 500; pointer-events: none; border-radius: 14px; box-shadow: 0 0 0 200vmax #020a16a6, 0 0 0 3px #ffe45c, 0 0 26px 6px #ffe45caa;
+    transition: left .35s, top .35s, width .35s, height .35s, opacity .25s; animation: tutRing 1.2s ease-in-out infinite; }
+  .tut-hole.none { left: 50% !important; top: 50% !important; width: 0 !important; height: 0 !important; box-shadow: 0 0 0 200vmax #020a16a6; animation: none; }
+  #tut.nodim .tut-hole { opacity: 0; }
+  @keyframes tutRing { 50% { box-shadow: 0 0 0 200vmax #020a16a6, 0 0 0 4px #fff2a8, 0 0 40px 12px #ffe45ccc; } }
+  .cell.tut-cell { box-shadow: inset 0 0 0 3px #ffe45c, inset 0 0 18px #ffe45c99 !important; animation: tutCell 1s ease-in-out infinite; }
+  @keyframes tutCell { 50% { box-shadow: inset 0 0 0 3px #fff6c2, inset 0 0 26px #ffe45ccc !important; } }
+  .tut-box { position: fixed; left: 16px; bottom: 16px; z-index: 520; width: 396px; display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px 14px 12px;
+    border-radius: 16px; background: linear-gradient(180deg, #0f2f57f5, #081c36f5); border: 3px solid #f5c04a; box-shadow: 0 0 0 3px #0d1b2e, 0 12px 34px #000c; color: #fff; }
+  .tut-box.pop { animation: tutPop .35s cubic-bezier(.2, 1.4, .4, 1); }
+  @keyframes tutPop { from { transform: translateY(24px) scale(.92); opacity: 0; } }
+  .tut-face { flex: none; width: 104px; height: 104px; margin-top: -40px; filter: drop-shadow(0 6px 10px #000a); }
+  .tut-face svg { width: 100%; height: 100%; display: block; }
+  .tut-box.talking .al-mouth { animation: alTalk .18s ease-in-out infinite alternate; transform-origin: 128px 166px; transform-box: view-box; }
+  .tut-box.talking .al-stache { animation: alStache .18s ease-in-out infinite alternate; transform-origin: 128px 156px; transform-box: view-box; }
+  .tut-face .al-eyes { animation: alBlink 4s infinite; transform-origin: 128px 120px; transform-box: view-box; }
+  @keyframes alTalk { from { transform: scaleY(.35); } to { transform: scaleY(1.15); } }
+  @keyframes alStache { to { transform: translateY(-2px) rotate(-1.5deg); } }
+  @keyframes alBlink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+  .tut-body { flex: 1; min-width: 0; }
+  .tut-name { display: block; font-family: "Black Ops One", "Segoe UI", sans-serif; letter-spacing: 3px; color: #f5c04a; font-size: .95rem; text-shadow: 0 2px 0 #0d1b2e; }
+  .tut-body p { margin: 6px 0 8px; font: 600 .98rem/1.38 "Segoe UI", sans-serif; min-height: 4.1em; }
+  .tut-body p b { color: #ffe45c; }
+  .tut-body kbd { display: inline-block; padding: 0 7px; border-radius: 5px; border: 2px solid #f5c04a; background: #0d1b2e; color: #ffe45c; font: 800 .9rem "Segoe UI", sans-serif; }
+  .tut-row { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+  .tut-row small { flex: 1; color: #9fd0ff; font-weight: 700; animation: tutHint 1.2s ease-in-out infinite; }
+  @keyframes tutHint { 50% { opacity: .45; } }
+  .tut-ok { font: 800 .95rem "Segoe UI", sans-serif; letter-spacing: 1px; color: #3a2400; padding: 7px 22px; border-radius: 10px; border: 2px solid #0d1b2e;
+    background: linear-gradient(180deg, #ffe07a, #f5b733); box-shadow: 0 3px 0 #0d1b2e; cursor: pointer; }
+  .tut-ok.ghost { color: #cfe6ff; background: #12406c; border-color: #4b8fc0; }
+  .tut-ok[hidden] { display: none; }
+  .tut-skip { position: absolute; right: 10px; top: -28px; font: 700 .75rem "Segoe UI", sans-serif; color: #cfe6ff; background: #081c36cc; border: 1px solid #4b8fc088;
+    border-radius: 8px; padding: 3px 9px; cursor: pointer; }
+  #tut.right .tut-box { left: auto; right: 16px; }
+  #tut.done .tut-skip { display: none; }
+  .tut-offer { position: fixed; inset: 0; z-index: 560; background: #020a1699; }
+  .tut-offer .tut-box { left: 50%; top: 50%; bottom: auto; transform: translate(-50%, -50%); width: 470px; }
+  .tut-offer .tut-box.pop { animation: none; }
+  #home .botplay .d-train { display: block; width: 100%; margin-top: 8px; padding: 8px 10px; border-radius: 10px; cursor: pointer; font: 800 .82rem "Segoe UI", sans-serif;
+    letter-spacing: 1px; color: #ffe9b0; background: linear-gradient(180deg, #1d4c7f, #0f2f57); border: 2px solid #f5c04a; box-shadow: 0 3px 0 #0d1b2e; }
+  #home .botplay .d-train:hover { filter: brightness(1.15); }
+  body.touch #home .botplay .d-train { display: none; }
   /* v113: rematch + quick chat */
   .rmnote { min-height: 1.2em; font-weight: 700; color: #ffe45c; text-align: center; text-shadow: 0 1px 2px #000; }
   #rematchBtn.waiting { filter: saturate(.4) brightness(.85); pointer-events: none; }
@@ -2958,7 +3003,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 113</div>
+  <div class="buildtag">build 114</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -3168,6 +3213,7 @@
         <button class="d-med" data-lvl="medium">MEDIUM</button>
         <button class="d-hard" data-lvl="hard">HARD</button>
       </div>
+      <button class="d-train" id="trainBtn">🎓 BASIC TRAINING</button>
     </div>
     <div class="home-inner">
       <div class="menu show" id="menuMain">
@@ -3278,7 +3324,9 @@
   </div>
 
 <script>
-  const N = 40;                                 // board is N × N squares (both players must have the same)
+  // v114: BASIC TRAINING — the tutorial is its own page load (flag set just before a reload): a 10×10 board, scripted by Admiral Laris
+  const TUT = (() => { try { const v = sessionStorage.getItem("bs-tutorial"); sessionStorage.removeItem("bs-tutorial"); return v === "1"; } catch (e) { return false; } })();
+  const N = TUT ? 10 : 40;                      // board is N × N squares (both players must have the same)
   let svgUid = 0;                               // unique ids inside generated SVG drawings
   // beta: errors are collected from the very start and sent to the server once it's reachable (see Tele)
   const ERRQ = []; let onErr = null;
@@ -3330,6 +3378,7 @@
     const z = document.getElementById(id);
     zoneCells[id] = [];
     if (PHONE) { z.classList.add("lazygrid"); z.style.width = z.style.height = (N * 39 - 1) + "px"; for (let i = 0; i < N * N; i++) zoneCells[id].push(new LazyCell(z, i)); return; }
+    if (N !== 40) z.style.gridTemplateColumns = z.style.gridTemplateRows = `repeat(${N}, 38px)`;   // the tutorial's small board
     for (let i = 0; i < N * N; i++) {
       const d = document.createElement("div");
       d.className = "cell";
@@ -3449,8 +3498,9 @@
   // =====================================================================
   //  GAME
   // =====================================================================
-  const FLEET = [ { size: 6, count: 1 }, { size: 5, count: 2 }, { size: 4, count: 3 },
-                  { size: 3, count: 4 }, { size: 2, count: 5 }, { size: 1, count: 6 } ];
+  const FLEET = TUT ? [ { size: 3, count: 1 }, { size: 2, count: 2 }, { size: 1, count: 1 } ]          // tutorial: 4 ships
+                    : [ { size: 6, count: 1 }, { size: 5, count: 2 }, { size: 4, count: 3 },
+                        { size: 3, count: 4 }, { size: 2, count: 5 }, { size: 1, count: 6 } ];
   const FLEET_DEF = FLEET.map(f => [f.size, f.count]);
   const FLEET_TOTAL = FLEET.reduce((t, f) => t + f.count, 0);
   const MAX_CHARGE = 1;          // one card pick every turn (unused picks wait for you)
@@ -3551,8 +3601,8 @@
   };
   Object.entries(ULT).forEach(([k, u]) => { CARDS[k] = { name: u.name, icon: u.icon, type: u.type, desc: u.desc, target: u.target }; });
   const isUlt = k => !!ULT[k];
-  const ULT_UNLOCK = 15;                       // the ULTIMATE panel opens on your 15th turn
-  const ULT_WAIT = 2;                          // a forged Ultimate can be played 2 turns after it was forged
+  const ULT_UNLOCK = TUT ? 2 : 15;             // the ULTIMATE panel opens on your 15th turn (tutorial: 2nd)
+  const ULT_WAIT = TUT ? 0 : 2;                // a forged Ultimate can be played 2 turns after it was forged (tutorial: right away)
   const ultWait = (sd, k) => isUlt(k) ? Math.max(0, ((sd.ultReady || {})[k] || 0) - (sd.turns || 0)) : 0;
 
   // game-logic randomness is seeded per action, so both players' screens stay identical
@@ -5078,7 +5128,7 @@
   let turnDeadline = 0, lastTickSec = -1;
   function tickClock() {
     const side = document.getElementById("turnside"), el = document.getElementById("tclock"), bar = document.getElementById("tbar");
-    const timed = phase === "battle" && turnDeadline && (whose === "me" || mode === "mp");
+    const timed = !TUT && phase === "battle" && turnDeadline && (whose === "me" || mode === "mp");
     if (side.classList.contains("timed") !== !!timed) side.classList.toggle("timed", !!timed);
     if (!timed || !el) return;
     const ms = Math.max(0, turnDeadline - performance.now()), sec = Math.ceil(ms / 1000);
@@ -5116,6 +5166,7 @@
     matchSeed = h;
   }
   function barrageDue(round) {
+    if (TUT) return false;
     let r = BARRAGE_FIRST;
     while (r < round) r += 5 + Math.floor(seeded((matchSeed ^ Math.imul(r, 2654435761)) >>> 0)() * 3);
     return r === round;
@@ -5159,7 +5210,8 @@
 
   function startBattle(oppFleet) {
     if (phase !== "place") return;                 // the battle starts once, whatever order the "ready" messages arrive in
-    if (oppFleet) oppFleet.forEach(([size, horiz, at]) => addShip(sides.bot, size, !!horiz, at));   // multiplayer: the opponent's real fleet (never drawn)
+    if (TUT) Tut.enemyFleet().forEach(([size, horiz, at]) => addShip(sides.bot, size, !!horiz, at));   // tutorial: a fixed enemy fleet
+    else if (oppFleet) oppFleet.forEach(([size, horiz, at]) => addShip(sides.bot, size, !!horiz, at));   // multiplayer: the opponent's real fleet (never drawn)
     else FLEET_DEF.forEach(([size, count]) => {
       for (let k = 0; k < count; k++) {
         let at, horiz;
@@ -5189,8 +5241,8 @@
   function starterPack() {                         // everyone opens one free common pack at the start
     starterDue = false;
     if (phase !== "battle") return;
-    if (mode !== "mp") { sides.bot.inv.push(...rollPack("common", sides.bot)); renderFleet(); }
-    const keys = rollPack("common");
+    if (mode !== "mp" && !TUT) { sides.bot.inv.push(...rollPack("common", sides.bot)); renderFleet(); }
+    const keys = TUT ? ["scan", "armor", "volley"] : rollPack("common");
     sides.me.inv.push(...keys); newCard = true;
     if (mode === "mp") Net.send({ t: "act", a: "pack", rar: "common", cost: 0, keys });
     setLog(`🎁 Free starter pack: ${keys.map(k => CARDS[k].name).join(", ")}`);
@@ -5252,6 +5304,7 @@
     const leftPP = Math.min(PP_CARRY, sd.pp || 0);                       // unused PP carry over (up to PP_CARRY)
     sd.ppMax = Math.min(PP_MAX, (sd.ppMax || 0) + 1);
     sd.pp = Math.max(0, sd.ppMax + leftPP - (sd.ppDebt || 0)); sd.ppDebt = 0;   // Sabotage
+    if (TUT) { sd.ppMax = PP_MAX; sd.pp = PP_MAX; }                     // tutorial: Laris tops up your PP
     sd.shotsLeft = 1;                                                    // one free basic shot per turn
     renderShipBadges();
     if (who === "me") deliverShopQueue();                               // things bought during the enemy's turn
@@ -5263,7 +5316,7 @@
     }
     // shields of the OTHER side count down at the start of each of my turns (i.e. after an enemy turn)
     if (sd.shields.length) { sd.shields.forEach(sh => sh.turns--); sd.shields = sd.shields.filter(sh => sh.turns > 0); renderShields(sd); }
-    if (sd.charge < CHARGE_CAP && sd.turns > 1) {                    // turn 1: the starter pack instead of a pick
+    if (!TUT && sd.charge < CHARGE_CAP && sd.turns > 1) {            // turn 1: the starter pack instead of a pick (none in the tutorial)
       sd.charge++;
       if (who === "me") Sound.play(sd.charge % MAX_CHARGE === 0 ? "full" : "charge", ((sd.charge - 1) % MAX_CHARGE) + 1);
     }
@@ -5305,6 +5358,7 @@
       row("Accuracy", acc(me), acc(en)) + row("Ships sunk", me.sunk, en.sunk) + row("Gold earned", me.gold, en.gold) +
       row("Cards played", me.cards, en.cards);
     document.getElementById("overlay").style.display = "flex";
+    if (TUT) Tut.finish(win);
     Sound.play(win ? "win" : "lose");
     if (mode === "mp") Acct.finish(win, false);
     Tele.match(win ? "win" : "loss");
@@ -5905,6 +5959,7 @@
   async function botTurn() {
     if (barrageP) await barrageP;
     if (phase !== "battle") return;
+    if (TUT) return Tut.enemyTurn();                  // tutorial: the enemy's moves are scripted
     const A = sides.bot;
     // pick a card every turn
     for (let d = 0; d < 3 && A.charge >= MAX_CHARGE && upgradable(A).length; d++) {   // its card pick(s) for this turn
@@ -6080,7 +6135,7 @@
   function forgeFx(u) {
     setLog(`🔥 ULTIMATE FORGED: ${ULT[u].name}!`);
     const el = document.createElement("div"); el.className = "pasaward forge";
-    el.innerHTML = `<div class="pa-tag">ULTIMATE FORGED!</div>${cardHTML(u)}<div class="pa-sub">It's in your hand · you can play it in ${ULT_WAIT} turns</div>`;
+    el.innerHTML = `<div class="pa-tag">ULTIMATE FORGED!</div>${cardHTML(u)}<div class="pa-sub">${ULT_WAIT ? `It's in your hand · you can play it in ${ULT_WAIT} turns` : "It's in your hand · ready to fire!"}</div>`;
     document.body.appendChild(el);
     Sound.play("reveal", 3); Sound.play("full"); shake();
     setTimeout(() => {
@@ -6119,7 +6174,7 @@
     let ov = document.getElementById("bpov");
     if (!ov) { ov = document.createElement("div"); ov.id = "bpov"; ov.className = "bpov"; document.body.appendChild(ov); }
     ov.innerHTML = `<div class="bp-box"><button class="bp-x">✕</button><h2>CHOOSE AN ULTIMATE BLUEPRINT</h2>` +
-      `<p>Add the 5 cards from its recipe to forge it. <b>You can't switch</b> until it's forged. A forged Ultimate can be played ${ULT_WAIT} turns after you forge it.</p><div class="bp-row">` +
+      `<p>Add the 5 cards from its recipe to forge it. <b>You can't switch</b> until it's forged. ${ULT_WAIT ? `A forged Ultimate can be played ${ULT_WAIT} turns after you forge it.` : "In training, a forged Ultimate is ready at once."}</p><div class="bp-row">` +
       Object.keys(ULT).map((k, n) => `<div class="bp-item" data-k="${k}" style="--i:${n}">${cardHTML(k)}<div class="bp-rec">` +
         ULT[k].recipe.map(r => `<span title="${CARDS[r].name}">${CARDS[r].icon}<small>${CARDS[r].name}</small></span>`).join("") +
         `</div><button class="bp-go">BUILD THIS</button></div>`).join("") + `</div></div>`;
@@ -6195,7 +6250,7 @@
         start.disabled = !allPlaced || mp.myReady;
         start.onclick = () => { Sound.play("pick"); sendReady(); };
       } else {
-        start.textContent = allPlaced ? "⚓ START BATTLE VS " + botLevel.toUpperCase() + " BOT" : "🔒 PLACE ALL SHIPS FIRST";
+        start.textContent = allPlaced ? (TUT ? "⚓ READY!" : "⚓ START BATTLE VS " + botLevel.toUpperCase() + " BOT") : "🔒 PLACE ALL SHIPS FIRST";
         start.disabled = !allPlaced;
         start.onclick = () => { Sound.play("pick"); startBattle(); };
       }
@@ -6388,7 +6443,7 @@
     const el = document.getElementById(z);
     el.addEventListener("mouseover", e => {
       const c = e.target.closest(".cell"); if (!c) return;
-      hover = { zone: z, i: +c.dataset.i }; refreshHover();
+      hover = { zone: z, i: TUT ? Tut.snap(z, +c.dataset.i) : +c.dataset.i }; refreshHover();
     });
     el.addEventListener("mouseleave", () => { hover = { zone: null, i: -1 }; clearAim(); clearPick(); });
   });
@@ -7271,6 +7326,7 @@
   home.addEventListener("click", e => { if (e.target.closest("button")) Sound.play("pick"); });
 
   document.querySelector('[data-go="bots"]').onclick = () => document.getElementById("diff").classList.toggle("open");
+  document.getElementById("trainBtn").onclick = () => askName(() => startTraining());
   document.querySelectorAll("#diff button").forEach(b => b.onclick = () => {
     mode = "bot"; botLevel = b.dataset.lvl;
     goPlacement();
@@ -7620,6 +7676,7 @@
       profile: () => prof,
       mmCancel: () => on && prof ? rpc("mm_cancel", {}).catch(() => {}) : Promise.resolve(),
       async equip(slot, id) { gotProfile(await rpc("equip_item", { p_item: slot + "." + id })); },
+      async tutorialReward() { const r = await rpc("tutorial_reward", {}); if (r && typeof r.coins === "number" && prof) { prof.coins = r.coins; renderWallet(); } return r; },
       makeId: () => Array.from({ length: 16 }, () => "abcdefghijkmnpqrstuvwxyz23456789"[rand(32)]).join(""),
       pair(id, opp) { matchId = typeof id === "string" ? id.slice(0, 40) : null; oppUid = UUID.test(opp || "") ? opp : null; },
       startMatch(ranked) {
@@ -7766,6 +7823,7 @@
     if (typeof renderLobby === "function") renderLobby();
     const sn = document.getElementById("setNameVal"); if (sn) sn.textContent = n;
     const f = afterName; afterName = null; if (f) f();
+    setTimeout(() => { if (document.body.classList.contains("in-menu") && !document.querySelector(".tut-offer")) offerTraining(); }, 400);
   }
   document.getElementById("nameBtn").onclick = nameDone;
   document.getElementById("nameIn").addEventListener("keydown", e => { if (e.key === "Enter") nameDone(); });
@@ -7883,6 +7941,7 @@
     }
   }
   function startAgain() {
+    if (TUT) { Tut.start(); return; }
     let ag = null;
     try { ag = JSON.parse(sessionStorage.getItem("bs-again") || "null"); sessionStorage.removeItem("bs-again"); } catch (e) {}
     if (!ag || BOTMODE) return;
@@ -7923,6 +7982,240 @@
     chatMenu.classList.remove("open"); chatBtn.classList.remove("open");
   };
   document.addEventListener("pointerdown", e => { if (!e.target.closest(".chatbtn, .chatmenu")) { chatMenu.classList.remove("open"); chatBtn.classList.remove("open"); } });
+
+  // =====================================================================
+  //  v114: BASIC TRAINING — Admiral Laris walks you through one short, fully scripted match on a 10×10 board.
+  //  Only the highlighted thing can be clicked; everything else waits.
+  // =====================================================================
+  const LARIS_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"> <defs> <radialGradient id="al_bg" cx="50%" cy="42%" r="62%"> <stop offset="0" stop-color="#7cc4ff"/> <stop offset="1" stop-color="#2f6fc0"/> </radialGradient> <clipPath id="al_clip"><circle cx="128" cy="128" r="114"/></clipPath> </defs> <circle cx="128" cy="128" r="120" fill="#0d1b2e"/> <circle cx="128" cy="128" r="114" fill="url(#al_bg)"/> <g clip-path="url(#al_clip)"> <g fill="#ffffff" opacity=".13"> <path d="M128 128 L100 0 L156 0 Z"/><path d="M128 128 L256 70 L256 130 Z"/><path d="M128 128 L0 70 L0 130 Z"/> <path d="M128 128 L230 -10 L256 30 Z"/><path d="M128 128 L26 -10 L0 30 Z"/> </g> <g fill="none" stroke="#ffffff" stroke-width="3" opacity=".45"><circle cx="36" cy="168" r="6"/><circle cx="50" cy="190" r="4"/><circle cx="222" cy="176" r="5"/></g> <path d="M26 262 Q30 204 92 190 L164 190 Q226 204 230 262 Z" fill="#1f3f78" stroke="#0d1b2e" stroke-width="7" stroke-linejoin="round"/> <path d="M104 190 L128 236 L152 190 Z" fill="#ffffff" stroke="#0d1b2e" stroke-width="6" stroke-linejoin="round"/> <path d="M120 208 L128 226 L136 208 L128 200 Z" fill="#c8323c" stroke="#0d1b2e" stroke-width="4" stroke-linejoin="round"/> <g fill="#f5c04a" stroke="#0d1b2e" stroke-width="4"><circle cx="112" cy="246" r="5.5"/><circle cx="144" cy="246" r="5.5"/></g> <g stroke="#0d1b2e" stroke-width="6" stroke-linejoin="round"> <ellipse cx="60" cy="204" rx="30" ry="13" fill="#f5c04a"/> <ellipse cx="196" cy="204" rx="30" ry="13" fill="#f5c04a"/> </g> <g stroke="#c98a1a" stroke-width="4" stroke-linecap="round"> <path d="M40 214 L38 228 M50 217 L49 231 M60 218 L60 232 M70 217 L71 231 M80 214 L82 228"/> <path d="M176 214 L174 228 M186 217 L185 231 M196 218 L196 232 M206 217 L207 231 M216 214 L218 228"/> </g> <g fill="#fff3c4" opacity=".8"><ellipse cx="52" cy="199" rx="12" ry="4"/><ellipse cx="188" cy="199" rx="12" ry="4"/></g> </g> <g fill="#f2bf96" stroke="#0d1b2e" stroke-width="6"><ellipse cx="78" cy="134" rx="11" ry="15"/><ellipse cx="178" cy="134" rx="11" ry="15"/></g> <ellipse cx="128" cy="132" rx="50" ry="54" fill="#f6c9a2" stroke="#0d1b2e" stroke-width="7"/> <g fill="#f29a88" opacity=".55"><ellipse cx="98" cy="146" rx="11" ry="7"/><ellipse cx="158" cy="146" rx="11" ry="7"/></g> <path d="M82 140 Q78 176 96 192 Q104 206 118 204 Q124 214 128 212 Q132 214 138 204 Q152 206 160 192 Q178 176 174 140 Q160 160 128 162 Q96 160 82 140 Z" fill="#f4f7fb" stroke="#0d1b2e" stroke-width="7" stroke-linejoin="round"/> <g fill="none" stroke="#c9d3df" stroke-width="3" stroke-linecap="round"><path d="M100 176 Q104 186 110 190"/><path d="M156 176 Q152 186 146 190"/><path d="M128 180 L128 196"/></g> <g class="al-mouth"><ellipse cx="128" cy="168" rx="11" ry="7" fill="#7a1f2e" stroke="#0d1b2e" stroke-width="4"/><ellipse cx="128" cy="172" rx="6" ry="2.6" fill="#e0606e"/></g> <path class="al-stache" d="M128 150 C114 140 92 140 80 152 C72 160 74 170 84 170 C90 170 92 162 98 160 C110 158 120 162 128 162 C136 162 146 158 158 160 C164 162 166 170 172 170 C182 170 184 160 176 152 C164 140 142 140 128 150 Z" fill="#ffffff" stroke="#0d1b2e" stroke-width="7" stroke-linejoin="round"/> <ellipse cx="128" cy="138" rx="13" ry="11" fill="#f0927f" stroke="#0d1b2e" stroke-width="6"/> <ellipse cx="123" cy="134" rx="4" ry="3" fill="#ffffff" opacity=".7"/> <g class="al-eyes"> <g fill="#0d1b2e"><ellipse cx="106" cy="120" rx="6.5" ry="8"/><ellipse cx="150" cy="120" rx="6.5" ry="8"/></g> <g fill="#ffffff"><circle cx="108" cy="117" r="2.4"/><circle cx="152" cy="117" r="2.4"/></g> </g> <path transform="translate(0 5)" d="M88 106 Q96 92 110 96 Q118 98 122 104 Q112 100 104 104 Q96 106 88 106 Z" fill="#f4f7fb" stroke="#0d1b2e" stroke-width="5" stroke-linejoin="round"/> <path d="M168 110 Q160 100 148 102 Q140 104 134 110 Q144 106 152 108 Q160 110 168 110 Z" fill="#f4f7fb" stroke="#0d1b2e" stroke-width="5" stroke-linejoin="round"/> <g transform="translate(0 -26)"> <path d="M70 96 Q70 56 128 52 Q186 56 186 96 Z" fill="#ffffff" stroke="#0d1b2e" stroke-width="7" stroke-linejoin="round"/> <path d="M84 70 Q104 60 128 60" fill="none" stroke="#dfe7f2" stroke-width="5" stroke-linecap="round"/> <rect x="70" y="86" width="116" height="18" rx="4" fill="#1f3f78" stroke="#0d1b2e" stroke-width="6"/> <path d="M74 104 Q128 124 182 104 L186 112 Q128 136 70 112 Z" fill="#14264a" stroke="#0d1b2e" stroke-width="6" stroke-linejoin="round"/> <path d="M86 112 Q128 126 170 112" fill="none" stroke="#f5c04a" stroke-width="4" stroke-dasharray="7 5" stroke-linecap="round"/> <g transform="translate(128 78)"> <path d="M-14 -4 Q-22 -16 -10 -22 M14 -4 Q22 -16 10 -22" fill="none" stroke="#f5c04a" stroke-width="4" stroke-linecap="round"/> <circle cx="0" cy="-2" r="13" fill="#f5c04a" stroke="#0d1b2e" stroke-width="5"/> <path d="M0 -10 L0 7 M-6 -4 L6 -4 M-7 3 Q0 10 7 3" fill="none" stroke="#0d1b2e" stroke-width="3.2" stroke-linecap="round"/> <circle cx="0" cy="-11" r="2.4" fill="none" stroke="#0d1b2e" stroke-width="2.4"/> </g> </g> <path d="M214 46 L218 58 L230 62 L218 66 L214 78 L210 66 L198 62 L210 58 Z" fill="#ffffff"/> </svg>`;
+  const Tut = (() => {
+    if (!TUT) return { snap: (z, i) => i, start() {}, enemyFleet: () => [], enemyTurn() {}, finish() {} };
+    // squares are row * 10 + column
+    const ENEMY = [[3, 1, 32], [2, 0, 6], [2, 1, 60], [1, 1, 95]];   // [size, across?, first square]
+    let cells = null, allowFn = null, keysOk = [], okResolve = null, enemyDue = false, typing = null;
+    document.body.classList.add("tut");
+    const ui = document.createElement("div"); ui.id = "tut";
+    ui.innerHTML = `<div class="tut-hole" id="tutHole"></div>
+      <div class="tut-box" id="tutBox"><div class="tut-face">${LARIS_SVG}</div>
+        <div class="tut-body"><b class="tut-name">ADMIRAL LARIS</b><p id="tutText"></p>
+          <div class="tut-row"><small id="tutHint"></small><button class="tut-ok" id="tutOk">OK</button></div></div>
+        <button class="tut-skip" id="tutSkip">Skip tutorial ✕</button></div>`;
+    document.body.appendChild(ui);
+    const box = ui.querySelector("#tutBox"), hole = ui.querySelector("#tutHole"), txt = ui.querySelector("#tutText"), hint = ui.querySelector("#tutHint"), okBtn = ui.querySelector("#tutOk");
+    let focusEls = () => [];
+    // ---- the spotlight follows its target (panels slide, cards move) ----
+    function place() {
+      const els = focusEls().filter(Boolean);
+      if (!els.length) { hole.classList.add("none"); return; }
+      let l = 1e9, t = 1e9, r = -1e9, b = -1e9;
+      els.forEach(e => { const q = e.getBoundingClientRect(); if (!q.width && !q.height) return; l = Math.min(l, q.left); t = Math.min(t, q.top); r = Math.max(r, q.right); b = Math.max(b, q.bottom); });
+      if (r < l) { hole.classList.add("none"); return; }
+      const pad = 8;
+      hole.classList.remove("none");
+      Object.assign(hole.style, { left: (l - pad) + "px", top: (t - pad) + "px", width: (r - l + pad * 2) + "px", height: (b - t + pad * 2) + "px" });
+    }
+    setInterval(place, 120); addEventListener("resize", place);
+    // ---- only the highlighted thing reacts ----
+    const allowed = el => !!(el && el.closest && (el.closest("#tutBox") || (allowFn && allowFn(el))));
+    ["pointerdown", "mousedown", "mouseup", "click", "dblclick", "contextmenu", "touchstart"].forEach(ev =>
+      window.addEventListener(ev, e => { if (!allowed(e.target)) { e.stopImmediatePropagation(); e.preventDefault(); } }, true));
+    window.addEventListener("keydown", e => {
+      if (e.ctrlKey || e.metaKey || /^F\d/.test(e.key)) return;
+      if (keysOk.includes(e.key.toLowerCase())) return;
+      if (e.key === "Enter" && !okBtn.hidden && okResolve) { e.preventDefault(); okBtn.click(); }
+      e.stopImmediatePropagation(); e.preventDefault();
+    }, true);
+    const cellEls = (zone, list) => list.map(i => (zoneCells[zone] || [])[i]).map(c => c && (c.el || c)).filter(Boolean);
+    function setCells(zone, list, anchor) {
+      document.querySelectorAll(".cell.tut-cell").forEach(c => c.classList.remove("tut-cell"));
+      cells = zone ? { zone, list, anchor } : null;
+      if (cells) cellEls(zone, list).forEach(c => c.classList.add("tut-cell"));
+    }
+    // ---- Laris talks ----
+    function say(text, o = {}) {
+      clearInterval(typing);
+      box.classList.remove("pop"); void box.offsetWidth; box.classList.add("pop", "talking");
+      txt.dataset.full = text; txt.innerHTML = text; hint.innerHTML = o.hint || "";
+      const full = txt.innerHTML; let n = 0;
+      const plain = full.replace(/<[^>]+>/g, ""), speed = 18;
+      txt.textContent = "";
+      typing = setInterval(() => {
+        n += 2;
+        if (n >= plain.length) { clearInterval(typing); typing = null; txt.innerHTML = full; box.classList.remove("talking"); return; }
+        txt.textContent = plain.slice(0, n);
+      }, speed);
+      okBtn.hidden = !o.ok;
+      ui.classList.toggle("nodim", !!o.nodim); ui.classList.toggle("right", !!o.right);
+      focusEls = o.focus ? (typeof o.focus === "function" ? o.focus : () => [...document.querySelectorAll(o.focus)]) : () => [];
+      if (o.cells) { setCells(o.cells[0], o.cells[1], o.cells[2]); const f = focusEls; focusEls = () => f().concat(cellEls(cells.zone, cells.list)); }
+      else setCells(null);
+      allowFn = o.allow ? (typeof o.allow === "function" ? o.allow : el => !!el.closest(o.allow)) : null;
+      if (o.cells) { const a = allowFn; allowFn = el => (a && a(el)) || !!el.closest("#" + o.cells[0]); }
+      keysOk = o.keys || [];
+      place();
+      if (o.ok) return new Promise(r => { okResolve = r; });
+      return Promise.resolve();
+    }
+    okBtn.onclick = () => {
+      if (typing) { clearInterval(typing); typing = null; txt.innerHTML = txt.dataset.full || txt.innerHTML; box.classList.remove("talking"); }
+      const r = okResolve; okResolve = null; Sound.play("pick"); if (r) r();
+    };
+    box.addEventListener("click", e => {                     // a click on the box finishes the typing at once
+      if (typing && !e.target.closest("button")) { clearInterval(typing); typing = null; txt.innerHTML = txt.dataset.full; box.classList.remove("talking"); }
+    });
+    ui.querySelector("#tutSkip").onclick = () => { try { localStorage.setItem("bs-tut-offered", "1"); } catch (e) {} location.reload(); };
+    const until = (fn, ms = 120) => new Promise(r => { const t = setInterval(() => { let v = false; try { v = fn(); } catch (e) {} if (v) { clearInterval(t); r(); } }, ms); });
+    const me = () => sides.me;
+    const slotOf = key => () => [...document.querySelectorAll(".hand .slot")].filter(s => me().inv[+s.dataset.k] === key);
+    const allowSlot = key => el => { const sl = el.closest(".hand .slot"); return !!sl && !el.closest(".sellbtn, .addbp") && me().inv[+sl.dataset.k] === key; };
+    const myTurnReady = () => phase === "battle" && whose === "me" && !busy;
+    const pick = async (key, text) => {
+      const c = cardCost(key, me()); if ((me().pp || 0) < c) { me().pp = c; renderPanel(); }   // Laris keeps your PP topped up
+      await say(text, { focus: slotOf(key), allow: allowSlot(key), hint: "Click the glowing card" });
+      await until(() => active >= 0 && me().inv[active] === key);
+    };
+
+    async function script() {
+      // ---------- placement ----------
+      await until(() => phase === "place" && !document.body.classList.contains("in-menu"));
+      await wait(700);
+      await say("Ahoy, Captain! I'm <b>Admiral Laris</b>. Forty years at sea — and only three of them by accident. Let's turn you into a proper sea dog. Quick and mostly painless.", { ok: true });
+      await say("First, your fleet. This is a <b>3-square ship</b>. Click the glowing squares to put it in the water.", { cells: ["zone1", [21, 22, 23], 21], hint: "Click the glow" });
+      await until(() => me().ships.length >= 1);
+      await say("Lovely. The next one goes <b>upright</b> — press <kbd>R</kbd> on your keyboard to turn it.", { keys: ["r"], cells: ["zone1", [56, 66], -1], hint: "Press R" });
+      await until(() => !horizontal);
+      await say("Now drop it on the glowing spot.", { cells: ["zone1", [56, 66], 56], hint: "Click the glow" });
+      await until(() => me().ships.length >= 2);
+      await say("Two more. Same drill — click the glow.", { cells: ["zone1", [72, 82], 72], hint: "Click the glow" });
+      await until(() => me().ships.length >= 3);
+      await say("And the little one. Small, but it bites.", { cells: ["zone1", [18], 18], hint: "Click the glow" });
+      await until(() => me().ships.length >= 4);
+      await say("Fleet's set! One rule: ships can't touch — not even at the corners — so one lucky shot never hits two. Now press <b>READY</b>!",
+                { focus: ".panel .startbtn.ready", allow: ".panel .startbtn.ready", hint: "Click READY" });
+      await until(() => phase === "battle");
+      horizontal = true;                                     // line cards fire across (R during placement turned it)
+      // ---------- turn 1 ----------
+      await say("Every battle starts with a <b>free card pack</b>. Click it open when the cards are out!", { nodim: true, allow: "#packOpen", hint: "Click to open" });
+      await until(() => document.getElementById("packOpen").classList.contains("show"));
+      await until(() => !document.getElementById("packOpen").classList.contains("show") && !starterDue);
+      await wait(400);
+      await say("Your cards: <b>Sonar Scan</b> finds ships, <b>Armor Plating</b> protects one, <b>Volley</b> blows things up. We'll use all three.", { ok: true, focus: ".hand" });
+      await until(myTurnReady);
+      await say("But first, the basics. Every turn you get one <b>FREE SHOT</b>. Fire at the glowing square!", { cells: ["zone2", [33], 33], hint: "Click the glow" });
+      await until(() => me().shotsLeft === 0 && !busy);
+      await say("<b>A HIT!</b> Hits earn you gold, sinking a ship earns a lot more. Gold buys cards in the shop.", { ok: true, focus: "#zone2" });
+      await say("These are your <b>PASSIVES</b> — free bonuses, like a bigger shot or cheaper cards. A new one shows up every 5 turns, all by itself. No paperwork.", { ok: true, focus: "#passives" });
+      await say("The <b>ENEMY FLEET</b> panel shows how many ships they have left and how big they are. Today: 4. It also shows their cards and gold — never ignore a rich enemy.", { ok: true, focus: "#fleet" });
+      await say("Cards cost <b>PP</b> — power points. You get more every turn, up to 6. I've topped you up today. Don't get used to it.", { ok: true, focus: "#ppbar" });
+      await pick("scan", "Now where's the rest of that ship? Pick <b>SONAR SCAN</b> from your hand.");
+      await say("Then click the glowing square. Sonar sees every ship in a 7×7 area around it.", { cells: ["zone2", [33], 33], hint: "Click the glow" });
+      await until(() => !me().inv.includes("scan") && !busy);
+      await wait(500);
+      await say("There they are! Three ships spotted. The 3-square one is already damaged — let's finish it off.", { ok: true, focus: "#zone2" });
+      horizontal = true;
+      await pick("volley", "Pick <b>VOLLEY</b> — three shells in a row.");
+      await say("Aim at the glow and fire!", { cells: ["zone2", [32, 33, 34], 33], hint: "Click the glow" });
+      await until(() => sides.bot.ships.some(sh => sh.sunk) && !busy);
+      await wait(600);
+      await say("<b>SUNK!</b> Beautiful. Now — they'll shoot back. Let's protect your big ship.", { ok: true, focus: "#zone2" });
+      await pick("armor", "Pick <b>ARMOR PLATING</b>.");
+      await say("Click your 3-square ship to bolt the armor on.", { cells: ["zone1", [21, 22, 23], 21], hint: "Click your ship" });
+      await until(() => !me().inv.includes("armor") && !busy);
+      await say("Armor's on — that ship shrugs off the next 2 hits. Done for this turn? Press <b>END TURN</b>.", { focus: "#endTurn", allow: "#endTurn", hint: "Click END TURN" });
+      await until(() => whose === "bot");
+      // ---------- enemy turn 1 ----------
+      await say("Here they come… brace yourself.", { nodim: true });
+      await until(() => enemyDue); enemyDue = false;
+      await wait(500);
+      setLog(await shoot(sides.bot, 22)); renderShipBadges();
+      await wait(900);
+      await say("<b>BLOCKED!</b> The armor took it. Your crew didn't even spill their tea.", { ok: true, nodim: true });
+      nextTurn("me");
+      // ---------- turn 2 ----------
+      await until(myTurnReady);
+      await say("Look — your <b>ULTIMATE CARD</b> just unlocked! Normally that takes 15 turns. I pulled some strings. Click <b>CHOOSE BLUEPRINT</b>.",
+                { focus: "#ultpanel", allow: ".ul-pick", hint: "Click CHOOSE BLUEPRINT" });
+      await until(() => document.getElementById("bpov") && document.getElementById("bpov").classList.contains("show"));
+      await wait(500);
+      await say("An Ultimate is built from 5 cards. Pick <b>ORBITAL LASER</b> — it burns 3 whole rows and 3 whole columns at once.",
+                { focus: '.bp-item[data-k="orbital"]', allow: '.bp-item[data-k="orbital"]', hint: "Click ORBITAL LASER", right: true });
+      await until(() => me().bp);
+      me().bp.slots = [true, true, true, true, false]; renderUlt(); renderPanel();
+      await wait(300);
+      await say("I had my crew sneak in 4 of the 5 parts. The last one — <b>Carpet Bomb</b> — arrives next turn. Then: kaboom.", { ok: true, focus: "#ultpanel" });
+      await say("Nothing else to do this turn. Press <b>END TURN</b>.", { focus: "#endTurn", allow: "#endTurn", hint: "Click END TURN" });
+      await until(() => whose === "bot");
+      // ---------- enemy turn 2 ----------
+      await say("Their turn again…", { nodim: true });
+      await until(() => enemyDue); enemyDue = false;
+      await wait(500);
+      setLog(await shoot(sides.bot, 44)); renderShipBadges();
+      await wait(800);
+      await say("Missed by a mile! Their gunner must be one of my old students.", { ok: true, nodim: true });
+      nextTurn("me");
+      // ---------- turn 3 ----------
+      await until(myTurnReady);
+      me().inv.push("carpet"); newCard = true; renderPanel(); Sound.play("full");
+      await wait(400);
+      await say("Supply drop! Here's your <b>Carpet Bomb</b> — the last piece.", { ok: true, focus: slotOf("carpet") });
+      await say("Click <b>ADD TO</b> on it to put it into your blueprint.", {
+        focus: () => [...document.querySelectorAll(".hand .slot .addbp")],
+        allow: el => !!el.closest(".hand .slot .addbp"), hint: "Click ADD TO" });
+      await until(() => me().inv.includes("orbital"));
+      await say("Hold on to your hat…", { nodim: true });
+      await wait(2900);
+      await say("<b>ULTIMATE FORGED!</b> The Orbital Laser is in your hand. Usually it needs 2 turns to charge — today it's ready right now.", { ok: true });
+      await pick("orbital", "Pick the <b>ORBITAL LASER</b>.");
+      await say("Aim at the glowing square… and let it rip!", { cells: ["zone2", [66], 66], hint: "Click the glow" });
+      await until(() => phase === "over");
+    }
+    return {
+      snap(z, i) {
+        if (!cells || z !== cells.zone || !cells.list.includes(i)) return -1;
+        if (cells.anchor < 0) return -1;                               // look, don't click (yet)
+        if (phase === "place" && cells.list.length > 1 && horizontal !== (cells.list[1] - cells.list[0] === 1)) return -1;
+        return cells.anchor;
+      },
+      enemyFleet: () => ENEMY,
+      enemyTurn() { enemyDue = true; },
+      start() {
+        try { localStorage.setItem("bs-tut-offered", "1"); } catch (e) {}
+        try { Tele.kind("tutorial"); } catch (e) {}
+        mode = "bot"; botLevel = "easy";
+        setTimeout(goPlacement, 200);
+        script().catch(e => console.error("tutorial:", e));
+      },
+      async finish(win) {
+        setCells(null); focusEls = () => []; allowFn = el => !!el.closest("#overlay"); keysOk = []; ui.classList.add("done");
+        try { localStorage.setItem("bs-tut-done", "1"); } catch (e) {}
+        document.getElementById("rematchBtn").style.display = "none";
+        const fb = document.querySelector('#overlay [data-feedback]'); if (fb) fb.style.display = "none";
+        const back = document.querySelector('#overlay .endbtns .startbtn.ghost'); if (back) { back.textContent = "⚓ TO THE MENU"; back.classList.remove("ghost"); }
+        say("Outstanding, Captain! You're ready for real battles. Here's a little something for your trouble — don't spend it all on hats.", { nodim: true });
+        const rb = document.getElementById("endReward");
+        rb.className = "endreward show wait"; rb.innerHTML = '<span class="dots">Collecting your reward</span>';
+        try {
+          await Acct.whenReady(6000);
+          const r = await Acct.tutorialReward();
+          if (r && r.reward > 0) { rb.className = "endreward show"; rb.innerHTML = `<div class="er-big">🪙 +${r.reward} COINS</div><div class="er-small">You now have ${r.coins} coins</div>`; Sound.play("coin"); }
+          else { rb.className = "endreward show"; rb.innerHTML = `<div class="er-small">Training complete! (The coin reward is paid once per account.)</div>`; }
+        } catch (e) { rb.className = "endreward show"; rb.innerHTML = `<div class="er-small">Training complete! Couldn't reach the coin server — no coins this time.</div>`; }
+      },
+    };
+  })();
+  // first time in the menu: Admiral Laris offers the training once
+  function offerTraining() {
+    let seen = false; try { seen = !!localStorage.getItem("bs-tut-offered"); } catch (e) {}
+    if (TUT || BOTMODE || seen || document.body.classList.contains("touch")) return;
+    try { localStorage.setItem("bs-tut-offered", "1"); } catch (e) {}
+    const el = document.createElement("div"); el.className = "tut-offer";
+    el.innerHTML = `<div class="tut-box pop"><div class="tut-face">${LARIS_SVG}</div><div class="tut-body"><b class="tut-name">ADMIRAL LARIS</b>
+      <p>New around here, Captain? Let me show you the ropes — a quick <b>Basic Training</b> battle, 3 minutes tops. There's coin in it for you.</p>
+      <div class="tut-row"><button class="tut-ok ghost" data-a="no">NOT NOW</button><button class="tut-ok" data-a="yes">⚓ LET'S GO</button></div></div></div>`;
+    document.body.appendChild(el);
+    el.onclick = e => { const b = e.target.closest("button"); if (!b) return; Sound.play("pick"); if (b.dataset.a === "yes") startTraining(); else el.remove(); };
+  }
+  function startTraining() { try { sessionStorage.setItem("bs-tutorial", "1"); } catch (e) {} location.reload(); }
 
   // ---- VERSUS SCREEN: both player cards before an online match (tap to skip) ----
   let oppStats = null, vsKind = "private", vsTimer = 0, vsThen = null;
@@ -8354,6 +8647,7 @@
   applySettings();
   enterMenu();
   startAgain();
+  if (!TUT) setTimeout(() => { if (myName && document.body.classList.contains("in-menu")) offerTraining(); }, 1600);
   {
     const loaded = new Promise(r => document.readyState === "complete" ? r() : addEventListener("load", r, { once: true }));
     const cap = new Promise(r => setTimeout(r, 15000));
