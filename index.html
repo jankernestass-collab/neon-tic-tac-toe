@@ -710,6 +710,8 @@
   .shipmodel.decoy > :not(.decoybadge):not(.seenbadge) { opacity: .55; filter: sepia(.6) hue-rotate(200deg) drop-shadow(2px 4px 2px #00142c99); }
   .shipmodel.armored { filter: drop-shadow(0 0 3px #ffe9a8) drop-shadow(0 0 8px #ffd84a) drop-shadow(2px 4px 2px #00142c99); }
   .turnbanner.barrage { color: #ffb02e !important; text-shadow: 0 0 30px #ff6a1f, 0 4px 0 #000 !important; }
+  .turnbanner.decoy { color: #d6b8ff !important; text-shadow: 0 0 30px #9b5bff, 0 4px 0 #000 !important; animation-duration: 2.2s !important; }
+  .turnbanner.decoy small { display: block; font: 700 1rem "Segoe UI", sans-serif; letter-spacing: 2px; color: #e9ddff; margin-top: 6px; text-shadow: 0 2px 0 #000; }
   .cell.mined { box-shadow: inset 0 0 0 2px #b18cff88; background-image: radial-gradient(circle, #b18cff 0 3px, transparent 4px); }
   .fx.mineboom { width: 60px; height: 60px; border-radius: 50%; background: radial-gradient(circle, #fff 0 10%, #c38bff 35%, #6a2bff00 70%); animation: fxburst .8s ease-out forwards; --s: 2; }
 
@@ -1666,7 +1668,7 @@
   .ls-milky, .ls-stars { translate: calc(var(--px, 0px) * .12) calc(var(--py, 0px) * .12); }
   .ls-moon { translate: calc(var(--px, 0px) * .2) calc(var(--py, 0px) * .2); }
   .ls-coast, .ls-lhbeam { translate: calc(var(--px, 0px) * .35) calc(var(--py, 0px) * .2); }
-  .ls-fleet, .ls-beam.far { translate: calc(var(--px, 0px) * .55) calc(var(--py, 0px) * .3); }
+  .ls-fleet, .ls-beam.far { translate: calc(var(--px, 0px) * .55) 0; }   /* v121: ships stay on the water (the sea doesn't move up and down) */
   .ls-buoy { translate: calc(var(--px, 0px) * 1.1) calc(var(--py, 0px) * .6); }
   .ls-fs { translate: calc(var(--px, 0px) * 1.6) calc(var(--py, 0px) * .8); }
   .ls-milky, .ls-stars, .ls-moon, .ls-coast, .ls-lhbeam, .ls-fleet, .ls-beam.far, .ls-buoy, .ls-fs { transition: translate .6s cubic-bezier(.2, .7, .3, 1); }
@@ -2795,6 +2797,10 @@
   .bst-card.coin { background: linear-gradient(160deg, #ffe07a, #e09b1c); color: #3a2400; }
   .bst-card .bst-ic { font-size: 1.7rem; line-height: 1; } .bst-card .bst-ic .ai { width: 34px; height: 34px; }
   .bst-card b { font: 800 .62rem "Segoe UI", sans-serif; letter-spacing: .5px; } .bst-card small { font: 700 .5rem "Segoe UI", sans-serif; opacity: .85; }
+  /* v121: boost tiles line up: same height, the text block is the same size and the button sits at the bottom */
+  #invGrid .boost-item { align-self: stretch; justify-content: flex-start; }
+  #invGrid .boost-item .lk-name { min-height: 3.6em; display: flex; align-items: center; justify-content: center; text-align: center; }
+  #invGrid .boost-item .lk-btn { margin-top: auto; width: 100%; }
   .bst-card.mini { width: 46px; height: 60px; border-width: 2px; } .bst-card.mini .bst-ic .ai { width: 22px; height: 22px; } .bst-card.mini b { font-size: .42rem; } .bst-card.mini small { display: none; }
   .boost-item .lk-name { font-size: .72rem; text-align: center; min-height: 2.4em; }
   .bst-own { font-size: .8rem; color: #cfe6ff; } .bst-own b { color: #ffe45c; }
@@ -2901,6 +2907,44 @@
   #rematchBtn.waiting { filter: saturate(.4) brightness(.85); pointer-events: none; }
   #rematchBtn.asked { animation: rmPulse 1s ease-in-out infinite; }
   @keyframes rmPulse { 50% { transform: scale(1.07); } }
+  /* v121: player cards in battle, beside your cards */
+  .mini-pcards { position: fixed; z-index: 30; display: none; grid-template-columns: 1fr 1fr; gap: 8px; pointer-events: none; }
+  body:not(.in-menu):not(.touch):not(.tut) .mini-pcards.placed:not(:empty) { display: grid; animation: slideL .6s cubic-bezier(.2, 1.2, .4, 1) backwards .15s; }
+  .mpc { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 10px 8px 8px; border-radius: 10px; pointer-events: auto;
+    background: linear-gradient(180deg, #17497c, #0d2c50 60%, #0a2240); border: 2px solid #c9962e; box-shadow: 0 6px 14px #000a, inset 0 1px 0 #ffffff26, inset 0 0 0 1px #0a1a2e; }
+  .mpc::before, .mpc::after { content: ""; position: absolute; top: 4px; width: 5px; height: 5px; border-radius: 50%; background: #f4cf6b; box-shadow: 0 0 0 1px #6a4a10; }
+  .mpc::before { left: 4px; } .mpc::after { right: 4px; }
+  .mpc-ic { position: relative; flex: none; }
+  .mpc-ic .picon { width: 48px; height: 48px; box-shadow: 0 0 0 2px #0a1422, 0 0 0 4px var(--rc), 0 4px 8px #000a !important; }
+  .mpc-ic .lv-chip { font-size: .56rem; bottom: -8px; padding: 1px 5px; }
+  .mpc-txt { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .mpc-who { font: 800 .55rem "Segoe UI", sans-serif; letter-spacing: 2px; color: #9fc6e8; }
+  .mpc.me .mpc-who { color: #8dffb0; } .mpc.opp .mpc-who { color: #ff9a7a; }
+  .mpc-name { font: 400 .9rem/1.1 "Black Ops One", "Segoe UI", sans-serif; letter-spacing: 1px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 2px #000a; }
+  .mpc-rank { display: flex; align-items: center; gap: 4px; font: 700 .62rem "Segoe UI", sans-serif; letter-spacing: 1px; color: #ffe08a; text-transform: uppercase; white-space: nowrap; overflow: hidden; }
+  .mpc-em { width: 18px; height: 18px; flex: none; display: grid; place-items: center; } .mpc-em svg { width: 100%; height: 100%; }
+  .mpc-chat { display: none; position: absolute; z-index: 3; right: -10px; top: -12px; width: 34px; height: 34px; padding: 0; border: 0; background: none; cursor: pointer; filter: drop-shadow(0 3px 4px #000a); }
+  .mpc-chat img { width: 100%; height: 100%; display: block; } .mpc-chat:hover { transform: scale(1.1); }
+  body.has-chat .mpc-chat { display: block; }
+  body:not(.touch) .chatbtn { display: none !important; }
+  /* chat on the left: newest message next to the player cards */
+  .chatfeed { position: fixed; z-index: 380; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; pointer-events: none; }
+  body.in-menu .chatfeed { display: none; }
+  .cf-msg { display: flex; align-items: center; gap: 9px; max-width: 300px; padding: 6px 14px 6px 6px; border-radius: 26px;
+    background: linear-gradient(180deg, #17497cf2, #0a2240f2); border: 2px solid #c9962e; box-shadow: 0 6px 16px #000b, inset 0 1px 0 #ffffff26;
+    animation: cfIn .3s cubic-bezier(.2, 1.4, .4, 1); transition: opacity .4s, transform .4s; }
+  .cf-msg.out { opacity: 0; transform: translateX(-30px); }
+  @keyframes cfIn { from { opacity: 0; transform: translateX(-40px) scale(.9); } }
+  .cf-ic .picon { width: 36px; height: 36px; box-shadow: 0 0 0 2px #0a1422, 0 0 0 3px #f4cf6b !important; }
+  .cf-body { display: flex; flex-direction: column; }
+  .cf-body small { font: 800 .6rem "Segoe UI", sans-serif; letter-spacing: 1.5px; text-transform: uppercase; }
+  .cf-msg.me small { color: #8dffb0; } .cf-msg.them small { color: #ff9a7a; }
+  .cf-body span { font: 400 1rem "Black Ops One", "Segoe UI", sans-serif; letter-spacing: 1px; color: #fff; text-shadow: 0 2px 2px #000a; }
+  body:not(.touch) .chatmenu { z-index: 390; width: 300px; padding: 12px; gap: 7px; border-radius: 12px; background: linear-gradient(180deg, #123a66f5, #0a2240f5); border: 2px solid #c9962e; }
+  body:not(.touch) .chatmenu button { font: 400 .8rem "Black Ops One", "Segoe UI", sans-serif; letter-spacing: 1px; padding: 9px 6px; border-radius: 0; background: none; border-style: solid; border-width: 0;
+    border-color: transparent; border-image: url(assets/ui/menu_button_plain.webp) 0 60 0 60 fill / 0px 16px 0px 16px stretch; }
+  body:not(.touch) .chatmenu button:hover { filter: brightness(1.2); }
+  body:not(.touch) .chatmenu .cm-mute { border-image: none; border: 1px solid #c9962e66; border-radius: 6px; font: 600 .75rem "Segoe UI", sans-serif; letter-spacing: 0; }
   .chatbtn { position: fixed; left: 18px; bottom: 132px; z-index: 380; width: 52px; height: 52px; border-radius: 50%; display: none; place-items: center; cursor: pointer;
     font-size: 1.5rem; color: #fff; border: 2px solid #8cc8e4; background: radial-gradient(circle at 35% 30%, #2a6fa8, #0b2f55); box-shadow: 0 4px 12px #000a; }
   .chatbtn .ai { width: 30px; height: 30px; }
@@ -2948,10 +2992,10 @@
   #gearbtn#gearbtn { background: url(assets/ui/battle_settings_button_ingame.webp) center / 100% 100% no-repeat !important; border: 0 !important; box-shadow: none !important; color: transparent !important; font-size: 0 !important; text-shadow: none !important;}
   #menubtn#menubtn { background: url(assets/ui/battle_menu_button_ingame.webp) center / 100% 100% no-repeat !important; border: 0 !important; box-shadow: none !important; color: transparent !important; font-size: 0 !important; text-shadow: none !important;}
   #home .lb-fb svg, #home .lb-icon::before, #home .lb-icon::after { display: none !important; }
-  .mbtn:not(.small) { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/menu_button.webp) 0 72 0 100 fill / 0px 36px 0px 50px stretch !important; background: none !important; box-shadow: none !important; min-height: 50px; position: relative;}
-  .mbtn.small { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/menu_button.webp) 0 44 0 60 fill / 0px 22px 0px 30px stretch !important; background: none !important; box-shadow: none !important; }
+  .mbtn:not(.small) { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/menu_button_plain.webp) 0 60 0 60 fill / 0px 25px 0px 25px stretch !important; background: none !important; box-shadow: none !important; min-height: 50px; position: relative;}
+  .mbtn.small { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/menu_button_plain.webp) 0 60 0 60 fill / 0px 18px 0px 18px stretch !important; background: none !important; box-shadow: none !important; }
   .mbtn:not(.small) > span:first-child { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; display: grid; place-items: center; margin: 0 !important; }
-  .mbtn:not(.small):has(> span:first-child) { padding-left: 52px !important; }
+  .mbtn:not(.small):has(> span:first-child) { padding-left: 52px !important; border-image: url(assets/ui/menu_button.webp) 0 72 0 100 fill / 0px 30px 0px 42px stretch !important; }
   #home .botplay { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/menu_bot_play_panel.webp) 60 60 60 60 fill / 30px 30px 30px 30px stretch !important; background: none !important; box-shadow: none !important; }
   #home .botplay .bp-main { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/menu_bot_play_panel__info_box.webp) 24 24 24 24 fill / 12px 12px 12px 12px stretch !important; background: none !important; box-shadow: none !important; }
   #home .botplay .bp-radar { background: url(assets/ui/menu_bot_play_panel__radar.webp) center / 100% 100% no-repeat !important; border: 0 !important; box-shadow: none !important; border-radius: 50%;}
@@ -3018,7 +3062,7 @@
   .panel kbd { background: url(assets/ui/placement_panel__key_badge.webp) center / 100% 100% no-repeat !important; border: 0 !important; box-shadow: none !important; color: #1a2a3a !important;}
   .startbtn:not(.ghost) { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/placement_panel__ready_button.webp) 0 52 0 52 fill / 0px 26px 0px 26px stretch !important; background: none !important; box-shadow: none !important; color: #062a16 !important;}
   .startbtn:not(.ghost):disabled, .startbtn:not(.ghost).locked { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/placement_panel__locked_button.webp) 0 52 0 52 fill / 0px 26px 0px 26px stretch !important; background: none !important; box-shadow: none !important; color: #e8eef4 !important;}
-  .startbtn.ghost { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/menu_button.webp) 0 52 0 72 fill / 0px 26px 0px 36px stretch !important; background: none !important; box-shadow: none !important; }
+  .startbtn.ghost { border-style: solid !important; border-width: 0 !important; border-color: transparent !important; border-image: url(assets/ui/menu_button_plain.webp) 0 60 0 60 fill / 0px 20px 0px 20px stretch !important; background: none !important; box-shadow: none !important; }
   .hand .slot.empty, .hand .eslot { background: url(assets/ui/battle_card_hand__empty_slot.webp) center / 100% 100% no-repeat !important; border: 0 !important; }
   .ai.ui { width: 1.15em; height: 1.15em; vertical-align: -.2em; }
 
@@ -3104,7 +3148,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 120</div>
+  <div class="buildtag">build 121</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -3250,7 +3294,7 @@
         <svg xmlns="http://www.w3.org/2000/svg" class="ls-layer ls-fleet" viewBox="0 0 1920 1080" aria-hidden="true">
 <defs>
 </defs>
-<g transform="translate(250 603) scale(0.5 0.5)"><g class="bob" style="animation-delay:-1s"><path d="M-104,-1 L-104,-8 M-104,-8 L-96,-5 L-104,-3" stroke="#0b1a30" stroke-width="2" fill="none"/><path d="M-98,0 L-98,-10 L-44,-10 L-44,-22 L-10,-22 L-10,-40 L6,-40 L6,-22 L26,-22 L26,-10 L84,-10 L84,0 Z" fill="#0b1a30"/><path d="M-98,-10 L-44,-10 M-44,-22 L-10,-22 M-10,-40 L6,-40 M6,-22 L26,-22 M26,-10 L84,-10" stroke="#9cc4ea" stroke-width="1.6" opacity="0.55"/><path d="M6,-40 V-22 M26,-22 V-10 M84,-10 V0" stroke="#9cc4ea" stroke-width="1.4" opacity="0.4"/><path d="M-36,-22 L-34,-36 L-20,-36 L-18,-22Z" fill="#0d1e36"/><rect x="-35" y="-38" width="16" height="3" fill="#060e1c"/><path d="M-20,-36 L-18,-22" stroke="#9cc4ea" stroke-width="1.2" opacity="0.5"/><path d="M34,-10 L35,-17 Q43,-21 51,-17 L52,-10Z" fill="#0b1a30"/><path d="M50,-15 L82,-18.5 L82,-15.5 L50,-12.6Z" fill="#0b1a30"/><path d="M-84,-10 L-83,-15 Q-74,-19 -65,-15 L-64,-10Z" fill="#0b1a30"/><path d="M-83,-13.5 L-108,-16 L-108,-13.6 L-83,-11.6Z" fill="#0b1a30"/><path d="M36,-17 Q43,-21 51,-17 M-83,-15 Q-74,-19 -65,-15" stroke="#9cc4ea" stroke-width="1.2" fill="none" opacity="0.5"/><rect x="-3" y="-66" width="3" height="26" fill="#0b1a30"/><rect x="-14" y="-58" width="24" height="2" fill="#0b1a30"/><ellipse cx="-1.5" cy="-48" rx="7" ry="2" fill="#12243c"/><path d="M-1.5,-66 L-118,-4 M-1.5,-66 L124,-3" stroke="#2a4466" stroke-width="0.8" opacity="0.6"/><path d="M-120,0 L-108,14 L104,14 L126,-2 Z" fill="#071225"/><path d="M-120,0 L126,-2" stroke="#9cc4ea" stroke-width="1.8" opacity="0.6"/><path d="M126,-2 L104,14" stroke="#9cc4ea" stroke-width="1.4" opacity="0.45"/><path d="M-111,10 L108,10" stroke="#5a1a1a" stroke-width="2" opacity="0.5"/><circle cx="-96" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="-82" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><circle cx="-68" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="-54" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="-40" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><circle cx="-26" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="-12" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="2" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><circle cx="16" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="30" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="44" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><circle cx="58" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="72" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="86" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><rect x="-36" y="-18" width="3" height="2.4" fill="#ffd27a"/><rect x="-27" y="-18" width="3" height="2.4" fill="#ffd27a" opacity=".7"/><rect x="9" y="-18" width="3" height="2.4" fill="#ffd27a"/><rect x="-90" y="-6" width="2.4" height="2.4" fill="#ffd27a" opacity=".6"/><rect x="60" y="-6" width="2.4" height="2.4" fill="#ffd27a" opacity=".6"/><rect x="-8" y="-36" width="2.6" height="2.2" fill="#ffd27a" opacity=".85"/><rect x="-4" y="-36" width="2.6" height="2.2" fill="#ffd27a" opacity=".6"/><rect x="0" y="-36" width="2.6" height="2.2" fill="#ffd27a" opacity=".9"/><rect x="-40" y="-27" width="14" height="4" rx="2" fill="#1c3452"/><circle cx="-1.5" cy="-67" r="2.2" fill="#fff" class="bl"/><circle cx="-14" cy="-57" r="2" fill="#ff4a3c"/><circle cx="10" cy="-57" r="2" fill="#3cff7a"/></g></g><g transform="translate(470 600) scale(-0.34 0.34)"><g class="bob" style="animation-delay:-3s"><path d="M-104,-1 L-104,-8 M-104,-8 L-96,-5 L-104,-3" stroke="#0b1a30" stroke-width="2" fill="none"/><path d="M-98,0 L-98,-10 L-44,-10 L-44,-22 L-10,-22 L-10,-40 L6,-40 L6,-22 L26,-22 L26,-10 L84,-10 L84,0 Z" fill="#0b1a30"/><path d="M-98,-10 L-44,-10 M-44,-22 L-10,-22 M-10,-40 L6,-40 M6,-22 L26,-22 M26,-10 L84,-10" stroke="#9cc4ea" stroke-width="1.6" opacity="0.55"/><path d="M6,-40 V-22 M26,-22 V-10 M84,-10 V0" stroke="#9cc4ea" stroke-width="1.4" opacity="0.4"/><path d="M-36,-22 L-34,-36 L-20,-36 L-18,-22Z" fill="#0d1e36"/><rect x="-35" y="-38" width="16" height="3" fill="#060e1c"/><path d="M-20,-36 L-18,-22" stroke="#9cc4ea" stroke-width="1.2" opacity="0.5"/><path d="M34,-10 L35,-17 Q43,-21 51,-17 L52,-10Z" fill="#0b1a30"/><path d="M50,-15 L82,-18.5 L82,-15.5 L50,-12.6Z" fill="#0b1a30"/><path d="M-84,-10 L-83,-15 Q-74,-19 -65,-15 L-64,-10Z" fill="#0b1a30"/><path d="M-83,-13.5 L-108,-16 L-108,-13.6 L-83,-11.6Z" fill="#0b1a30"/><path d="M36,-17 Q43,-21 51,-17 M-83,-15 Q-74,-19 -65,-15" stroke="#9cc4ea" stroke-width="1.2" fill="none" opacity="0.5"/><rect x="-3" y="-66" width="3" height="26" fill="#0b1a30"/><rect x="-14" y="-58" width="24" height="2" fill="#0b1a30"/><ellipse cx="-1.5" cy="-48" rx="7" ry="2" fill="#12243c"/><path d="M-1.5,-66 L-118,-4 M-1.5,-66 L124,-3" stroke="#2a4466" stroke-width="0.8" opacity="0.6"/><path d="M-120,0 L-108,14 L104,14 L126,-2 Z" fill="#071225"/><path d="M-120,0 L126,-2" stroke="#9cc4ea" stroke-width="1.8" opacity="0.6"/><path d="M126,-2 L104,14" stroke="#9cc4ea" stroke-width="1.4" opacity="0.45"/><path d="M-111,10 L108,10" stroke="#5a1a1a" stroke-width="2" opacity="0.5"/><circle cx="-96" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="-82" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><circle cx="-68" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="-54" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="-40" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><circle cx="-26" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="-12" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="2" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><circle cx="16" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="30" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="44" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><circle cx="58" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="72" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="86" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><rect x="-36" y="-18" width="3" height="2.4" fill="#ffd27a"/><rect x="-27" y="-18" width="3" height="2.4" fill="#ffd27a" opacity=".7"/><rect x="9" y="-18" width="3" height="2.4" fill="#ffd27a"/><rect x="-90" y="-6" width="2.4" height="2.4" fill="#ffd27a" opacity=".6"/><rect x="60" y="-6" width="2.4" height="2.4" fill="#ffd27a" opacity=".6"/><rect x="-8" y="-36" width="2.6" height="2.2" fill="#ffd27a" opacity=".85"/><rect x="-4" y="-36" width="2.6" height="2.2" fill="#ffd27a" opacity=".6"/><rect x="0" y="-36" width="2.6" height="2.2" fill="#ffd27a" opacity=".9"/><rect x="-40" y="-27" width="14" height="4" rx="2" fill="#1c3452"/><circle cx="-1.5" cy="-67" r="2.2" fill="#fff" class="bl"/><circle cx="-14" cy="-57" r="2" fill="#ff4a3c"/><circle cx="10" cy="-57" r="2" fill="#3cff7a"/></g></g><g transform="translate(1060 602) scale(0.42)"><g class="bob" style="animation-delay:-2s"><path d="M-170,-6 L170,-10 L150,14 L-150,14 Z" fill="#071225"/><path d="M170,-10 L150,14" stroke="#9cc4ea" stroke-width="1.6" opacity="0.45"/><path d="M-158,9 L156,9" stroke="#5a1a1a" stroke-width="2.2" opacity="0.45"/><circle cx="-140" cy="2" r="1.8" fill="#13243c"/><circle cx="-122" cy="2" r="1.8" fill="#ffd27a"/><circle cx="-104" cy="2" r="1.8" fill="#13243c"/><circle cx="-86" cy="2" r="1.8" fill="#13243c"/><circle cx="-68" cy="2" r="1.8" fill="#13243c"/><circle cx="-50" cy="2" r="1.8" fill="#ffd27a"/><circle cx="-32" cy="2" r="1.8" fill="#13243c"/><circle cx="-14" cy="2" r="1.8" fill="#13243c"/><circle cx="4" cy="2" r="1.8" fill="#13243c"/><circle cx="22" cy="2" r="1.8" fill="#ffd27a"/><circle cx="40" cy="2" r="1.8" fill="#13243c"/><circle cx="58" cy="2" r="1.8" fill="#13243c"/><circle cx="76" cy="2" r="1.8" fill="#13243c"/><circle cx="94" cy="2" r="1.8" fill="#ffd27a"/><circle cx="112" cy="2" r="1.8" fill="#13243c"/><circle cx="130" cy="2" r="1.8" fill="#13243c"/><circle cx="148" cy="2" r="1.8" fill="#13243c"/><path d="M-178,-10 L182,-14 L176,-6 L-172,-4 Z" fill="#0b1a30"/><path d="M-178,-10 L182,-14" stroke="#9cc4ea" stroke-width="2" opacity="0.6"/><path d="M-150,-9.4 L150,-12.6" stroke="#3a5a80" stroke-width="1" stroke-dasharray="10 8" opacity="0.7"/><path d="M-139,-11.4 L-121,-12 M-130,-16 L-129,-8" stroke="#12243c" stroke-width="3" stroke-linecap="round"/><path d="M-105,-11.4 L-87,-12 M-96,-16 L-95,-8" stroke="#12243c" stroke-width="3" stroke-linecap="round"/><path d="M-71,-11.4 L-53,-12 M-62,-16 L-61,-8" stroke="#12243c" stroke-width="3" stroke-linecap="round"/><path d="M111,-11.4 L129,-12 M120,-16 L121,-8" stroke="#12243c" stroke-width="3" stroke-linecap="round"/><path d="M60,-14 L60,-44 L92,-44 L96,-14 Z" fill="#0b1a30"/><path d="M60,-44 L92,-44 M92,-44 L96,-14" stroke="#9cc4ea" stroke-width="1.6" opacity="0.55"/><path d="M66,-52 L86,-52 L88,-44 L64,-44Z" fill="#0d1e36"/><rect x="68" y="-56" width="14" height="4" fill="#060e1c"/><rect x="74" y="-70" width="3" height="26" fill="#0b1a30"/><rect x="66" y="-64" width="19" height="2" fill="#0b1a30"/><path d="M66,-36 H88" stroke="#ffd27a" stroke-width="3" opacity=".75"/><path d="M66,-26 H72 M76,-26 H84" stroke="#ffd27a" stroke-width="2.4" opacity=".55"/><circle cx="75.5" cy="-71" r="2.4" fill="#fff" class="bl" style="animation-delay:-.4s"/><circle cx="66" cy="-63" r="1.8" fill="#ff4a3c"/><circle cx="85" cy="-63" r="1.8" fill="#3cff7a"/><circle cx="-160" cy="-11" r="1.3" fill="#8fe6ff" opacity=".8"/><circle cx="-138" cy="-11" r="1.3" fill="#8fe6ff" opacity=".8"/><circle cx="-116" cy="-11" r="1.3" fill="#8fe6ff" opacity=".8"/><circle cx="-94" cy="-11" r="1.3" fill="#8fe6ff" opacity=".8"/><circle cx="-72" cy="-11" r="1.3" fill="#8fe6ff" opacity=".8"/><circle cx="-50" cy="-11" r="1.3" fill="#8fe6ff" opacity=".8"/><circle cx="-28" cy="-11" r="1.3" fill="#8fe6ff" opacity=".8"/><circle cx="-6" cy="-11" r="1.3" fill="#8fe6ff" opacity=".8"/><circle cx="16" cy="-11" r="1.3" fill="#8fe6ff" opacity=".8"/><circle cx="38" cy="-11" r="1.3" fill="#8fe6ff" opacity=".8"/><circle cx="60" cy="-11" r="1.3" fill="#8fe6ff" opacity=".8"/><circle cx="82" cy="-11" r="1.3" fill="#8fe6ff" opacity=".8"/><circle cx="104" cy="-11" r="1.3" fill="#8fe6ff" opacity=".8"/><circle cx="126" cy="-11" r="1.3" fill="#8fe6ff" opacity=".8"/></g></g><g transform="translate(1290 600) scale(-0.3 0.3)"><g class="bob" style="animation-delay:-4s"><path d="M-104,-1 L-104,-8 M-104,-8 L-96,-5 L-104,-3" stroke="#0b1a30" stroke-width="2" fill="none"/><path d="M-98,0 L-98,-10 L-44,-10 L-44,-22 L-10,-22 L-10,-40 L6,-40 L6,-22 L26,-22 L26,-10 L84,-10 L84,0 Z" fill="#0b1a30"/><path d="M-98,-10 L-44,-10 M-44,-22 L-10,-22 M-10,-40 L6,-40 M6,-22 L26,-22 M26,-10 L84,-10" stroke="#9cc4ea" stroke-width="1.6" opacity="0.55"/><path d="M6,-40 V-22 M26,-22 V-10 M84,-10 V0" stroke="#9cc4ea" stroke-width="1.4" opacity="0.4"/><path d="M-36,-22 L-34,-36 L-20,-36 L-18,-22Z" fill="#0d1e36"/><rect x="-35" y="-38" width="16" height="3" fill="#060e1c"/><path d="M-20,-36 L-18,-22" stroke="#9cc4ea" stroke-width="1.2" opacity="0.5"/><path d="M34,-10 L35,-17 Q43,-21 51,-17 L52,-10Z" fill="#0b1a30"/><path d="M50,-15 L82,-18.5 L82,-15.5 L50,-12.6Z" fill="#0b1a30"/><path d="M-84,-10 L-83,-15 Q-74,-19 -65,-15 L-64,-10Z" fill="#0b1a30"/><path d="M-83,-13.5 L-108,-16 L-108,-13.6 L-83,-11.6Z" fill="#0b1a30"/><path d="M36,-17 Q43,-21 51,-17 M-83,-15 Q-74,-19 -65,-15" stroke="#9cc4ea" stroke-width="1.2" fill="none" opacity="0.5"/><rect x="-3" y="-66" width="3" height="26" fill="#0b1a30"/><rect x="-14" y="-58" width="24" height="2" fill="#0b1a30"/><ellipse cx="-1.5" cy="-48" rx="7" ry="2" fill="#12243c"/><path d="M-1.5,-66 L-118,-4 M-1.5,-66 L124,-3" stroke="#2a4466" stroke-width="0.8" opacity="0.6"/><path d="M-120,0 L-108,14 L104,14 L126,-2 Z" fill="#071225"/><path d="M-120,0 L126,-2" stroke="#9cc4ea" stroke-width="1.8" opacity="0.6"/><path d="M126,-2 L104,14" stroke="#9cc4ea" stroke-width="1.4" opacity="0.45"/><path d="M-111,10 L108,10" stroke="#5a1a1a" stroke-width="2" opacity="0.5"/><circle cx="-96" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="-82" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><circle cx="-68" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="-54" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="-40" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><circle cx="-26" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="-12" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="2" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><circle cx="16" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="30" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="44" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><circle cx="58" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="72" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="86" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><rect x="-36" y="-18" width="3" height="2.4" fill="#ffd27a"/><rect x="-27" y="-18" width="3" height="2.4" fill="#ffd27a" opacity=".7"/><rect x="9" y="-18" width="3" height="2.4" fill="#ffd27a"/><rect x="-90" y="-6" width="2.4" height="2.4" fill="#ffd27a" opacity=".6"/><rect x="60" y="-6" width="2.4" height="2.4" fill="#ffd27a" opacity=".6"/><rect x="-8" y="-36" width="2.6" height="2.2" fill="#ffd27a" opacity=".85"/><rect x="-4" y="-36" width="2.6" height="2.2" fill="#ffd27a" opacity=".6"/><rect x="0" y="-36" width="2.6" height="2.2" fill="#ffd27a" opacity=".9"/><rect x="-40" y="-27" width="14" height="4" rx="2" fill="#1c3452"/><circle cx="-1.5" cy="-67" r="2.2" fill="#fff" class="bl"/><circle cx="-14" cy="-57" r="2" fill="#ff4a3c"/><circle cx="10" cy="-57" r="2" fill="#3cff7a"/></g></g><g transform="translate(1780 604) scale(0.44 0.44)"><g class="bob" style="animation-delay:-5s"><path d="M-104,-1 L-104,-8 M-104,-8 L-96,-5 L-104,-3" stroke="#0b1a30" stroke-width="2" fill="none"/><path d="M-98,0 L-98,-10 L-44,-10 L-44,-22 L-10,-22 L-10,-40 L6,-40 L6,-22 L26,-22 L26,-10 L84,-10 L84,0 Z" fill="#0b1a30"/><path d="M-98,-10 L-44,-10 M-44,-22 L-10,-22 M-10,-40 L6,-40 M6,-22 L26,-22 M26,-10 L84,-10" stroke="#9cc4ea" stroke-width="1.6" opacity="0.55"/><path d="M6,-40 V-22 M26,-22 V-10 M84,-10 V0" stroke="#9cc4ea" stroke-width="1.4" opacity="0.4"/><path d="M-36,-22 L-34,-36 L-20,-36 L-18,-22Z" fill="#0d1e36"/><rect x="-35" y="-38" width="16" height="3" fill="#060e1c"/><path d="M-20,-36 L-18,-22" stroke="#9cc4ea" stroke-width="1.2" opacity="0.5"/><path d="M34,-10 L35,-17 Q43,-21 51,-17 L52,-10Z" fill="#0b1a30"/><path d="M50,-15 L82,-18.5 L82,-15.5 L50,-12.6Z" fill="#0b1a30"/><path d="M-84,-10 L-83,-15 Q-74,-19 -65,-15 L-64,-10Z" fill="#0b1a30"/><path d="M-83,-13.5 L-108,-16 L-108,-13.6 L-83,-11.6Z" fill="#0b1a30"/><path d="M36,-17 Q43,-21 51,-17 M-83,-15 Q-74,-19 -65,-15" stroke="#9cc4ea" stroke-width="1.2" fill="none" opacity="0.5"/><rect x="-3" y="-66" width="3" height="26" fill="#0b1a30"/><rect x="-14" y="-58" width="24" height="2" fill="#0b1a30"/><ellipse cx="-1.5" cy="-48" rx="7" ry="2" fill="#12243c"/><path d="M-1.5,-66 L-118,-4 M-1.5,-66 L124,-3" stroke="#2a4466" stroke-width="0.8" opacity="0.6"/><path d="M-120,0 L-108,14 L104,14 L126,-2 Z" fill="#071225"/><path d="M-120,0 L126,-2" stroke="#9cc4ea" stroke-width="1.8" opacity="0.6"/><path d="M126,-2 L104,14" stroke="#9cc4ea" stroke-width="1.4" opacity="0.45"/><path d="M-111,10 L108,10" stroke="#5a1a1a" stroke-width="2" opacity="0.5"/><circle cx="-96" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="-82" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><circle cx="-68" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="-54" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="-40" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><circle cx="-26" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="-12" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="2" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><circle cx="16" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="30" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="44" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><circle cx="58" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="72" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="86" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><rect x="-36" y="-18" width="3" height="2.4" fill="#ffd27a"/><rect x="-27" y="-18" width="3" height="2.4" fill="#ffd27a" opacity=".7"/><rect x="9" y="-18" width="3" height="2.4" fill="#ffd27a"/><rect x="-90" y="-6" width="2.4" height="2.4" fill="#ffd27a" opacity=".6"/><rect x="60" y="-6" width="2.4" height="2.4" fill="#ffd27a" opacity=".6"/><rect x="-8" y="-36" width="2.6" height="2.2" fill="#ffd27a" opacity=".85"/><rect x="-4" y="-36" width="2.6" height="2.2" fill="#ffd27a" opacity=".6"/><rect x="0" y="-36" width="2.6" height="2.2" fill="#ffd27a" opacity=".9"/><rect x="-40" y="-27" width="14" height="4" rx="2" fill="#1c3452"/><circle cx="-1.5" cy="-67" r="2.2" fill="#fff" class="bl"/><circle cx="-14" cy="-57" r="2" fill="#ff4a3c"/><circle cx="10" cy="-57" r="2" fill="#3cff7a"/></g></g>
+<g transform="translate(250 613) scale(0.5 0.5)"><g class="bob" style="animation-delay:-1s"><path d="M-104,-1 L-104,-8 M-104,-8 L-96,-5 L-104,-3" stroke="#0b1a30" stroke-width="2" fill="none"/><path d="M-98,0 L-98,-10 L-44,-10 L-44,-22 L-10,-22 L-10,-40 L6,-40 L6,-22 L26,-22 L26,-10 L84,-10 L84,0 Z" fill="#0b1a30"/><path d="M-98,-10 L-44,-10 M-44,-22 L-10,-22 M-10,-40 L6,-40 M6,-22 L26,-22 M26,-10 L84,-10" stroke="#9cc4ea" stroke-width="1.6" opacity="0.55"/><path d="M6,-40 V-22 M26,-22 V-10 M84,-10 V0" stroke="#9cc4ea" stroke-width="1.4" opacity="0.4"/><path d="M-36,-22 L-34,-36 L-20,-36 L-18,-22Z" fill="#0d1e36"/><rect x="-35" y="-38" width="16" height="3" fill="#060e1c"/><path d="M-20,-36 L-18,-22" stroke="#9cc4ea" stroke-width="1.2" opacity="0.5"/><path d="M34,-10 L35,-17 Q43,-21 51,-17 L52,-10Z" fill="#0b1a30"/><path d="M50,-15 L82,-18.5 L82,-15.5 L50,-12.6Z" fill="#0b1a30"/><path d="M-84,-10 L-83,-15 Q-74,-19 -65,-15 L-64,-10Z" fill="#0b1a30"/><path d="M-83,-13.5 L-108,-16 L-108,-13.6 L-83,-11.6Z" fill="#0b1a30"/><path d="M36,-17 Q43,-21 51,-17 M-83,-15 Q-74,-19 -65,-15" stroke="#9cc4ea" stroke-width="1.2" fill="none" opacity="0.5"/><rect x="-3" y="-66" width="3" height="26" fill="#0b1a30"/><rect x="-14" y="-58" width="24" height="2" fill="#0b1a30"/><ellipse cx="-1.5" cy="-48" rx="7" ry="2" fill="#12243c"/><path d="M-1.5,-66 L-118,-4 M-1.5,-66 L124,-3" stroke="#2a4466" stroke-width="0.8" opacity="0.6"/><path d="M-120,0 L-108,14 L104,14 L126,-2 Z" fill="#071225"/><path d="M-120,0 L126,-2" stroke="#9cc4ea" stroke-width="1.8" opacity="0.6"/><path d="M126,-2 L104,14" stroke="#9cc4ea" stroke-width="1.4" opacity="0.45"/><path d="M-111,10 L108,10" stroke="#5a1a1a" stroke-width="2" opacity="0.5"/><circle cx="-96" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="-82" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><circle cx="-68" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="-54" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="-40" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><circle cx="-26" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="-12" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="2" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><circle cx="16" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="30" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="44" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><circle cx="58" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="72" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="86" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><rect x="-36" y="-18" width="3" height="2.4" fill="#ffd27a"/><rect x="-27" y="-18" width="3" height="2.4" fill="#ffd27a" opacity=".7"/><rect x="9" y="-18" width="3" height="2.4" fill="#ffd27a"/><rect x="-90" y="-6" width="2.4" height="2.4" fill="#ffd27a" opacity=".6"/><rect x="60" y="-6" width="2.4" height="2.4" fill="#ffd27a" opacity=".6"/><rect x="-8" y="-36" width="2.6" height="2.2" fill="#ffd27a" opacity=".85"/><rect x="-4" y="-36" width="2.6" height="2.2" fill="#ffd27a" opacity=".6"/><rect x="0" y="-36" width="2.6" height="2.2" fill="#ffd27a" opacity=".9"/><rect x="-40" y="-27" width="14" height="4" rx="2" fill="#1c3452"/><circle cx="-1.5" cy="-67" r="2.2" fill="#fff" class="bl"/><circle cx="-14" cy="-57" r="2" fill="#ff4a3c"/><circle cx="10" cy="-57" r="2" fill="#3cff7a"/></g></g><g transform="translate(470 610) scale(-0.34 0.34)"><g class="bob" style="animation-delay:-3s"><path d="M-104,-1 L-104,-8 M-104,-8 L-96,-5 L-104,-3" stroke="#0b1a30" stroke-width="2" fill="none"/><path d="M-98,0 L-98,-10 L-44,-10 L-44,-22 L-10,-22 L-10,-40 L6,-40 L6,-22 L26,-22 L26,-10 L84,-10 L84,0 Z" fill="#0b1a30"/><path d="M-98,-10 L-44,-10 M-44,-22 L-10,-22 M-10,-40 L6,-40 M6,-22 L26,-22 M26,-10 L84,-10" stroke="#9cc4ea" stroke-width="1.6" opacity="0.55"/><path d="M6,-40 V-22 M26,-22 V-10 M84,-10 V0" stroke="#9cc4ea" stroke-width="1.4" opacity="0.4"/><path d="M-36,-22 L-34,-36 L-20,-36 L-18,-22Z" fill="#0d1e36"/><rect x="-35" y="-38" width="16" height="3" fill="#060e1c"/><path d="M-20,-36 L-18,-22" stroke="#9cc4ea" stroke-width="1.2" opacity="0.5"/><path d="M34,-10 L35,-17 Q43,-21 51,-17 L52,-10Z" fill="#0b1a30"/><path d="M50,-15 L82,-18.5 L82,-15.5 L50,-12.6Z" fill="#0b1a30"/><path d="M-84,-10 L-83,-15 Q-74,-19 -65,-15 L-64,-10Z" fill="#0b1a30"/><path d="M-83,-13.5 L-108,-16 L-108,-13.6 L-83,-11.6Z" fill="#0b1a30"/><path d="M36,-17 Q43,-21 51,-17 M-83,-15 Q-74,-19 -65,-15" stroke="#9cc4ea" stroke-width="1.2" fill="none" opacity="0.5"/><rect x="-3" y="-66" width="3" height="26" fill="#0b1a30"/><rect x="-14" y="-58" width="24" height="2" fill="#0b1a30"/><ellipse cx="-1.5" cy="-48" rx="7" ry="2" fill="#12243c"/><path d="M-1.5,-66 L-118,-4 M-1.5,-66 L124,-3" stroke="#2a4466" stroke-width="0.8" opacity="0.6"/><path d="M-120,0 L-108,14 L104,14 L126,-2 Z" fill="#071225"/><path d="M-120,0 L126,-2" stroke="#9cc4ea" stroke-width="1.8" opacity="0.6"/><path d="M126,-2 L104,14" stroke="#9cc4ea" stroke-width="1.4" opacity="0.45"/><path d="M-111,10 L108,10" stroke="#5a1a1a" stroke-width="2" opacity="0.5"/><circle cx="-96" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="-82" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><circle cx="-68" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="-54" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="-40" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><circle cx="-26" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="-12" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="2" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><circle cx="16" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="30" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="44" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><circle cx="58" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="72" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="86" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><rect x="-36" y="-18" width="3" height="2.4" fill="#ffd27a"/><rect x="-27" y="-18" width="3" height="2.4" fill="#ffd27a" opacity=".7"/><rect x="9" y="-18" width="3" height="2.4" fill="#ffd27a"/><rect x="-90" y="-6" width="2.4" height="2.4" fill="#ffd27a" opacity=".6"/><rect x="60" y="-6" width="2.4" height="2.4" fill="#ffd27a" opacity=".6"/><rect x="-8" y="-36" width="2.6" height="2.2" fill="#ffd27a" opacity=".85"/><rect x="-4" y="-36" width="2.6" height="2.2" fill="#ffd27a" opacity=".6"/><rect x="0" y="-36" width="2.6" height="2.2" fill="#ffd27a" opacity=".9"/><rect x="-40" y="-27" width="14" height="4" rx="2" fill="#1c3452"/><circle cx="-1.5" cy="-67" r="2.2" fill="#fff" class="bl"/><circle cx="-14" cy="-57" r="2" fill="#ff4a3c"/><circle cx="10" cy="-57" r="2" fill="#3cff7a"/></g></g><g transform="translate(1060 612) scale(0.42)"><g class="bob" style="animation-delay:-2s"><path d="M-170,-6 L170,-10 L150,14 L-150,14 Z" fill="#071225"/><path d="M170,-10 L150,14" stroke="#9cc4ea" stroke-width="1.6" opacity="0.45"/><path d="M-158,9 L156,9" stroke="#5a1a1a" stroke-width="2.2" opacity="0.45"/><circle cx="-140" cy="2" r="1.8" fill="#13243c"/><circle cx="-122" cy="2" r="1.8" fill="#ffd27a"/><circle cx="-104" cy="2" r="1.8" fill="#13243c"/><circle cx="-86" cy="2" r="1.8" fill="#13243c"/><circle cx="-68" cy="2" r="1.8" fill="#13243c"/><circle cx="-50" cy="2" r="1.8" fill="#ffd27a"/><circle cx="-32" cy="2" r="1.8" fill="#13243c"/><circle cx="-14" cy="2" r="1.8" fill="#13243c"/><circle cx="4" cy="2" r="1.8" fill="#13243c"/><circle cx="22" cy="2" r="1.8" fill="#ffd27a"/><circle cx="40" cy="2" r="1.8" fill="#13243c"/><circle cx="58" cy="2" r="1.8" fill="#13243c"/><circle cx="76" cy="2" r="1.8" fill="#13243c"/><circle cx="94" cy="2" r="1.8" fill="#ffd27a"/><circle cx="112" cy="2" r="1.8" fill="#13243c"/><circle cx="130" cy="2" r="1.8" fill="#13243c"/><circle cx="148" cy="2" r="1.8" fill="#13243c"/><path d="M-178,-10 L182,-14 L176,-6 L-172,-4 Z" fill="#0b1a30"/><path d="M-178,-10 L182,-14" stroke="#9cc4ea" stroke-width="2" opacity="0.6"/><path d="M-150,-9.4 L150,-12.6" stroke="#3a5a80" stroke-width="1" stroke-dasharray="10 8" opacity="0.7"/><path d="M-139,-11.4 L-121,-12 M-130,-16 L-129,-8" stroke="#12243c" stroke-width="3" stroke-linecap="round"/><path d="M-105,-11.4 L-87,-12 M-96,-16 L-95,-8" stroke="#12243c" stroke-width="3" stroke-linecap="round"/><path d="M-71,-11.4 L-53,-12 M-62,-16 L-61,-8" stroke="#12243c" stroke-width="3" stroke-linecap="round"/><path d="M111,-11.4 L129,-12 M120,-16 L121,-8" stroke="#12243c" stroke-width="3" stroke-linecap="round"/><path d="M60,-14 L60,-44 L92,-44 L96,-14 Z" fill="#0b1a30"/><path d="M60,-44 L92,-44 M92,-44 L96,-14" stroke="#9cc4ea" stroke-width="1.6" opacity="0.55"/><path d="M66,-52 L86,-52 L88,-44 L64,-44Z" fill="#0d1e36"/><rect x="68" y="-56" width="14" height="4" fill="#060e1c"/><rect x="74" y="-70" width="3" height="26" fill="#0b1a30"/><rect x="66" y="-64" width="19" height="2" fill="#0b1a30"/><path d="M66,-36 H88" stroke="#ffd27a" stroke-width="3" opacity=".75"/><path d="M66,-26 H72 M76,-26 H84" stroke="#ffd27a" stroke-width="2.4" opacity=".55"/><circle cx="75.5" cy="-71" r="2.4" fill="#fff" class="bl" style="animation-delay:-.4s"/><circle cx="66" cy="-63" r="1.8" fill="#ff4a3c"/><circle cx="85" cy="-63" r="1.8" fill="#3cff7a"/><circle cx="-160" cy="-11" r="1.3" fill="#8fe6ff" opacity=".8"/><circle cx="-138" cy="-11" r="1.3" fill="#8fe6ff" opacity=".8"/><circle cx="-116" cy="-11" r="1.3" fill="#8fe6ff" opacity=".8"/><circle cx="-94" cy="-11" r="1.3" fill="#8fe6ff" opacity=".8"/><circle cx="-72" cy="-11" r="1.3" fill="#8fe6ff" opacity=".8"/><circle cx="-50" cy="-11" r="1.3" fill="#8fe6ff" opacity=".8"/><circle cx="-28" cy="-11" r="1.3" fill="#8fe6ff" opacity=".8"/><circle cx="-6" cy="-11" r="1.3" fill="#8fe6ff" opacity=".8"/><circle cx="16" cy="-11" r="1.3" fill="#8fe6ff" opacity=".8"/><circle cx="38" cy="-11" r="1.3" fill="#8fe6ff" opacity=".8"/><circle cx="60" cy="-11" r="1.3" fill="#8fe6ff" opacity=".8"/><circle cx="82" cy="-11" r="1.3" fill="#8fe6ff" opacity=".8"/><circle cx="104" cy="-11" r="1.3" fill="#8fe6ff" opacity=".8"/><circle cx="126" cy="-11" r="1.3" fill="#8fe6ff" opacity=".8"/></g></g><g transform="translate(1290 610) scale(-0.3 0.3)"><g class="bob" style="animation-delay:-4s"><path d="M-104,-1 L-104,-8 M-104,-8 L-96,-5 L-104,-3" stroke="#0b1a30" stroke-width="2" fill="none"/><path d="M-98,0 L-98,-10 L-44,-10 L-44,-22 L-10,-22 L-10,-40 L6,-40 L6,-22 L26,-22 L26,-10 L84,-10 L84,0 Z" fill="#0b1a30"/><path d="M-98,-10 L-44,-10 M-44,-22 L-10,-22 M-10,-40 L6,-40 M6,-22 L26,-22 M26,-10 L84,-10" stroke="#9cc4ea" stroke-width="1.6" opacity="0.55"/><path d="M6,-40 V-22 M26,-22 V-10 M84,-10 V0" stroke="#9cc4ea" stroke-width="1.4" opacity="0.4"/><path d="M-36,-22 L-34,-36 L-20,-36 L-18,-22Z" fill="#0d1e36"/><rect x="-35" y="-38" width="16" height="3" fill="#060e1c"/><path d="M-20,-36 L-18,-22" stroke="#9cc4ea" stroke-width="1.2" opacity="0.5"/><path d="M34,-10 L35,-17 Q43,-21 51,-17 L52,-10Z" fill="#0b1a30"/><path d="M50,-15 L82,-18.5 L82,-15.5 L50,-12.6Z" fill="#0b1a30"/><path d="M-84,-10 L-83,-15 Q-74,-19 -65,-15 L-64,-10Z" fill="#0b1a30"/><path d="M-83,-13.5 L-108,-16 L-108,-13.6 L-83,-11.6Z" fill="#0b1a30"/><path d="M36,-17 Q43,-21 51,-17 M-83,-15 Q-74,-19 -65,-15" stroke="#9cc4ea" stroke-width="1.2" fill="none" opacity="0.5"/><rect x="-3" y="-66" width="3" height="26" fill="#0b1a30"/><rect x="-14" y="-58" width="24" height="2" fill="#0b1a30"/><ellipse cx="-1.5" cy="-48" rx="7" ry="2" fill="#12243c"/><path d="M-1.5,-66 L-118,-4 M-1.5,-66 L124,-3" stroke="#2a4466" stroke-width="0.8" opacity="0.6"/><path d="M-120,0 L-108,14 L104,14 L126,-2 Z" fill="#071225"/><path d="M-120,0 L126,-2" stroke="#9cc4ea" stroke-width="1.8" opacity="0.6"/><path d="M126,-2 L104,14" stroke="#9cc4ea" stroke-width="1.4" opacity="0.45"/><path d="M-111,10 L108,10" stroke="#5a1a1a" stroke-width="2" opacity="0.5"/><circle cx="-96" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="-82" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><circle cx="-68" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="-54" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="-40" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><circle cx="-26" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="-12" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="2" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><circle cx="16" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="30" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="44" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><circle cx="58" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="72" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="86" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><rect x="-36" y="-18" width="3" height="2.4" fill="#ffd27a"/><rect x="-27" y="-18" width="3" height="2.4" fill="#ffd27a" opacity=".7"/><rect x="9" y="-18" width="3" height="2.4" fill="#ffd27a"/><rect x="-90" y="-6" width="2.4" height="2.4" fill="#ffd27a" opacity=".6"/><rect x="60" y="-6" width="2.4" height="2.4" fill="#ffd27a" opacity=".6"/><rect x="-8" y="-36" width="2.6" height="2.2" fill="#ffd27a" opacity=".85"/><rect x="-4" y="-36" width="2.6" height="2.2" fill="#ffd27a" opacity=".6"/><rect x="0" y="-36" width="2.6" height="2.2" fill="#ffd27a" opacity=".9"/><rect x="-40" y="-27" width="14" height="4" rx="2" fill="#1c3452"/><circle cx="-1.5" cy="-67" r="2.2" fill="#fff" class="bl"/><circle cx="-14" cy="-57" r="2" fill="#ff4a3c"/><circle cx="10" cy="-57" r="2" fill="#3cff7a"/></g></g><g transform="translate(1780 614) scale(0.44 0.44)"><g class="bob" style="animation-delay:-5s"><path d="M-104,-1 L-104,-8 M-104,-8 L-96,-5 L-104,-3" stroke="#0b1a30" stroke-width="2" fill="none"/><path d="M-98,0 L-98,-10 L-44,-10 L-44,-22 L-10,-22 L-10,-40 L6,-40 L6,-22 L26,-22 L26,-10 L84,-10 L84,0 Z" fill="#0b1a30"/><path d="M-98,-10 L-44,-10 M-44,-22 L-10,-22 M-10,-40 L6,-40 M6,-22 L26,-22 M26,-10 L84,-10" stroke="#9cc4ea" stroke-width="1.6" opacity="0.55"/><path d="M6,-40 V-22 M26,-22 V-10 M84,-10 V0" stroke="#9cc4ea" stroke-width="1.4" opacity="0.4"/><path d="M-36,-22 L-34,-36 L-20,-36 L-18,-22Z" fill="#0d1e36"/><rect x="-35" y="-38" width="16" height="3" fill="#060e1c"/><path d="M-20,-36 L-18,-22" stroke="#9cc4ea" stroke-width="1.2" opacity="0.5"/><path d="M34,-10 L35,-17 Q43,-21 51,-17 L52,-10Z" fill="#0b1a30"/><path d="M50,-15 L82,-18.5 L82,-15.5 L50,-12.6Z" fill="#0b1a30"/><path d="M-84,-10 L-83,-15 Q-74,-19 -65,-15 L-64,-10Z" fill="#0b1a30"/><path d="M-83,-13.5 L-108,-16 L-108,-13.6 L-83,-11.6Z" fill="#0b1a30"/><path d="M36,-17 Q43,-21 51,-17 M-83,-15 Q-74,-19 -65,-15" stroke="#9cc4ea" stroke-width="1.2" fill="none" opacity="0.5"/><rect x="-3" y="-66" width="3" height="26" fill="#0b1a30"/><rect x="-14" y="-58" width="24" height="2" fill="#0b1a30"/><ellipse cx="-1.5" cy="-48" rx="7" ry="2" fill="#12243c"/><path d="M-1.5,-66 L-118,-4 M-1.5,-66 L124,-3" stroke="#2a4466" stroke-width="0.8" opacity="0.6"/><path d="M-120,0 L-108,14 L104,14 L126,-2 Z" fill="#071225"/><path d="M-120,0 L126,-2" stroke="#9cc4ea" stroke-width="1.8" opacity="0.6"/><path d="M126,-2 L104,14" stroke="#9cc4ea" stroke-width="1.4" opacity="0.45"/><path d="M-111,10 L108,10" stroke="#5a1a1a" stroke-width="2" opacity="0.5"/><circle cx="-96" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="-82" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><circle cx="-68" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="-54" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="-40" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><circle cx="-26" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="-12" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="2" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><circle cx="16" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="30" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="44" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><circle cx="58" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="72" cy="4" r="1.6" fill="#13243c" opacity="1"/><circle cx="86" cy="4" r="1.6" fill="#ffd27a" opacity="0.9"/><rect x="-36" y="-18" width="3" height="2.4" fill="#ffd27a"/><rect x="-27" y="-18" width="3" height="2.4" fill="#ffd27a" opacity=".7"/><rect x="9" y="-18" width="3" height="2.4" fill="#ffd27a"/><rect x="-90" y="-6" width="2.4" height="2.4" fill="#ffd27a" opacity=".6"/><rect x="60" y="-6" width="2.4" height="2.4" fill="#ffd27a" opacity=".6"/><rect x="-8" y="-36" width="2.6" height="2.2" fill="#ffd27a" opacity=".85"/><rect x="-4" y="-36" width="2.6" height="2.2" fill="#ffd27a" opacity=".6"/><rect x="0" y="-36" width="2.6" height="2.2" fill="#ffd27a" opacity=".9"/><rect x="-40" y="-27" width="14" height="4" rx="2" fill="#1c3452"/><circle cx="-1.5" cy="-67" r="2.2" fill="#fff" class="bl"/><circle cx="-14" cy="-57" r="2" fill="#ff4a3c"/><circle cx="10" cy="-57" r="2" fill="#3cff7a"/></g></g>
 <metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo3ZjcyNWQ4YS02OTAzLTRmMzgtYmVkNi1hNTkyYzU4NmM3MmUAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaGw7nV7J9jDYGURNVk8sKcQAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo0MzAxODBiMi1hYmY0LTRiZDAtOTc5Mi1jYmU0NTEzZTZlYjdscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo+4666Q+1g1j+i/rxAGxzqwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggZmGatqsd9K+Ah6fvxIbDN8K5jybNP+4rJ7TalAg+tQ+kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaGIOBhc96BhsiCeh73IYziQAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIOuAVsJWuHUMij6UmTmgkl4dqQvMXvUfpRlFFaBvb/bQZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GUKjZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjdmNzI1ZDhhLTY5MDMtNGYzOC1iZWQ2LWE1OTJjNTg2YzcyZS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjE4NjI5OGNiLWQzZWUtNGQ4MS1iOWVhLWFiOGM1ZWI2ZmYxM3JjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCBmYZq2qx30r4CHp+/EhsM3wrmPJs0/7isntNqUCD61D6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggd1iR0w3DEGDdRh08W+t9I3R8iQfjPQhNufaK9MB05oyiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggRh+tg0EduSOKHLyc1rbe4p4RyqydehLAVv3q0T0yztt0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQAYD7Rq7ySqs70BCDfvI3VCGi/sllPqRZUNmWnEcmMFqyDOKJJjhF9xNaOeNf2v0VK602MN071on7HeWaVJrbkw=</c2pa:manifest></metadata></svg>
         <div class="ls-beam far"></div>
         <div class="ls-fog"></div>
@@ -3556,7 +3600,7 @@
 
   let moved = 0;
   window.addEventListener("mousedown", e => {
-    if (e.button !== 0 || e.target.closest(".panel, .charges, .overlay, .popup, .soundbtn, .fleetpanel, .upgrades, .home, .menubtn, .leavebox, .shop, .chatbtn, .chatmenu")) return;
+    if (e.button !== 0 || e.target.closest(".panel, .charges, .overlay, .popup, .soundbtn, .fleetpanel, .upgrades, .home, .menubtn, .leavebox, .shop, .chatbtn, .chatmenu, .gameset, input, select, textarea, button")) return;
     moved = 0;                     // camera is fixed: clicks only, no dragging
     e.preventDefault();
   });
@@ -3629,7 +3673,7 @@
     let bottom = window.innerHeight - 12;
     const phoneHand = window.innerHeight <= 520 && document.body.classList.contains("touch");
     if (phoneHand) bottom = window.innerHeight - (phase === "place" ? 96 : 104);   // same board size whether you hold 0 or 7 cards
-    [phoneHand ? null : ".panel", phoneHand ? null : ".panel .handtop", ".upgrades", ".charges", ".passives"].forEach(sel => {
+    [phoneHand ? null : ".panel", phoneHand ? null : ".panel .handtop", ".upgrades", ".charges", ".passives", ".mini-pcards"].forEach(sel => {
       if (!sel) return;
       const el = document.querySelector(sel);
       if (!el || getComputedStyle(el).display === "none") return;
@@ -3735,7 +3779,7 @@
     net:       { name: "Fishing Net",   icon: "🥅", type: "attack", desc: "Blast a 2×2 area", target: "enemy" },
     firecracker:{ name: "Firecracker",  icon: "🧨", type: "attack", desc: "4 random hits anywhere on the enemy zone", target: "none" },
     spyglass:  { name: "Spyglass",      icon: "🔍", type: "intel",  desc: "Reveal enemy ships in a 3×3 area", target: "enemy" },
-    sandbags:  { name: "Sandbags",      icon: "🧱", type: "defense", desc: "One of your ships ignores the next hit", target: "own" },
+    sandbags:  { name: "Sandbags",      icon: "🧱", type: "defense", desc: "One of your ships ignores the next attack", target: "own" },
     stealam:   { name: "Steal Amateur", icon: "🧤", type: "tactic", desc: "Steal 40 gold from the enemy", target: "none" },
     stealpro:  { name: "Steal Pro",     icon: "🥷", type: "tactic", desc: "Steal 50 gold from the enemy", target: "none" },
     heist:     { name: "Heist",         icon: "💼", type: "tactic", desc: "Steal 65% of the enemy's gold", target: "none" },
@@ -3750,7 +3794,7 @@
     double:  { name: "Double Shot",  icon: "⚡", type: "tactic", desc: "Fire 2 shots this turn",                   target: "none" },
     smoke:     { name: "Smoke Screen",  icon: "🌫️", type: "defense", desc: "Wipe what the enemy revealed · hide one ship for 3 enemy turns: scans miss it, its hits look like misses", target: "own" },
     decoy:     { name: "Decoy Ship",    icon: "🎭", type: "defense", desc: "Place a fake 3-square ship that soaks up enemy fire", target: "ownPlace" },
-    armor:     { name: "Armor Plating", icon: "🔩", type: "defense", desc: "One of your ships ignores the next 2 hits", target: "own" },
+    armor:     { name: "Armor Plating", icon: "🔩", type: "defense", desc: "One of your ships ignores the next 2 attacks", target: "own" },
     irondome:  { name: "Iron Dome",     icon: "🏰", type: "defense", desc: "Block every enemy attack on their next turn", target: "none" },
     mines:     { name: "Sea Mines",     icon: "💠", type: "defense", desc: "Hide mines in a 5×5 area of your zone — each enemy hit on one costs them 20 gold", target: "ownArea", area: 5 },
     plunder: { name: "Plunder",      icon: "🏴‍☠️", type: "tactic", desc: "Get 60 gold right away",                   target: "none" },
@@ -3888,7 +3932,7 @@
       case "kraken": return `${v} random 2×2 grabs — at least one lands on a ship`;
       case "shield": return `Protect a ${sq(v)} area of your zone for 2 enemy turns`;
       case "mines": return `Hide mines in a ${sq(v)} area of your zone — each enemy hit on one costs them 20 gold`;
-      case "armor": return `One of your ships ignores the next ${v} hits (one per ship)`;
+      case "armor": return `One of your ships ignores the next ${v} attacks (one per ship)`;
       case "flare": return v === 1 ? "Reveal one whole hidden enemy ship" : `Reveal ${v} whole hidden enemy ships`;
       case "satellite": return `Scan ${v} random 3×3 spots — ships inside them get revealed`;
       case "plunder": return `Get ${v} gold right away`;
@@ -3904,7 +3948,7 @@
       case "net": return `Blast a ${v}×${v} area`;
       case "firecracker": return `${v} random hits anywhere on the enemy zone`;
       case "spyglass": return `Reveal enemy ships in a ${v}×${v} area`;
-      case "sandbags": return `One of your ships ignores the next hit (one per ship)`;
+      case "sandbags": return `One of your ships ignores the next attack (one per ship)`;
       case "cardthief": return v === 1 ? "Steal a random card from the enemy's hand" : `Steal ${v} random cards from the enemy's hand`;
       case "jammer": return v === 1 ? "Destroy a random card in the enemy's hand" : `Destroy ${v} random cards in the enemy's hand`;
       case "rocket": return `Blast a ${sq(v)} area — but 13% chance it misfires onto your own fleet`;
@@ -4129,7 +4173,7 @@
         const o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
         o.type = "triangle"; o.frequency.value = f;
         lp.type = "lowpass"; lp.frequency.setValueAtTime(3200, t); lp.frequency.exponentialRampToValueAtTime(700, t + .6);
-        g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + 1.6);
+        g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + 1.6);
         o.connect(lp).connect(g).connect(dest); o.start(t); o.stop(t + 1.7);
       }
       function drum(t, vol) {                                  // low war drum
@@ -4141,6 +4185,7 @@
       }
       let bar = 0, next = ctx.currentTime + 0.2;
       setInterval(() => {
+        if (next < ctx.currentTime + 0.12) next = ctx.currentTime + 0.25;     // v121: fell behind (slow frame, tab was hidden): skip ahead, don't cram late notes
         while (next < ctx.currentTime + 1.6) {
           const k = bar % 8, ch = CH[k].map(mtof), round = Math.floor(bar / 8), fight = battle();
           // pads (two slightly detuned voices = a wide, soft chorus)
@@ -4158,7 +4203,7 @@
           if (fight) {
             drum(next, .16); drum(next + BEAT * 2, .11);
             if (k % 4 === 3) { drum(next + BEAT * 3, .09); drum(next + BEAT * 3.5, .12); }
-            for (let n = 0; n < 8; n++) noise(next + n * BEAT / 2 + BEAT / 4, .05, "highpass", 7000, 6000, n % 2 ? .016 : .01, .8, .004, false, music);
+            for (let n = 0; n < 8; n++) noise(next + n * BEAT / 2 + BEAT / 4, .11, "bandpass", 5200, 4200, n % 2 ? .009 : .006, .6, .035, true, music);
           }
           bar++; next += BAR;
         }
@@ -4407,8 +4452,8 @@
   const shipTip = document.createElement("div"); shipTip.className = "shiptip"; document.body.appendChild(shipTip);
   function shipTipHTML(sh) {
     const dv = sh.def || {}, rows = [];
-    if (dv.sandbags > 0) rows.push(`<div class="st-row"><span>${CARDS.sandbags.icon}</span><b>Sandbags</b><small>blocks the next hit</small></div>`);
-    if (dv.armor > 0) rows.push(`<div class="st-row"><span>${CARDS.armor.icon}</span><b>Armor Plating</b><small>blocks ${dv.armor} more hit${dv.armor > 1 ? "s" : ""}</small></div>`);
+    if (dv.sandbags > 0) rows.push(`<div class="st-row"><span>${CARDS.sandbags.icon}</span><b>Sandbags</b><small>blocks the next attack</small></div>`);
+    if (dv.armor > 0) rows.push(`<div class="st-row"><span>${CARDS.armor.icon}</span><b>Armor Plating</b><small>blocks ${dv.armor} more attack${dv.armor > 1 ? "s" : ""}</small></div>`);
     if (dv.smoke > 0) rows.push(`<div class="st-row"><span>🌫️</span><b>Smoke Screen</b><small>hidden for ${dv.smoke} more enemy turn${dv.smoke > 1 ? "s" : ""}</small></div>`);
     if (!rows.length) rows.push(`<div class="st-row dim"><span>🛡️</span><small>No defense cards</small></div>`);
     const seen = seenByEnemy(sides.me).includes(sh);
@@ -4493,6 +4538,7 @@
 
   const shielded = (sd, j) => sd.shields.some(sh => sh.cells.has(j));
   let friendlyFire = false;                 // a misfired rocket hitting its own fleet gives nobody gold or charges
+  let atkId = 0;                            // v121: one number per attack (a shot, a card, one bombardment shell): Sandbags / Armor guard the whole ship against a whole attack
   // when a ship sinks, every square around it is water (ships can't touch) — mark them as misses for everyone
   function autoMiss(T, ship, show = true) {
     const around = new Set();
@@ -4534,8 +4580,14 @@
     }
     const seg = ship.cells.indexOf(j);
     const dv = ship.def || {};
-    if ((dv.sandbags > 0 || dv.armor > 0) && !ship.hits.has(seg)) {   // Sandbags, then Armor Plating, soak the hit
+    if (atkId && dv.guardAtk === atkId && !ship.hits.has(seg)) {   // v121: this attack was already stopped by the ship's guard: every square of it is safe
+      const [x, y] = center(j); fx(T, "ring blocked", x, y, 700);
+      if (T === sides.me) botMem.shot.delete(j);
+      return "blocked";
+    }
+    if ((dv.sandbags > 0 || dv.armor > 0) && !ship.hits.has(seg)) {   // Sandbags, then Armor Plating, soak the whole attack
       if (dv.sandbags > 0) dv.sandbags--; else dv.armor--;
+      dv.guardAtk = atkId;
       if (!dv.sandbags && !dv.armor && ship.model) ship.model.classList.remove("armored");
       const [x, y] = center(j); fx(T, "ring blocked", x, y, 700);
       if (T === sides.me) botMem.shot.delete(j);
@@ -4565,6 +4617,7 @@
         ship.sunk = true; if (ship.model) ship.model.remove();
         ship.cells.forEach(k => { T.grid[k] = -1; setMark(T, k, "miss"); });   // no debris: the fake ship just vanishes
         fxSplash(T, ship.cells[1] !== undefined ? ship.cells[1] : ship.cells[0]);
+        decoyBanner(T === sides.me);                           // v121: tell both players it was only a decoy
       }
       return "hit";
     }
@@ -4581,6 +4634,13 @@
       return "sunk";
     }
     return "hit";
+  }
+  // v121: a decoy is destroyed — a big notice in the middle of the screen
+  function decoyBanner(mine) {
+    const b = document.createElement("div"); b.className = "turnbanner decoy";
+    b.innerHTML = mine ? `🎭 DECOY LOST<small>The enemy wasted shots on your fake ship</small>` : `🎭 IT WAS A DECOY!<small>That ship was a fake — no gold for it</small>`;
+    document.body.appendChild(b); setTimeout(() => b.remove(), 2300);
+    Sound.play(mine ? "shieldhit" : "deny");
   }
   // a sunk ship: every square shows a burnt-out wreck mark (also squares the attacker never saw hit, e.g. after it moved)
   function wreckMarks(T, ship) {
@@ -4619,7 +4679,7 @@
 
   // the basic action: one shot (1 square, or bigger with the Shot upgrade)
   async function shoot(A, j) {
-    actionCharge = 0;
+    actionCharge = 0; atkId++;
     const T = other(A), list = shotCells(A, j);
     Sound.play("shot"); list.forEach(k => fxShell(T, k));
     await wait(380);
@@ -4721,7 +4781,7 @@
     await wait(250);
   }
   async function playCard(A, key, opts) {
-    actionCharge = 0;
+    actionCharge = 0; atkId++;
     Tele.card(A === sides.me, key);
     const T = other(A), who = A === sides.me ? "You" : mode === "mp" && oppName ? oppName : "Enemy", name = CARDS[key].name;
     if (isUlt(key)) await ultCinema(A, key);
@@ -5380,7 +5440,7 @@
     for (let k = 0; k < n; k++) for (let b = 0; b < 2; b++) {
       const T = boards[b], j = lists[b][k];
       if (j === undefined || phase !== "battle") continue;
-      friendlyFire = true; const res = strike(T, j); friendlyFire = false;   // the barrage pays nobody
+      atkId++; friendlyFire = true; const res = strike(T, j); friendlyFire = false;   // the barrage pays nobody
       if (res === "hit" || res === "sunk") hits[b]++;
       if (res === "miss") fxSplash(T, j); else if (res === "hit" || res === "sunk") fxBoom(T, j, res === "sunk");
       if ((k * 2 + b) % 3 === 0 || res === "sunk") Sound.play(res === "hit" || res === "sunk" ? "boom" : "splash", res === "sunk");
@@ -5421,6 +5481,7 @@
     document.getElementById("passives").style.display = "block";
     document.getElementById("ultpanel").style.display = "block";
     renderFleet(); renderPassives();
+    renderMiniCards();                                                // v121: both player cards beside your cards
     setTimeout(fitCamera, 50);
     setTimeout(fitCamera, 900);          // again once the side panels have slid in
     setTimeout(fitCamera, 1800);
@@ -5957,7 +6018,7 @@
   }
   function packHTML(p) {
     return `<div class="pack art r-${p.rar}"><div class="pk-body">` +
-           `<div class="pk-name">${p.name}</div><div class="pk-sub">3 CARDS · 1 ${p.rar.toUpperCase()} GUARANTEED</div></div></div>`;
+           `<div class="pk-name">${p.name}</div><div class="pk-sub">${p.rar === "common" ? "3 COMMON CARDS" : `3 CARDS · 1 ${p.rar.toUpperCase()} GUARANTEED`}</div></div></div>`;
   }
   function renderPacks(canBuy) {
     const grid = document.getElementById("packGrid"), me = sides.me;
@@ -7562,7 +7623,7 @@
   function goPlacement() {
     leaveMenu();
     phase = "place";
-    renderPanel();
+    renderPanel(); renderMiniCards();
     setTimeout(fitCamera, 650);
     setLog("");
   }
@@ -8277,6 +8338,7 @@
       `<button class="cm-mute">${chatMuted ? "Unmute opponent" : "Mute opponent"}</button>`;
   }
   function chatBubble(who, text) {
+    if (!document.body.classList.contains("touch")) { feedMsg(who, text); return; }   // v121: PC: messages on the left, with the sender's icon
     document.querySelectorAll(".chatbub." + who).forEach(e => e.remove());
     const el = document.createElement("div"); el.className = "chatbub " + who;
     el.innerHTML = `<small></small><span></span>`;
@@ -8300,7 +8362,57 @@
     Net.send({ t: "chat", i }); chatBubble("me", CHAT[i]);
     chatMenu.classList.remove("open"); chatBtn.classList.remove("open");
   };
-  document.addEventListener("pointerdown", e => { if (!e.target.closest(".chatbtn, .chatmenu")) { chatMenu.classList.remove("open"); chatBtn.classList.remove("open"); } });
+  document.addEventListener("pointerdown", e => { if (!e.target.closest(".chatbtn, .chatmenu, .mpc-chat")) { chatMenu.classList.remove("open"); chatBtn.classList.remove("open"); } });
+
+  // ---- v121: PLAYER CARDS in battle (left of your cards) and the chat beside them ----
+  const miniPc = document.createElement("div"); miniPc.className = "mini-pcards"; document.body.appendChild(miniPc);
+  const chatFeed = document.createElement("div"); chatFeed.className = "chatfeed"; document.body.appendChild(chatFeed);
+  function miniCard(who, name, look, rp, lv, sub) {
+    const k = rp === null || rp === undefined ? null : rankOf(rp);
+    return `<div class="mpc ${who}" style="--rc:${k ? k.c : "#7f8a96"}"><div class="mpc-ic">${iconHTML(look.icon)}${lvChip(lv)}</div>` +
+      `<div class="mpc-txt"><div class="mpc-who">${who === "me" ? "YOU" : "OPPONENT"}</div><div class="mpc-name" data-n="${who}"></div>` +
+      `<div class="mpc-rank">${k ? `<span class="mpc-em">${rankEmblem(rp)}</span><span>${k.label}</span>` : `<span>${sub}</span>`}</div></div>` +
+      (who === "me" ? `<button class="mpc-chat" title="Quick chat"><img src="assets/ui/menu_feedback_button.webp" alt=""></button>` : "") + `</div>`;
+  }
+  function renderMiniCards() {
+    if (TUT) { miniPc.innerHTML = ""; return; }
+    const online = Acct.online();
+    const me = miniCard("me", myName, Look.me, online ? Acct.rank() : null, online ? Acct.level() : null, "Unranked");
+    const opp = mode === "mp" ? miniCard("opp", oppName, Look.opp || cleanLook(null), oppRp, oppLevel, "Unranked")
+                              : miniCard("opp", "Bot", { icon: "skull" }, null, null, "Bot · " + botLevel);
+    miniPc.innerHTML = me + opp;
+    miniPc.querySelector('[data-n="me"]').textContent = myName || "Captain";
+    miniPc.querySelector('[data-n="opp"]').textContent = mode === "mp" ? (oppName || "Opponent") : "Bot";
+    placeMini(); setTimeout(placeMini, 700);                       // again once the panels have slid in
+  }
+  function placeMini() {
+    const c = document.querySelector(".charges"), u = document.querySelector(".upgrades");
+    if (!c || !u || !miniPc.innerHTML) return;
+    // while placing ships the shop panel isn't shown yet: measure where it will be
+    const hid = getComputedStyle(u).display === "none", was = [u.style.display, u.style.visibility];
+    if (hid) { u.style.visibility = "hidden"; u.style.display = "block"; }
+    const a = c.getBoundingClientRect(), b = u.getBoundingClientRect();
+    if (hid) { u.style.display = was[0]; u.style.visibility = was[1]; }
+    if (!a.width || !b.width) { miniPc.classList.remove("placed"); return; }
+    miniPc.classList.add("placed");
+    const bottom = innerHeight - Math.min(a.top, b.top) + 10;
+    Object.assign(miniPc.style, { left: a.left + "px", width: (b.right - a.left) + "px", bottom: bottom + "px" });
+    const over = bottom + miniPc.offsetHeight + 8;
+    Object.assign(chatFeed.style, { left: a.left + "px", bottom: over + "px" });
+    if (!document.body.classList.contains("touch")) Object.assign(chatMenu.style, { left: a.left + "px", bottom: over + "px", top: "auto" });
+  }
+  addEventListener("resize", () => setTimeout(placeMini, 50));
+  miniPc.addEventListener("click", e => { if (e.target.closest(".mpc-chat")) chatBtn.onclick(e); });
+  function feedMsg(who, text) {
+    const look = who === "me" ? Look.me : (Look.opp || cleanLook(null));
+    const el = document.createElement("div"); el.className = "cf-msg " + who;
+    el.innerHTML = `<span class="cf-ic">${iconHTML(look.icon)}</span><div class="cf-body"><small></small><span></span></div>`;
+    el.querySelector("small").textContent = who === "me" ? (myName || "You") : (oppName || "Opponent");
+    el.querySelector(".cf-body span").textContent = text;
+    chatFeed.appendChild(el);
+    while (chatFeed.children.length > 4) chatFeed.firstChild.remove();
+    setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 450); }, 4500);
+  }
 
   // =====================================================================
   //  v114: BASIC TRAINING — Admiral Laris walks you through one short, fully scripted match on a 10×10 board.
