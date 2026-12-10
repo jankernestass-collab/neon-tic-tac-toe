@@ -2752,7 +2752,9 @@
   body.in-menu #world { visibility: hidden; }
   /* v114: Basic Training (Admiral Laris) */
   body.tut .zone::after { font-size: 24px; letter-spacing: 8px; margin-bottom: 16px; }
-  body.tut #charges, body.tut #upgrades, body.tut .chatbtn { visibility: hidden; }
+  body.tut #charges, body.tut:not(.tut-shop) #upgrades, body.tut .chatbtn { visibility: hidden; }
+  #tut.top .tut-box { bottom: auto; top: 50px; }
+  #tut.top .tut-skip { top: auto; bottom: -28px; }
   .tut-hole { position: fixed; z-index: 500; pointer-events: none; border-radius: 14px; box-shadow: 0 0 0 200vmax #020a16a6, 0 0 0 3px #ffe45c, 0 0 26px 6px #ffe45caa;
     transition: left .35s, top .35s, width .35s, height .35s, opacity .25s; animation: tutRing 1.2s ease-in-out infinite; }
   .tut-hole.none { left: 50% !important; top: 50% !important; width: 0 !important; height: 0 !important; box-shadow: 0 0 0 200vmax #020a16a6; animation: none; }
@@ -3003,7 +3005,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 115</div>
+  <div class="buildtag">build 116</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -5802,7 +5804,7 @@
       renderShop(); return;
     }
     if (phase !== "battle" || whose !== "me" || busy || me.gold < packPrice(p, me) || me.inv.length > handMax(sides.me)) return;
-    const keys = rollPack(p.rar); Tele.pack(p.rar);
+    const keys = TUT ? ["spyglass", "repair", "flare"] : rollPack(p.rar); Tele.pack(p.rar);
     const cost = packPrice(p, me);
     me.gold -= cost;
     me.inv.push(...keys); newCard = true;
@@ -8062,7 +8064,7 @@
         txt.textContent = plain.slice(0, n);
       }, speed);
       okBtn.hidden = !o.ok;
-      ui.classList.toggle("nodim", !!o.nodim); ui.classList.toggle("right", !!o.right);
+      ui.classList.toggle("nodim", !!o.nodim); ui.classList.toggle("right", !!o.right); ui.classList.toggle("top", !!o.top);
       focusEls = o.focus ? (typeof o.focus === "function" ? o.focus : () => [...document.querySelectorAll(o.focus)]) : () => [];
       if (o.cells) { setCells(o.cells[0], o.cells[1], o.cells[2]); const f = focusEls; focusEls = () => f().concat(cellEls(cells.zone, cells.list)); }
       else setCells(null);
@@ -8166,18 +8168,60 @@
       me().bp.slots = [true, true, true, true, false]; renderUlt(); renderPanel();
       await wait(300);
       await say("I had my crew sneak in 4 of the 5 parts. The last one — <b>Carpet Bomb</b> — arrives next turn. Then: kaboom.", { ok: true, focus: "#ultpanel" });
-      await say("Nothing else to do this turn. Press <b>END TURN</b>.", { focus: "#endTurn", allow: "#endTurn", hint: "Click END TURN" });
+      // ---------- the shop ----------
+      const SHOP_KEYS = ["spyglass", "move", "repair", "torpedo"];
+      SHOP_KEYS.forEach(k => me().unl.add(k));
+      me().offers = SHOP_KEYS.map((key, n) => ({ key, deal: n === 0, sold: false }));
+      const need = offerPrice(me().offers[1], me()) + packPrice(PACKS[0], me()), topped = me().gold < need;
+      if (topped) me().gold = need;
+      document.body.classList.add("tut-shop"); renderUpgrades();
+      await say(`Hits, sinkings and every turn you survive pay <b>gold</b> — you've got <b>${me().gold}</b>${topped ? " (with a little from my own pocket)" : ""}. Let's go shopping! Click <b>OPEN SHOP</b>.`,
+                { focus: "#upgrades", allow: "#openShop", hint: "Click OPEN SHOP", right: true });
+      await until(() => document.getElementById("shop").classList.contains("show"));
+      if (shopTab !== "cards") { shopTab = "cards"; renderShop(); }
+      await wait(400);
+      const offerEl = key => () => [document.querySelectorAll("#shopGrid .shopitem")[me().offers.findIndex(o => o.key === key)]];
+      await say("The shop sells single cards — one is always <b>half price</b>, and new offers arrive every 2 turns. Buy <b>MOVE SHIP</b>.",
+                { focus: offerEl("move"), allow: el => { const it = el.closest("#shopGrid .shopitem"); return !!it && it === offerEl("move")()[0]; }, hint: "Click MOVE SHIP", top: true });
+      await until(() => me().inv.includes("move"));
+      await wait(300);
+      await say("Now the <b>CARD PACKS</b> tab: 3 random cards per pack, and the pricier packs hold rarer cards.",
+                { focus: '.shop-tabs [data-tab="packs"]', allow: '.shop-tabs [data-tab="packs"]', hint: "Click CARD PACKS", top: true });
+      await until(() => shopTab === "packs");
+      await wait(300);
+      await say("Grab a <b>COMMON PACK</b>. Go on, live a little.", { focus: "#packGrid .packitem:first-child", allow: "#packGrid .packitem:first-child", hint: "Click COMMON PACK", top: true });
+      await until(() => document.getElementById("packOpen").classList.contains("show"));
+      await say("Click when the cards are out!", { nodim: true, allow: "#packOpen", hint: "Click to collect" });
+      await until(() => !document.getElementById("packOpen").classList.contains("show"));
+      await wait(300);
+      await say("<b>Spyglass</b>, <b>Repair</b> and <b>Flare</b> — save them for your first real battle. Now close the shop.", { focus: "#shopClose", allow: "#shopClose", hint: "Click ✕", top: true });
+      await until(() => !document.getElementById("shop").classList.contains("show"));
+      // ---------- move ship ----------
+      await pick("move", "They shot at your big ship — they <b>know where it is</b> now. Time to sneak away: pick <b>MOVE SHIP</b>.");
+      await say("Click your 3-square ship to pick it up…", { cells: ["zone1", [21, 22, 23], 21], hint: "Click your ship" });
+      await until(() => moving);
+      await say("…and drop it on the glowing spot.", { cells: ["zone1", [95, 96, 97], 95], hint: "Click the glow" });
+      await until(() => !me().inv.includes("move") && !busy);
+      await say("Sneaky! Now press <b>END TURN</b>.", { focus: "#endTurn", allow: "#endTurn", hint: "Click END TURN" });
       await until(() => whose === "bot");
       // ---------- enemy turn 2 ----------
       await say("Their turn again…", { nodim: true });
       await until(() => enemyDue); enemyDue = false;
       await wait(500);
-      setLog(await shoot(sides.bot, 44)); renderShipBadges();
+      setLog(await shoot(sides.bot, 22)); renderShipBadges();
       await wait(800);
-      await say("Missed by a mile! Their gunner must be one of my old students.", { ok: true, nodim: true });
+      await say("Ha! They fired right where your ship <b>used to be</b>. Their gunner must be one of my old students.", { ok: true, nodim: true });
       nextTurn("me");
       // ---------- turn 3 ----------
       await until(myTurnReady);
+      me().up.shot = 1; passiveAward(me(), "shot");
+      await say("Ooh — something's coming…", { nodim: true });
+      await wait(BANNER_MS + 2900);
+      await say("A new <b>PASSIVE</b>! Normally one every 5 turns — I'm impatient. <b>SHOT RANGE</b> makes your free shot hit a + shape: 5 squares instead of 1.", { ok: true, focus: "#passives" });
+      await say("Try it! Fire your free shot at the glow — right at that revealed 2-square ship.", { cells: ["zone2", shotCells(me(), 61), 61], hint: "Click the glow" });
+      await until(() => me().shotsLeft === 0 && !busy);
+      await wait(700);
+      await say("Two squares, one shot, one less ship. That's Shot Range.", { ok: true, focus: "#zone2" });
       me().inv.push("carpet"); newCard = true; renderPanel(); Sound.play("full");
       await wait(400);
       await say("Supply drop! Here's your <b>Carpet Bomb</b> — the last piece.", { ok: true, focus: slotOf("carpet") });
