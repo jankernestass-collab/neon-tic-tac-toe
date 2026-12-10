@@ -3003,7 +3003,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 114</div>
+  <div class="buildtag">build 115</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -3822,6 +3822,20 @@
     function bell(t, f, dur, vol, dest = sfx) { tone(t, dur, f, 0, vol, "sine", 0.004, dest); tone(t, dur * 0.6, f * 2.01, 0, vol * 0.25, "sine", 0.004, dest); }
 
     const fx = {
+      // v115: Admiral Laris "talks" — one gruff mumbled syllable: a low buzzing voice through two vowel filters, pitch sagging a little
+      laris(c = 0) {
+        const t = ctx.currentTime, V = [[730, 1090], [570, 840], [450, 1030], [530, 1700], [650, 1180], [400, 900]], v = V[c % V.length];
+        const f = 92 + (c * 7) % 26 + Math.random() * 8, d = .07 + Math.random() * .035;
+        const o = ctx.createOscillator(); o.type = "sawtooth";
+        o.frequency.setValueAtTime(f * 1.07, t); o.frequency.exponentialRampToValueAtTime(f * .9, t + d);
+        const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2600;
+        const g = ctx.createGain(); env(g, t, .8, .01, d);
+        o.connect(lp);
+        v.forEach((fr, k) => { const b = ctx.createBiquadFilter(); b.type = "bandpass"; b.frequency.value = fr; b.Q.value = 4.5;
+                               const m = ctx.createGain(); m.gain.value = k ? .55 : 1; lp.connect(b).connect(m).connect(g); });
+        g.connect(sfx); o.start(t); o.stop(t + d + .05);
+        noise(t, d * .8, "bandpass", 1500, 900, .035, 1, .006);          // a bit of gravel in his throat
+      },
       shot()      { const t = ctx.currentTime; tone(t, .28, 140, 48, .55); noise(t, .06, "bandpass", 1800, 900, .12, 1.2, .002); },
       splash()    { const t = ctx.currentTime; noise(t, .5, "bandpass", 1300, 500, .32, .9, .03, true); tone(t + .02, .12, 700, 320, .08); },
       boom(big)   { const t = ctx.currentTime, d = big ? 1.5 : .8;
@@ -3978,6 +3992,7 @@
       init,
       setVolumes(m, s) { vMusic = m; vSfx = s; if (ctx) { music.gain.setTargetAtTime(0.5 * m, ctx.currentTime, .05); sfx.gain.setTargetAtTime(0.9 * s, ctx.currentTime, .05); } },
       toggle() { on = !on; if (ctx) master.gain.setTargetAtTime(on ? 0.85 : 0, ctx.currentTime, .05); return on; },
+      running: () => !!ctx && ctx.state === "running",
       play(name, ...a) {
         if (!ctx || !on) return;
         const now = performance.now();
@@ -8039,8 +8054,10 @@
       const full = txt.innerHTML; let n = 0;
       const plain = full.replace(/<[^>]+>/g, ""), speed = 18;
       txt.textContent = "";
+      let tick = 0;
       typing = setInterval(() => {
         n += 2;
+        if (tick++ % 4 === 0 && /[a-z0-9]/i.test(plain[n] || "")) Sound.play("laris", plain.charCodeAt(n) + tick);   // v115: he mumbles along
         if (n >= plain.length) { clearInterval(typing); typing = null; txt.innerHTML = full; box.classList.remove("talking"); return; }
         txt.textContent = plain.slice(0, n);
       }, speed);
@@ -8079,6 +8096,12 @@
       // ---------- placement ----------
       await until(() => phase === "place" && !document.body.classList.contains("in-menu"));
       await wait(700);
+      if (!Sound.running()) {                       // browsers only start sound after a click — so he waits for one before he speaks
+        okBtn.textContent = "▶ START";
+        await say("<b>Basic Training</b> is ready.", { ok: true, hint: "Turn your sound on!" });
+        okBtn.textContent = "OK";
+        await wait(250);
+      }
       await say("Ahoy, Captain! I'm <b>Admiral Laris</b>. Forty years at sea — and only three of them by accident. Let's turn you into a proper sea dog. Quick and mostly painless.", { ok: true });
       await say("First, your fleet. This is a <b>3-square ship</b>. Click the glowing squares to put it in the water.", { cells: ["zone1", [21, 22, 23], 21], hint: "Click the glow" });
       await until(() => me().ships.length >= 1);
@@ -8213,6 +8236,7 @@
       <p>New around here, Captain? Let me show you the ropes — a quick <b>Basic Training</b> battle, 3 minutes tops. There's coin in it for you.</p>
       <div class="tut-row"><button class="tut-ok ghost" data-a="no">NOT NOW</button><button class="tut-ok" data-a="yes">⚓ LET'S GO</button></div></div></div>`;
     document.body.appendChild(el);
+    for (let k = 0; k < 9; k++) setTimeout(() => { if (el.isConnected) Sound.play("laris", k * 5 + 3); }, 120 + k * 78 + (k > 4 ? 120 : 0));
     el.onclick = e => { const b = e.target.closest("button"); if (!b) return; Sound.play("pick"); if (b.dataset.a === "yes") startTraining(); else el.remove(); };
   }
   function startTraining() { try { sessionStorage.setItem("bs-tutorial", "1"); } catch (e) {} location.reload(); }
