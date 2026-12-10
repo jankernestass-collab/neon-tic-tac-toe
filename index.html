@@ -2751,9 +2751,24 @@
   /* v112: on the main menu the harbor scene covers the battlefield completely — don't draw it underneath */
   body.in-menu #world { visibility: hidden; }
   /* v118: levels, XP, inventory, board frames */
-  .bframe { position: absolute; inset: -7.5%; pointer-events: none; z-index: 0; display: none; border-style: solid; border-width: 0; border-image-slice: 100; border-image-width: 10.5%; border-image-repeat: round; }
+  .bframe { position: absolute; inset: -4.6%; pointer-events: none; z-index: 0; display: none; border-style: solid; border-width: 0; border-image-slice: 100; border-image-width: 6.4%; border-image-repeat: round; }
   .bframe.on { display: block; }
-  .zone.framed::after { margin-bottom: calc(40px + 7.5%) !important; }
+  /* v119: scrollbars in the game's brass-and-navy style */
+  ::-webkit-scrollbar { width: 12px; height: 12px; }
+  ::-webkit-scrollbar-track { background: linear-gradient(90deg, #07111f, #0c1a2e 50%, #07111f); border-radius: 8px; box-shadow: inset 0 0 0 1px #20406a, inset 0 2px 4px #000a; margin: 4px; }
+  ::-webkit-scrollbar-track:horizontal { background: linear-gradient(180deg, #07111f, #0c1a2e 50%, #07111f); }
+  ::-webkit-scrollbar-thumb { border-radius: 8px; border: 2px solid transparent; background-clip: padding-box;
+    background-color: #c9962e; background-image: linear-gradient(90deg, #8a5d14, #f4cf6b 45%, #d9a53b 60%, #8a5d14); box-shadow: inset 0 0 0 1px #ffe6a033; }
+  ::-webkit-scrollbar-thumb:horizontal { background-image: linear-gradient(180deg, #8a5d14, #f4cf6b 45%, #d9a53b 60%, #8a5d14); }
+  ::-webkit-scrollbar-thumb:hover { background-color: #f0c45a; background-image: linear-gradient(90deg, #a06e1c, #ffe08a 45%, #ecbb4c 60%, #a06e1c); }
+  ::-webkit-scrollbar-thumb:active { background-image: linear-gradient(90deg, #7a5010, #ffd76e 45%, #c9932c 60%, #7a5010); }
+  ::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+  ::-webkit-scrollbar-corner { background: transparent; }
+  @supports (-moz-appearance: none) { * { scrollbar-width: thin; scrollbar-color: #d9a53b #0c1a2e; } }
+  .mid-drag { cursor: grabbing !important; user-select: none; }
+  .lk-grid, .lv-track, .shop-grid, .pack-grid { scrollbar-gutter: stable; padding-right: 6px; }
+  body.mid-dragging, body.mid-dragging * { cursor: grabbing !important; }
+  .zone.framed::after { margin-bottom: calc(40px + 4.6%) !important; }
   body:not(.touch) #home .lb-tab { padding: 0 10px 0 13px !important; font-size: .8rem !important; letter-spacing: 2px !important; }
   body:not(.touch) #home .lb-tab:hover { letter-spacing: 2px !important; }
   @media (max-width: 1400px) {
@@ -3063,7 +3078,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 118</div>
+  <div class="buildtag">build 119</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -3522,10 +3537,53 @@
   window.addEventListener("mouseup", stopDrag);
   window.addEventListener("blur", stopDrag);
 
-  // ---- Zoom: scroll the middle mouse wheel ----
+  // ---- Mouse wheel: scrolls menus and lists; never scrolls or zooms the page itself ----
+  // the nearest box under the mouse that can still scroll that way (axis "y" or "x")
+  function scrollBoxAt(el, axis, dir) {
+    for (; el && el !== document.body; el = el.parentElement) {
+      const cs = getComputedStyle(el), ov = axis === "y" ? cs.overflowY : cs.overflowX;
+      if (ov !== "auto" && ov !== "scroll") continue;
+      const max = axis === "y" ? el.scrollHeight - el.clientHeight : el.scrollWidth - el.clientWidth;
+      if (max < 2) continue;
+      const pos = axis === "y" ? el.scrollTop : el.scrollLeft;
+      if (!dir || (dir < 0 ? pos > 0 : pos < max - 1)) return el;
+    }
+    return null;
+  }
   window.addEventListener("wheel", e => {
     e.preventDefault();
+    if (e.ctrlKey) return;                                    // no page zoom
+    const px = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? window.innerHeight : 1;
+    let dx = e.deltaX * px, dy = e.deltaY * px;
+    if (e.shiftKey && !dx) { dx = dy; dy = 0; }               // shift + wheel = sideways
+    if (dy) {
+      const box = scrollBoxAt(e.target, "y", Math.sign(dy));
+      if (box) box.scrollBy({ top: dy, behavior: "auto" });
+      else { const side = scrollBoxAt(e.target, "x", Math.sign(dy)); if (side) side.scrollBy({ left: dy }); }  // lists that only go sideways
+    }
+    if (dx) { const box = scrollBoxAt(e.target, "x", Math.sign(dx)); if (box) box.scrollBy({ left: dx }); }
   }, { passive: false });
+
+  // ---- Middle mouse button: hold it and drag to scroll a menu or list (up/down and sideways) ----
+  let midDrag = null;
+  window.addEventListener("mousedown", e => {
+    if (e.button !== 1) return;
+    const box = scrollBoxAt(e.target, "y") || scrollBoxAt(e.target, "x");
+    e.preventDefault();                                       // no browser autoscroll circle
+    if (!box) return;
+    midDrag = { box, x: e.clientX, y: e.clientY };
+    box.classList.add("mid-drag"); document.body.classList.add("mid-dragging");
+  });
+  window.addEventListener("mousemove", e => {
+    if (!midDrag) return;
+    midDrag.box.scrollLeft -= e.clientX - midDrag.x;
+    midDrag.box.scrollTop -= e.clientY - midDrag.y;
+    midDrag.x = e.clientX; midDrag.y = e.clientY;
+  });
+  const endMid = () => { if (!midDrag) return; midDrag.box.classList.remove("mid-drag"); document.body.classList.remove("mid-dragging"); midDrag = null; };
+  window.addEventListener("mouseup", e => { if (e.button === 1) endMid(); });
+  window.addEventListener("blur", endMid);
+  window.addEventListener("auxclick", e => { if (e.button === 1) e.preventDefault(); });   // middle click never opens links
 
   // frame both boards fully between the top bar and the bottom panels
   const WZ = () => parseFloat(getComputedStyle(world).zoom) || 1;
