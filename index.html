@@ -3229,7 +3229,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 122</div>
+  <div class="buildtag">build 123</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -5539,24 +5539,40 @@
     return false;
   }
   // =====================================================================
-  //  v122: PIRATE EVENTS — one per match, at a random round 15–20. Both players compete for the prize.
+  //  v122: PIRATE EVENTS — the first at a random round 15–20, then one every 6–8 rounds (v123). Both players compete for the prize.
+  //  All five show up before any repeats, and never on a bombardment round (it moves to the next round).
   //  The round, the event and every random roll are seeded from the match, so both screens agree;
   //  online, each player's secret choice is sent to the other before the result is shown.
   // =====================================================================
   const escapeHTML = v => String(v).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
   const EVENT_KINDS = ["coin", "hunt", "auction", "bottle", "raid"];
-  const EVENT_FIRST = 15, EVENT_LAST = 20, EVENT_SECS = 10, HUNT_ROUNDS = 6;
+  const EVENT_FIRST = 15, EVENT_LAST = 20, EVENT_GAP = [6, 8], EVENT_SECS = 10, HUNT_ROUNDS = 6;
   const HUNT_GOLD = 150, RAID_SHARE = 0.3;
   let evForce = null;                                   // tests: { kind, round }
   const evInbox = {};                                    // the opponent's choice for each event round
   let hunt = null;                                       // Treasure Hunt: { cell: Map(board -> square), els: [], until, done }
-  function eventPlan() {
-    const R = seeded((matchSeed ^ 0x5eed1234) >>> 0);
-    const round = EVENT_FIRST + Math.floor(R() * (EVENT_LAST - EVENT_FIRST + 1));
-    const kind = EVENT_KINDS[Math.floor(R() * EVENT_KINDS.length)];
-    return evForce ? { round: evForce.round || round, kind: evForce.kind || kind } : { round, kind };
+  let evSched = null, evSchedSeed = null;
+  function eventSchedule() {                                 // every event of the match: [{ round, kind }], the same on both screens
+    if (evSched && evSchedSeed === matchSeed) return evSched;
+    const R = seeded((matchSeed ^ 0x5eed1234) >>> 0), list = [];
+    let round = EVENT_FIRST + Math.floor(R() * (EVENT_LAST - EVENT_FIRST + 1)), bag = [], last = null;
+    while (round < 400) {
+      while (barrageDue(round)) round++;                       // never together with a bombardment
+      if (!bag.length) {                                       // a fresh bag of all five, shuffled
+        bag = EVENT_KINDS.slice();
+        for (let i = bag.length - 1; i > 0; i--) { const k = Math.floor(R() * (i + 1)); [bag[i], bag[k]] = [bag[k], bag[i]]; }
+        if (bag[bag.length - 1] === last) [bag[0], bag[bag.length - 1]] = [bag[bag.length - 1], bag[0]];   // no same event twice in a row
+      }
+      last = bag.pop(); list.push({ round, kind: last });
+      round += EVENT_GAP[0] + Math.floor(R() * (EVENT_GAP[1] - EVENT_GAP[0] + 1));
+    }
+    evSched = list; evSchedSeed = matchSeed; return list;
   }
-  const eventDue = round => !TUT && eventPlan().round === round;
+  function eventPlan(round) {
+    const e = eventSchedule().find(x => x.round === round) || { round, kind: EVENT_KINDS[0] };
+    return evForce && evForce.kind ? { round, kind: evForce.kind } : e;
+  }
+  const eventDue = round => !TUT && eventSchedule().some(x => x.round === round);
   const huntCellOn = (T, j) => !!(hunt && !hunt.done && hunt.cell.get(T) === j);
   const evOppName = () => mode === "mp" ? (oppName || "your opponent") : "the bot";
   const evOpp = () => { const n = evOppName(); return n[0].toUpperCase() + n.slice(1); };   // at the start of a sentence
@@ -5605,7 +5621,7 @@
   }
 
   async function runEvent(round) {
-    const plan = eventPlan(), R = seeded((matchSeed ^ Math.imul(round + 99, 2654435761)) >>> 0);
+    const plan = eventPlan(round), R = seeded((matchSeed ^ Math.imul(round + 99, 2654435761)) >>> 0);
     const t0 = performance.now();
     const ban = document.createElement("div"); ban.className = "turnbanner pirates"; ban.textContent = "🏴‍☠️ PIRATES!";
     document.body.appendChild(ban); setTimeout(() => ban.remove(), 1500);
