@@ -11,9 +11,11 @@ OUT=$DIST/Battleships-$PLAT; rm -rf "$OUT" "$OUT.zip"; mkdir -p "$OUT"
 unzip -q "$DL/$EZ" -d "$OUT"
 if [ $PLAT = win ]; then mv "$OUT/electron.exe" "$OUT/Battleships.exe"; else mv "$OUT/electron" "$OUT/Battleships"; fi
 rm -f "$OUT/resources/default_app.asar"
+find "$OUT/locales" -type f ! -name "en-US.pak" -delete     # the game is in English: keep only that language pack
 APP=$OUT/resources/app; mkdir -p "$APP/game/fonts"
 cp "$HERE"/{main.js,preload.js,package.json,icon.png} "$APP/"
 cp "$HERE"/fonts/* "$APP/game/fonts/"
+cp -r "$HERE/../assets" "$APP/game/assets"          # the game's art
 # the game, with its font packed inside so it starts without the internet
 python3 - "$HERE/../index.html" "$APP/game/index.html" <<'PY'
 import sys
