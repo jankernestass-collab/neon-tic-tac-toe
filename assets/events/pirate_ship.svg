@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="260" viewBox="0 0 320 260">
+  <defs>
+    <linearGradient id="ps_hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5622e"/><stop offset="1" stop-color="#5e3216"/></linearGradient>
+    <linearGradient id="ps_sail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a2f3a"/><stop offset=".55" stop-color="#3b4252"/><stop offset="1" stop-color="#1c2029"/></linearGradient>
+  </defs>
+  <!-- masts -->
+  <g stroke="#0d1b2e" stroke-width="6" stroke-linecap="round">
+    <line x1="128" y1="30" x2="128" y2="196" />
+    <line x1="214" y1="56" x2="214" y2="196" />
+    <line x1="60" y1="150" x2="18" y2="122" />
+  </g>
+  <g stroke="#6b3a17" stroke-width="3" stroke-linecap="round">
+    <line x1="128" y1="30" x2="128" y2="196" />
+    <line x1="214" y1="56" x2="214" y2="196" />
+  </g>
+  <!-- rigging -->
+  <g stroke="#0d1b2e" stroke-width="2" opacity=".55" fill="none">
+    <path d="M128 34 L40 168"/><path d="M128 34 L214 60"/><path d="M214 60 L290 170"/><path d="M128 34 L18 124"/>
+  </g>
+  <!-- sails -->
+  <path d="M92 52 Q128 44 164 52 Q170 86 164 118 Q128 110 92 118 Q86 86 92 52 Z" fill="url(#ps_sail)" stroke="#0d1b2e" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M96 126 Q128 118 160 126 Q166 152 160 176 Q128 170 96 176 Q90 152 96 126 Z" fill="url(#ps_sail)" stroke="#0d1b2e" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M186 74 Q214 68 242 74 Q248 104 242 132 Q214 126 186 132 Q180 104 186 74 Z" fill="url(#ps_sail)" stroke="#0d1b2e" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M60 148 L118 108 L118 160 Z" fill="#454c5c" stroke="#0d1b2e" stroke-width="5" stroke-linejoin="round"/>
+  <!-- skull on the main sail -->
+  <g transform="translate(128 84)">
+    <path d="M-15 -2 Q-15 -20 0 -20 Q15 -20 15 -2 Q15 6 8 9 L8 14 L-8 14 L-8 9 Q-15 6 -15 -2 Z" fill="#f2efe6" stroke="#0d1b2e" stroke-width="3"/>
+    <circle cx="-6" cy="-3" r="4.2" fill="#0d1b2e"/><circle cx="6" cy="-3" r="4.2" fill="#0d1b2e"/>
+    <path d="M0 3 L-2.5 7 L2.5 7 Z" fill="#0d1b2e"/>
+    <g stroke="#f2efe6" stroke-width="5" stroke-linecap="round"><line x1="-20" y1="20" x2="20" y2="30"/><line x1="20" y1="20" x2="-20" y2="30"/></g>
+    <g stroke="#0d1b2e" stroke-width="1.5" stroke-linecap="round" fill="none"><line x1="-20" y1="20" x2="20" y2="30"/><line x1="20" y1="20" x2="-20" y2="30"/></g>
+  </g>
+  <!-- flag -->
+  <path d="M128 30 L128 8 L162 12 Q154 19 162 26 Z" fill="#1c2029" stroke="#0d1b2e" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="142" cy="17" r="4" fill="#f2efe6"/>
+  <!-- crow's nest -->
+  <path d="M116 40 L140 40 L137 50 L119 50 Z" fill="#8a4b22" stroke="#0d1b2e" stroke-width="4" stroke-linejoin="round"/>
+  <!-- hull -->
+  <path d="M28 186 L292 178 Q286 214 262 228 L66 232 Q38 216 28 186 Z" fill="url(#ps_hull)" stroke="#0d1b2e" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M232 180 L232 162 L294 160 L292 178 Z" fill="#8a4b22" stroke="#0d1b2e" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M30 188 L22 172 L66 174 L66 186 Z" fill="#8a4b22" stroke="#0d1b2e" stroke-width="6" stroke-linejoin="round"/>
+  <g stroke="#3d1f0b" stroke-width="3" opacity=".7"><path d="M40 204 L282 196"/><path d="M52 220 L270 214"/></g>
+  <!-- gold trim and cannons -->
+  <path d="M30 190 L290 182" stroke="#f5c04a" stroke-width="5" stroke-linecap="round"/>
+  <path d="M30 190 L290 182" stroke="#0d1b2e" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>
+  <g fill="#0d1b2e"><circle cx="92" cy="203" r="7"/><circle cx="132" cy="202" r="7"/><circle cx="172" cy="201" r="7"/><circle cx="212" cy="200" r="7"/></g>
+  <g fill="#f5c04a"><circle cx="92" cy="203" r="2.5"/><circle cx="132" cy="202" r="2.5"/><circle cx="172" cy="201" r="2.5"/><circle cx="212" cy="200" r="2.5"/></g>
+  <!-- lantern -->
+  <circle cx="284" cy="150" r="7" fill="#ffd45a" stroke="#0d1b2e" stroke-width="4"/>
+</svg>

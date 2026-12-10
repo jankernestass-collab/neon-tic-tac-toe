@@ -711,6 +711,87 @@
   .shipmodel.armored { filter: drop-shadow(0 0 3px #ffe9a8) drop-shadow(0 0 8px #ffd84a) drop-shadow(2px 4px 2px #00142c99); }
   .turnbanner.barrage { color: #ffb02e !important; text-shadow: 0 0 30px #ff6a1f, 0 4px 0 #000 !important; }
   .turnbanner.decoy { color: #d6b8ff !important; text-shadow: 0 0 30px #9b5bff, 0 4px 0 #000 !important; animation-duration: 2.2s !important; }
+  /* v122: pirate events */
+  .turnbanner.pirates { color: #ffe08a !important; text-shadow: 0 0 30px #ff9a2e, 0 4px 0 #000 !important; }
+  .turnbanner.treasure { color: #ffe45c !important; text-shadow: 0 0 30px #ffb02e, 0 4px 0 #000 !important; }
+  .evmodal { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; background: radial-gradient(ellipse at center, #02060cb0, #02060ce0); opacity: 0; transition: opacity .3s; }
+  .evmodal.show { opacity: 1; }
+  .evbox { width: min(660px, 92vw); padding: 0 0 18px; border-radius: 16px; overflow: hidden; text-align: center; color: #fff;
+    background: linear-gradient(180deg, #123a66, #0a2240); border: 3px solid #c9962e; box-shadow: 0 20px 60px #000c, inset 0 1px 0 #ffffff30;
+    transform: scale(.88); transition: transform .4s cubic-bezier(.2, 1.4, .4, 1); }
+  .evmodal.show .evbox { transform: none; }
+  .ev-stage { position: relative; height: 172px; overflow: hidden; border-bottom: 3px solid #c9962e;
+    background: radial-gradient(ellipse 60% 40% at 80% 18%, #ffe9a855, transparent 70%), linear-gradient(180deg, #0b1d3a 0%, #23497a 56%, #2a6aa8 57%, #123f6c 100%); }
+  .ev-waves { position: absolute; left: -60px; right: -60px; bottom: 0; height: 43%; opacity: .5;
+    background: repeating-linear-gradient(180deg, transparent 0 9px, #ffffff22 9px 11px); animation: evWave 6s linear infinite; }
+  @keyframes evWave { to { transform: translateX(60px); } }
+  .ev-ship { position: absolute; height: 150px; bottom: 4px; left: 50%; translate: -105% 0; animation: evSail 1.5s cubic-bezier(.2, .8, .3, 1) both, evBob 2.6s ease-in-out 1.5s infinite; filter: drop-shadow(0 6px 8px #0008); }
+  @keyframes evSail { from { transform: translateX(-130%); } }
+  @keyframes evBob { 50% { transform: translateY(4px) rotate(-1.2deg); } }
+  .ev-prop { position: absolute; left: 62%; bottom: 26px; animation: evDrop .7s 1s both cubic-bezier(.3, 1.5, .5, 1); }
+  @keyframes evDrop { from { transform: translateY(-140px) scale(.4); opacity: 0; } }
+  .ev-coin { width: 96px; height: 96px; perspective: 400px; } .ev-coin img { width: 100%; height: 100%; filter: drop-shadow(0 6px 10px #000a); }
+  .ev-coin.flip { animation: evFlip 1.4s cubic-bezier(.3, .6, .3, 1); }
+  @keyframes evFlip { 0% { transform: translateY(0) rotateY(0); } 45% { transform: translateY(-60px) rotateY(1440deg); } 100% { transform: translateY(0) rotateY(2160deg); } }
+  .ev-chest { width: 120px; filter: drop-shadow(0 6px 10px #000a); } .ev-bottle { width: 120px; filter: drop-shadow(0 6px 10px #000a); animation: evBob 2s ease-in-out infinite; }
+  .evk-raid .ev-stage::after { content: ""; position: absolute; left: 46%; bottom: 52px; width: 70px; height: 70px; border-radius: 50%; background: radial-gradient(circle, #fff6c8, #ffb02e 40%, #ff6a1f00 70%); opacity: 0; animation: evBlast 1.2s 1.5s 3; }
+  @keyframes evBlast { 0% { opacity: 0; transform: scale(.3); } 15% { opacity: 1; transform: scale(1.2); } 100% { opacity: 0; transform: scale(2); } }
+  .ev-title { margin: 14px 0 4px; font: 400 1.7rem "Black Ops One", "Segoe UI", sans-serif; letter-spacing: 4px; color: #ffe08a; text-shadow: 0 0 18px #ff9a2e66, 0 3px 0 #000; }
+  .ev-sub { padding: 0 30px; font: 600 .85rem/1.45 "Segoe UI", sans-serif; color: #cfe3f7; }
+  .ev-sub b { color: #ffe45c; }
+  .ev-body { margin: 14px 20px 0; }
+  .ev-row { display: flex; justify-content: center; align-items: center; gap: 14px; }
+  .ev-col { display: flex; flex-direction: column; gap: 10px; }
+  .evmodal button { font-family: inherit; }
+  .ev-side { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 20px; border-radius: 12px; cursor: pointer;
+    background: #0a2240; border: 2px solid #c9962e66; color: #fff; font: 400 .9rem "Black Ops One", "Segoe UI", sans-serif; letter-spacing: 2px; transition: transform .15s, border-color .15s; }
+  .ev-side img { width: 72px; height: 72px; transition: transform .25s; }
+  .ev-side:hover { transform: translateY(-3px); border-color: #ffe45c; } .ev-side:hover img { transform: rotate(-10deg) scale(1.06); }
+  .ev-side.on { border-color: #ffe45c; background: #3a2a00; box-shadow: 0 0 18px #ffe45c88; }
+  .ev-bets { margin-top: 12px; } .ev-bids { display: grid; grid-template-columns: repeat(3, auto); gap: 8px; }
+  .ev-bet { padding: 8px 16px; border-radius: 8px; cursor: pointer; border: 2px solid #c9962e88; background: #0a2240; color: #ffe45c; font: 800 .85rem "Segoe UI", sans-serif; }
+  .ev-bet:hover { border-color: #ffe45c; } .ev-bet.on { background: #c9962e; color: #1a1000; border-color: #ffe45c; }
+  .ev-bet.off { opacity: .35; cursor: not-allowed; }
+  .ev-hint { margin-top: 8px; font: 600 .75rem "Segoe UI", sans-serif; color: #9fc6e8; }
+  .evbox.locked .ev-body button { pointer-events: none; } .evbox.locked .ev-body button:not(.on) { opacity: .4; }
+  .ev-timer { height: 6px; margin: 16px 40px 0; border-radius: 4px; overflow: hidden; background: #061426; box-shadow: inset 0 0 0 1px #c9962e44; }
+  .ev-timer s { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #f4cf6b, #d9a53b); }
+  .ev-result { min-height: 22px; margin-top: 12px; }
+  .ev-big { display: block; font: 400 1.6rem "Black Ops One", "Segoe UI", sans-serif; letter-spacing: 3px; color: #fff; text-shadow: 0 0 18px #ffe45c99, 0 3px 0 #000; animation: evPop .45s cubic-bezier(.2, 1.6, .4, 1); }
+  @keyframes evPop { from { transform: scale(.4); opacity: 0; } }
+  .ev-line { margin-top: 4px; font: 600 .85rem "Segoe UI", sans-serif; color: #cfe3f7; }
+  .ev-line b { color: #fff; } .ev-line.good b { color: #8dffb0; } .ev-line.bad b { color: #ff8a7a; }
+  .ev-wait { font: 600 .85rem "Segoe UI", sans-serif; color: #9fc6e8; animation: lockPulse 1s infinite alternate; }
+  .ev-go { padding: 12px 40px; cursor: pointer; color: #fff; font: 400 1rem "Black Ops One", "Segoe UI", sans-serif; letter-spacing: 3px; background: none; border-style: solid; border-width: 0;
+    border-image: url(assets/ui/menu_button_plain.webp) 0 60 0 60 fill / 0px 22px 0px 22px stretch; }
+  .ev-go:hover { filter: brightness(1.2); }
+  .ev-card { position: relative; flex: none; width: 148px; height: 207px; }
+  .ev-card .gcard { width: 100%; height: 100%; }
+  .ev-card.small { width: 128px; height: 179px; animation: evPop .4s both; }
+  .ev-card.mine { filter: drop-shadow(0 0 12px #8dffb0); } .ev-card.theirs:not(.mine) { filter: drop-shadow(0 0 12px #ff9a7a); }
+  .ev-card.torn { animation: evTear .9s .3s both; }
+  @keyframes evTear { 0% { clip-path: inset(0); } 40% { transform: rotate(-4deg); } 100% { transform: rotate(8deg) translateY(16px); opacity: .35; clip-path: polygon(0 0, 55% 0, 42% 30%, 58% 55%, 44% 100%, 0 100%); } }
+  .ev-card .tag { position: absolute; left: 50%; bottom: -10px; translate: -50% 0; z-index: 3; padding: 2px 9px; border-radius: 8px; font: 800 .62rem "Segoe UI", sans-serif; letter-spacing: 1px; font-style: normal; white-space: nowrap; }
+  .ev-card .tag.me { background: #1f8a4a; color: #fff; } .ev-card .tag.op { background: #b0392c; color: #fff; top: -10px; bottom: auto; }
+  .ev-backs { gap: 18px; }
+  .ev-back { width: 118px; height: 165px; border-radius: 12px; cursor: pointer; display: grid; place-items: center; transition: transform .2s, box-shadow .2s;
+    background: radial-gradient(circle at 50% 40%, #1d5a96, #0c2a4e 70%), repeating-linear-gradient(45deg, #ffffff08 0 8px, transparent 8px 16px); border: 3px solid #c9962e; box-shadow: 0 8px 16px #000a, inset 0 0 0 4px #0a1a2e; }
+  .ev-back i { font: 400 3.2rem "Black Ops One", "Segoe UI", sans-serif; font-style: normal; color: #ffe08a; text-shadow: 0 3px 0 #000; }
+  .ev-back:hover { transform: translateY(-6px) rotate(-2deg); } .ev-back.on { transform: translateY(-10px); box-shadow: 0 0 24px #ffe45c, 0 8px 16px #000a; }
+  .ev-purses { display: flex; justify-content: center; align-items: center; gap: 22px; }
+  .ev-purse { display: flex; flex-direction: column; min-width: 160px; padding: 10px 20px; border-radius: 12px; background: #0a2240; border: 2px solid #c9962e88; }
+  .ev-purse small { font: 800 .62rem "Segoe UI", sans-serif; letter-spacing: 2px; color: #9fc6e8; }
+  .ev-purse b { font: 400 1.5rem "Black Ops One", "Segoe UI", sans-serif; color: #ffe45c; }
+  .ev-purse.robbed { border-color: #ff6a4a; animation: evShake .5s; } .ev-vs { font-size: 1.6rem; color: #ffe08a; }
+  @keyframes evShake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+  .huntzone { position: absolute; width: 197px; height: 197px; z-index: 4; pointer-events: none; border-radius: 6px; transition: opacity .6s;
+    border: 3px dashed #ffd45a; background: #ffd45a14; box-shadow: 0 0 22px #ffd45a77; animation: huntPulse 1.4s ease-in-out infinite alternate; }
+  .huntzone.mine { border-color: #ff9a7a; background: #ff9a7a10; box-shadow: 0 0 18px #ff9a7a66; animation: none; }
+  .huntzone span { position: absolute; right: -26px; top: -30px; width: 54px; filter: drop-shadow(0 3px 4px #000a); } .huntzone span img { width: 100%; display: block; }
+  .huntzone.gone { opacity: 0; }
+  @keyframes huntPulse { from { border-color: #ffd45a; } to { border-color: #fff6c8; } }
+  .fx.chestfx { width: 84px; z-index: 9; translate: -50% -75%; animation: chestPop 2.6s both; } .fx.chestfx img { width: 100%; display: block; filter: drop-shadow(0 0 16px #ffd45a); }
+  @keyframes chestPop { 0% { transform: scale(0); } 15% { transform: scale(1.3); } 25% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-40px); } }
   .turnbanner.decoy small { display: block; font: 700 1rem "Segoe UI", sans-serif; letter-spacing: 2px; color: #e9ddff; margin-top: 6px; text-shadow: 0 2px 0 #000; }
   .cell.mined { box-shadow: inset 0 0 0 2px #b18cff88; background-image: radial-gradient(circle, #b18cff 0 3px, transparent 4px); }
   .fx.mineboom { width: 60px; height: 60px; border-radius: 50%; background: radial-gradient(circle, #fff 0 10%, #c38bff 35%, #6a2bff00 70%); animation: fxburst .8s ease-out forwards; --s: 2; }
@@ -3148,7 +3229,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 121</div>
+  <div class="buildtag">build 122</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -3510,7 +3591,7 @@
   const noteErr = (m, st) => onErr ? onErr(m, st) : ERRQ.length < 20 && ERRQ.push([m, st]);
   addEventListener("error", e => noteErr(String(e.message || e.error || "error"), (e.error && e.error.stack) || (e.filename ? `at ${e.filename}:${e.lineno}:${e.colno}` : "")));
   addEventListener("unhandledrejection", e => { const r = e.reason; noteErr(String((r && r.message) || r), (r && r.stack) || ""); });
-  const PROTO = N + "-r99";                     // board size + rules version: both players must match
+  const PROTO = N + "-r122";                     // board size + rules version: both players must match
   // phones get a flat top-down view: tilted 3D boards make phone browsers (iPhone Safari) run out of memory
   const PHONE = matchMedia("(pointer: coarse)").matches;
   let flatView = false;                         // Settings → Flat view
@@ -3600,7 +3681,7 @@
 
   let moved = 0;
   window.addEventListener("mousedown", e => {
-    if (e.button !== 0 || e.target.closest(".panel, .charges, .overlay, .popup, .soundbtn, .fleetpanel, .upgrades, .home, .menubtn, .leavebox, .shop, .chatbtn, .chatmenu, .gameset, input, select, textarea, button")) return;
+    if (e.button !== 0 || e.target.closest(".panel, .charges, .overlay, .popup, .soundbtn, .fleetpanel, .upgrades, .home, .menubtn, .leavebox, .shop, .chatbtn, .chatmenu, .gameset, .evmodal, input, select, textarea, button")) return;
     moved = 0;                     // camera is fixed: clicks only, no dragging
     e.preventDefault();
   });
@@ -4568,6 +4649,7 @@
     if (T === sides.me) { botMem.shot.add(j); botMem.detected.delete(j); }
     if (!ship) {
       setMark(T, j, "miss");
+      if (!friendlyFire && huntCellOn(T, j)) huntFound(T, j);  // v122: the treasure!
       if (T.mines.has(j)) {                                   // boom — the attacker pays
         T.mines.delete(j); T.cells[j].classList.remove("mined");
         const A = other(T); A.gold = Math.max(0, A.gold - 20);
@@ -5374,8 +5456,8 @@
       tickClock();
     }, BANNER_MS);
   }
-  // ---- turn timer: 60 seconds per turn, then the turn passes ----
-  const TURN_SECS = 60;
+  // ---- turn timer: 45 seconds per turn, then the turn passes ----
+  const TURN_SECS = 45;
   let turnDeadline = 0, lastTickSec = -1;
   function tickClock() {
     const side = document.getElementById("turnside"), el = document.getElementById("tclock"), bar = document.getElementById("tbar");
@@ -5406,9 +5488,10 @@
     if (mode === "mp") Net.send({ t: "act", a: "pass" });
     setTimeout(() => { if (phase === "battle") nextTurn("bot"); }, 600);
   }
-  // ---- BOMBARDMENT EVENT: after 15 rounds 10 random shells hit each board, then every 5–7 rounds 20 more ----
+  // ---- BOMBARDMENT EVENT (v122): from round 10, every 4 rounds, 30 shells fall on open water of each board ----
+  // it never lands on a ship — it clears the sea so matches move faster.
   // same squares and same rounds on both screens: seeded from both starting fleets (first player's fleet first)
-  const BARRAGE_FIRST = 16, BARRAGE_SHOTS = [10, 20];
+  const BARRAGE_FIRST = 10, BARRAGE_EVERY = 4, BARRAGE_SHOTS = [30, 30];
   let matchSeed = 0, barrageP = null;
   const firstSide = () => mode === "mp" && !Net.state.isHost ? sides.bot : sides.me;   // who fires first in this match
   function seedMatch() {
@@ -5418,16 +5501,14 @@
   }
   function barrageDue(round) {
     if (TUT) return false;
-    let r = BARRAGE_FIRST;
-    while (r < round) r += 5 + Math.floor(seeded((matchSeed ^ Math.imul(r, 2654435761)) >>> 0)() * 3);
-    return r === round;
+    return round >= BARRAGE_FIRST && (round - BARRAGE_FIRST) % BARRAGE_EVERY === 0;
   }
   async function runBarrage(round) {
     const n = round === BARRAGE_FIRST ? BARRAGE_SHOTS[0] : BARRAGE_SHOTS[1];
     const R = seeded((matchSeed ^ Math.imul(round + 7, 2246822507)) >>> 0);
     const first = firstSide(), boards = [first, other(first)];
-    const lists = boards.map(T => {                               // n clean squares on each board
-      const free = []; for (let j = 0; j < N * N; j++) if (!shotAt(T, j)) free.push(j);
+    const lists = boards.map(T => {                               // n clean squares of open water on each board (never a ship, a mine or a treasure)
+      const free = []; for (let j = 0; j < N * N; j++) if (!shotAt(T, j) && T.grid[j] < 0 && !T.mines.has(j) && !huntCellOn(T, j)) free.push(j);
       const out = []; for (let k = 0; k < n && free.length; k++) { const i = Math.floor(R() * free.length); out.push(free[i]); free[i] = free[free.length - 1]; free.pop(); }
       return out;
     });
@@ -5448,8 +5529,7 @@
       await wait(45);
     }
     renderFleet(); renderShipBadges();
-    const mine = boards.indexOf(sides.me);
-    setLog(`💥 Bombardment over — ${hits[mine]} hit${hits[mine] === 1 ? "" : "s"} on your fleet, ${hits[1 - mine]} on the enemy`);
+    setLog(`💥 Bombardment over — ${n} squares of open sea cleared on each board`);
     await wait(500);
     turnDeadline += performance.now() - t0;                   // the barrage doesn't eat into the turn timer
   }
@@ -5458,6 +5538,273 @@
     if (!alive(sides.me).length) { gameOver(false); return true; }
     return false;
   }
+  // =====================================================================
+  //  v122: PIRATE EVENTS — one per match, at a random round 15–20. Both players compete for the prize.
+  //  The round, the event and every random roll are seeded from the match, so both screens agree;
+  //  online, each player's secret choice is sent to the other before the result is shown.
+  // =====================================================================
+  const escapeHTML = v => String(v).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+  const EVENT_KINDS = ["coin", "hunt", "auction", "bottle", "raid"];
+  const EVENT_FIRST = 15, EVENT_LAST = 20, EVENT_SECS = 10, HUNT_ROUNDS = 6;
+  const HUNT_GOLD = 150, RAID_SHARE = 0.3;
+  let evForce = null;                                   // tests: { kind, round }
+  const evInbox = {};                                    // the opponent's choice for each event round
+  let hunt = null;                                       // Treasure Hunt: { cell: Map(board -> square), els: [], until, done }
+  function eventPlan() {
+    const R = seeded((matchSeed ^ 0x5eed1234) >>> 0);
+    const round = EVENT_FIRST + Math.floor(R() * (EVENT_LAST - EVENT_FIRST + 1));
+    const kind = EVENT_KINDS[Math.floor(R() * EVENT_KINDS.length)];
+    return evForce ? { round: evForce.round || round, kind: evForce.kind || kind } : { round, kind };
+  }
+  const eventDue = round => !TUT && eventPlan().round === round;
+  const huntCellOn = (T, j) => !!(hunt && !hunt.done && hunt.cell.get(T) === j);
+  const evOppName = () => mode === "mp" ? (oppName || "your opponent") : "the bot";
+  const evOpp = () => { const n = evOppName(); return n[0].toUpperCase() + n.slice(1); };   // at the start of a sentence
+  const evGold = (sd, d) => { sd.gold = Math.max(0, sd.gold + d); };
+  const evSigned = n => (n > 0 ? "+" : n < 0 ? "−" : "±") + Math.abs(n);
+
+  // the big pirate window in the middle of the screen
+  function evOpen(kind, title, sub, prop) {
+    evClose();
+    const m = document.createElement("div"); m.id = "evModal"; m.className = "evmodal";
+    m.innerHTML = `<div class="evbox evk-${kind}"><div class="ev-stage"><div class="ev-waves"></div>` +
+      `<img class="ev-ship" src="assets/events/pirate_ship.svg" alt="" draggable="false">${prop ? `<div class="ev-prop">${prop}</div>` : ""}</div>` +
+      `<div class="ev-title">${title}</div><div class="ev-sub">${sub}</div><div class="ev-body"></div>` +
+      `<div class="ev-timer"><s></s></div><div class="ev-result"></div></div>`;
+    document.body.appendChild(m);
+    requestAnimationFrame(() => m.classList.add("show"));
+    Sound.play("whoosh");
+    return m;
+  }
+  function evClose() { const m = document.getElementById("evModal"); if (m) m.remove(); }
+  const evQ = sel => document.querySelector("#evModal " + sel);
+
+  // both players choose in secret: returns [my choice, the opponent's choice]
+  async function evChoose(round, wire, defMine, botPick, clean) {
+    let mine = null, done;
+    const decided = new Promise(r => { done = r; });
+    wire(c => { if (mine === null) { mine = c; done(); } });
+    const bar = evQ(".ev-timer s");
+    if (bar) { bar.style.transition = "none"; bar.style.width = "100%"; void bar.offsetWidth; bar.style.transition = `width ${EVENT_SECS}s linear`; bar.style.width = "0%"; }
+    const to = setTimeout(done, EVENT_SECS * 1000);
+    await decided; clearTimeout(to);
+    if (mine === null) mine = defMine();
+    const box = evQ(".evbox"); if (box) box.classList.add("locked");
+    if (bar) { bar.style.transition = "none"; bar.style.width = "0%"; }
+    if (mode !== "mp") return [mine, botPick()];
+    Net.send({ t: "ev", r: round, c: mine });
+    const res = evQ(".ev-result"); if (res) res.innerHTML = `<span class="ev-wait">Waiting for ${escapeHTML(evOppName())}…</span>`;
+    const t0 = performance.now();
+    while (evInbox[round] === undefined && performance.now() - t0 < 30000 && phase === "battle") await wait(100);
+    const opp = clean(evInbox[round]);
+    return [mine, opp === null ? clean(defMine()) : opp];
+  }
+  function evResult(html, ms = 3200) {
+    const r = evQ(".ev-result"); if (r) r.innerHTML = html;
+    return wait(ms);
+  }
+
+  async function runEvent(round) {
+    const plan = eventPlan(), R = seeded((matchSeed ^ Math.imul(round + 99, 2654435761)) >>> 0);
+    const t0 = performance.now();
+    const ban = document.createElement("div"); ban.className = "turnbanner pirates"; ban.textContent = "🏴‍☠️ PIRATES!";
+    document.body.appendChild(ban); setTimeout(() => ban.remove(), 1500);
+    setLog("🏴‍☠️ A pirate ship appears!");
+    await wait(1100);
+    try {
+      if (plan.kind === "coin") await evCoin(round, R);
+      else if (plan.kind === "hunt") await evHunt(round, R);
+      else if (plan.kind === "auction") await evAuction(round, R);
+      else if (plan.kind === "bottle") await evBottle(round, R);
+      else await evRaid(round, R);
+    } finally {
+      evClose();
+      renderUpgrades(true); renderFleet(); renderPanel();
+      turnDeadline += performance.now() - t0;                  // the event doesn't eat into the turn timer
+    }
+  }
+
+  // ---- 1. PIRATE'S COIN: call heads or tails and bet gold ----
+  async function evCoin(round, R) {
+    const me = sides.me, op = sides.bot, WAGERS = [25, 50, 100];
+    const face = side => `<img src="assets/events/coin_${side === "h" ? "heads" : "tails"}.svg" alt="">`;
+    evOpen("coin", "PIRATE'S COIN", `Call heads or tails and bet your gold. Call it right and you take ${escapeHTML(evOppName())}'s bet. Both right: the pirates pay you. Both wrong: the pirates keep both bets.`,
+           `<div class="ev-coin">${face("h")}</div>`);
+    const body = evQ(".ev-body");
+    body.innerHTML = `<div class="ev-row ev-sides"><button class="ev-side" data-s="h">${face("h")}<b>HEADS</b></button><button class="ev-side" data-s="t">${face("t")}<b>TAILS</b></button></div>` +
+      `<div class="ev-row ev-bets">${WAGERS.map(w => `<button class="ev-bet${me.gold < w ? " off" : ""}" data-w="${w}"${me.gold < w ? " disabled" : ""}>🪙 ${w}</button>`).join("")}</div>` +
+      `<div class="ev-hint">Pick a side and a bet</div>`;
+    const affordable = sd => WAGERS.filter(w => sd.gold >= w);
+    let side = null, bet = affordable(me).length ? affordable(me)[0] : 0;
+    const showPick = () => {
+      body.querySelectorAll(".ev-side").forEach(b => b.classList.toggle("on", b.dataset.s === side));
+      body.querySelectorAll(".ev-bet").forEach(b => b.classList.toggle("on", +b.dataset.w === bet));
+    };
+    showPick();
+    const clean = c => (typeof c === "string" && /^[ht](0|25|50|100)$/.test(c)) ? c : null;
+    const [mc, oc] = await evChoose(round, pick => {
+      body.querySelectorAll(".ev-bet").forEach(b => b.onclick = () => { bet = +b.dataset.w; showPick(); Sound.play("tick", 4); });
+      body.querySelectorAll(".ev-side").forEach(b => b.onclick = () => { side = b.dataset.s; showPick(); Sound.play("select"); pick(side + bet); });
+    }, () => (side || (Math.random() < .5 ? "h" : "t")) + bet,
+       () => { const a = affordable(op); return (Math.random() < .5 ? "h" : "t") + (a.length ? a[Math.floor(Math.random() * a.length)] : 0); }, clean);
+    const res = R() < .5 ? "h" : "t";
+    const mS = mc[0], mW = Math.min(+mc.slice(1), me.gold), oS = oc[0], oW = Math.min(+oc.slice(1), op.gold);
+    // spin the coin, then land on the result
+    const coin = evQ(".ev-coin");
+    if (coin) { coin.innerHTML = face(res); coin.classList.add("flip"); }
+    Sound.play("coin"); await wait(1500);
+    const mR = mS === res, oR = oS === res;
+    let dMe = 0, dOp = 0;
+    if (mR && !oR) { dMe = oW; dOp = -oW; }
+    else if (oR && !mR) { dOp = mW; dMe = -mW; }
+    else if (mR && oR) { dMe = mW; dOp = oW; }
+    else { dMe = -mW; dOp = -oW; }
+    evGold(me, dMe); evGold(op, dOp); renderUpgrades(true);
+    Sound.play(dMe > 0 ? "reveal" : "deny", 1);
+    const nm = s => s === "h" ? "HEADS" : "TAILS";
+    await evResult(`<b class="ev-big">${nm(res)}!</b>` +
+      `<div class="ev-line ${dMe >= 0 ? "good" : "bad"}">You called ${nm(mS)} (bet ${mW}) — ${mR ? "right" : "wrong"} · <b>${evSigned(dMe)} gold</b></div>` +
+      `<div class="ev-line ${dOp >= 0 ? "good" : "bad"}">${escapeHTML(evOpp())} called ${nm(oS)} (bet ${oW}) — ${oR ? "right" : "wrong"} · <b>${evSigned(dOp)} gold</b></div>`);
+    setLog(`🪙 Pirate's Coin: ${nm(res)} — you ${evSigned(dMe)} gold, ${evOppName()} ${evSigned(dOp)} gold`);
+  }
+
+  // ---- 2. TREASURE HUNT: a chest is buried in a 5×5 area of each player's enemy waters — first to shoot it wins ----
+  async function evHunt(round, R) {
+    const first = firstSide(), boards = [first, other(first)];
+    hunt = { cell: new Map(), els: [], until: round + HUNT_ROUNDS, done: false };
+    boards.forEach(T => {
+      for (let tries = 0; tries < 200; tries++) {
+        const r0 = Math.floor(R() * (N - 4)), c0 = Math.floor(R() * (N - 4)), free = [];
+        for (let r = r0; r < r0 + 5; r++) for (let c = c0; c < c0 + 5; c++) { const j = r * N + c; if (T.grid[j] < 0 && !shotAt(T, j) && !T.mines.has(j)) free.push(j); }
+        if (free.length < 3) continue;
+        hunt.cell.set(T, free[Math.floor(R() * free.length)]);
+        const el = document.createElement("div"); el.className = "huntzone" + (T === sides.me ? " mine" : "");
+        el.style.left = (10 + c0 * 39 - 3) + "px"; el.style.top = (10 + r0 * 39 - 3) + "px";
+        el.innerHTML = `<span><img src="assets/events/chest.svg" alt=""></span>`;
+        document.getElementById(T.zone).appendChild(el); hunt.els.push(el);
+        break;
+      }
+    });
+    evOpen("hunt", "TREASURE HUNT", `The pirates buried a chest in the gold-marked 5×5 area of the enemy waters. The first player to shoot the right square wins <b>${HUNT_GOLD} gold and a random Epic card</b>. The chests sink after ${HUNT_ROUNDS} rounds.`,
+           `<img class="ev-chest" src="assets/events/chest.svg" alt="">`);
+    evQ(".ev-body").innerHTML = `<button class="ev-go">TO THE HUNT!</button>`;
+    let go; const closed = new Promise(r => { go = r; });
+    evQ(".ev-go").onclick = () => go();
+    const bar = evQ(".ev-timer s");
+    if (bar) { bar.style.width = "100%"; void bar.offsetWidth; bar.style.transition = "width 7s linear"; bar.style.width = "0%"; }
+    const to = setTimeout(go, 7000); await closed; clearTimeout(to);
+    setLog("💰 Treasure Hunt: shoot the gold-marked area in the enemy waters!");
+  }
+  function huntFound(T, j) {
+    const A = other(T);
+    hunt.done = true;
+    const card = RARITY.epic.cards[lrand(RARITY.epic.cards.length)];
+    evGold(A, HUNT_GOLD); A.inv.push(card); if (A === sides.me) newCard = true;
+    const [x, y] = center(j); const c = fx(T, "chestfx", x, y, 2600); c.innerHTML = `<img src="assets/events/chest.svg" alt="">`;
+    huntClear(1400);
+    setTimeout(() => {
+      const b = document.createElement("div"); b.className = "turnbanner decoy treasure";
+      b.innerHTML = A === sides.me ? `💰 TREASURE FOUND!<small>+${HUNT_GOLD} gold and ${escapeHTML(CARDS[card].name)}</small>` : `💰 ${escapeHTML(evOppName()).toUpperCase()} FOUND THE TREASURE<small>The chest in your waters is gone too</small>`;
+      document.body.appendChild(b); setTimeout(() => b.remove(), 2300);
+      Sound.play(A === sides.me ? "reveal" : "deny", 1); Sound.play("coin");
+      renderUpgrades(true); renderPanel(); renderFleet();
+    }, 450);
+    setLog(A === sides.me ? `💰 You found the treasure: +${HUNT_GOLD} gold and ${CARDS[card].name}!` : `💰 ${evOpp()} found the treasure`);
+  }
+  function huntClear(delay = 0) {
+    if (!hunt) return;
+    const els = hunt.els; hunt.els = [];
+    setTimeout(() => els.forEach(e => { e.classList.add("gone"); setTimeout(() => e.remove(), 600); }), delay);
+  }
+  function huntAge(round) {                                   // the chests sink when nobody found them in time
+    if (!hunt || hunt.done || round < hunt.until) return;
+    hunt.done = true; huntClear();
+    setLog("💰 Nobody found the treasure — it sank to the bottom of the sea");
+  }
+  function botHuntShot() {                                     // the bot digs in the marked area of YOUR waters
+    if (!hunt || hunt.done || Math.random() < .25) return -1;
+    const j0 = hunt.cell.get(sides.me); if (j0 === undefined) return -1;
+    const el = hunt.els.find(e => e.classList.contains("mine")); if (!el) return -1;
+    const c0 = Math.round((parseFloat(el.style.left) + 3 - 10) / 39), r0 = Math.round((parseFloat(el.style.top) + 3 - 10) / 39), opts = [];
+    for (let r = r0; r < r0 + 5; r++) for (let c = c0; c < c0 + 5; c++) { const j = r * N + c; if (!botMem.shot.has(j)) opts.push(j); }
+    return opts.length ? opts[rand(opts.length)] : -1;
+  }
+
+  // ---- 3. BLACK MARKET AUCTION: one Legendary card, secret bids, the highest bid pays ----
+  async function evAuction(round, R) {
+    const me = sides.me, op = sides.bot, BIDS = [0, 40, 80, 120, 180, 250];
+    const key = RARITY.legendary.cards[Math.floor(R() * RARITY.legendary.cards.length)];
+    evOpen("auction", "BLACK MARKET AUCTION", `A pirate merchant sells one Legendary card. Bid in secret — the highest bid pays and gets it. Same bid: nobody gets it.`, "");
+    const body = evQ(".ev-body");
+    body.innerHTML = `<div class="ev-row"><div class="ev-card">${cardHTML(key)}</div><div class="ev-col"><div class="ev-hint">Your bid (you have 🪙 ${me.gold})</div>` +
+      `<div class="ev-bids">${BIDS.map(b => `<button class="ev-bet${me.gold < b ? " off" : ""}" data-w="${b}"${me.gold < b ? " disabled" : ""}>${b ? "🪙 " + b : "PASS"}</button>`).join("")}</div></div></div>`;
+    const clean = c => BIDS.includes(+c) ? +c : null;
+    const [mb, ob] = await evChoose(round, pick => {
+      body.querySelectorAll(".ev-bet").forEach(b => b.onclick = () => { body.querySelectorAll(".ev-bet").forEach(x => x.classList.toggle("on", x === b)); Sound.play("coin"); pick(+b.dataset.w); });
+    }, () => 0, () => {
+      const can = BIDS.filter(b => b > 0 && op.gold >= b), lvl = botLevel === "hard" ? .7 : botLevel === "easy" ? .35 : .5;
+      return can.length && Math.random() < .85 ? can[Math.min(can.length - 1, Math.floor(can.length * lvl * (0.6 + Math.random() * 0.8)))] : 0;
+    }, clean);
+    const mB = Math.min(mb, me.gold), oB = Math.min(ob, op.gold);
+    let win = null;
+    if (mB > oB) win = me; else if (oB > mB) win = op;
+    if (win) { evGold(win, -(win === me ? mB : oB)); win.inv.push(key); if (win === me) newCard = true; }
+    Sound.play(win === me ? "reveal" : "deny", 1);
+    await evResult(`<b class="ev-big">${win === me ? "SOLD TO YOU!" : win ? "SOLD!" : "NO SALE"}</b>` +
+      `<div class="ev-line ${win === me ? "good" : ""}">You bid <b>${mB || "nothing"}</b> · ${escapeHTML(evOpp())} bid <b>${oB || "nothing"}</b></div>` +
+      `<div class="ev-line">${win === me ? `${CARDS[key].name} is yours for ${mB} gold` : win ? `${escapeHTML(evOpp())} paid ${oB} gold for ${CARDS[key].name}` : mB === oB && mB > 0 ? "Same bid — the merchant sails away" : "Nobody bid — the merchant sails away"}</div>`);
+    setLog(`⚖️ Auction: ${win === me ? `you bought ${CARDS[key].name} for ${mB} gold` : win ? `${evOpp()} bought ${CARDS[key].name} for ${oB} gold` : "no sale"}`);
+  }
+
+  // ---- 4. MESSAGE IN A BOTTLE: 3 hidden cards — pick a different one than your opponent to keep it ----
+  async function evBottle(round, R) {
+    const me = sides.me, op = sides.bot, keys = [];
+    const rars = ["common", "rare", "epic", "legendary"], wts = rars.map(r => RARITY[r].weight), tot = wts.reduce((a, b) => a + b, 0);
+    while (keys.length < 3) {
+      let x = R() * tot, r = 0; while (x >= wts[r]) { x -= wts[r]; r++; }
+      const pool = RARITY[rars[r]].cards, k = pool[Math.floor(R() * pool.length)];
+      if (!keys.includes(k)) keys.push(k);
+    }
+    evOpen("bottle", "MESSAGE IN A BOTTLE", `Three cards washed ashore. Pick one — if ${escapeHTML(evOppName())} picks a different one, you both keep yours. Pick the same one and it tears in half!`,
+           `<img class="ev-bottle" src="assets/events/bottle.svg" alt="">`);
+    const body = evQ(".ev-body");
+    body.innerHTML = `<div class="ev-row ev-backs">${[0, 1, 2].map(i => `<button class="ev-back" data-i="${i}"><i>?</i></button>`).join("")}</div>`;
+    const clean = c => [0, 1, 2].includes(+c) ? +c : null;
+    const [mi, oi] = await evChoose(round, pick => {
+      body.querySelectorAll(".ev-back").forEach(b => b.onclick = () => { body.querySelectorAll(".ev-back").forEach(x => x.classList.toggle("on", x === b)); Sound.play("flip"); pick(+b.dataset.i); });
+    }, () => rand(3), () => rand(3), clean);
+    // turn the cards over
+    body.querySelectorAll(".ev-back").forEach((b, i) => {
+      b.outerHTML = `<div class="ev-card small${i === mi ? " mine" : ""}${i === oi ? " theirs" : ""}${mi === oi && i === mi ? " torn" : ""}">${cardHTML(keys[i])}` +
+        `${i === mi ? `<em class="tag me">YOU</em>` : ""}${i === oi ? `<em class="tag op">${escapeHTML(mode === "mp" ? (oppName || "Opponent") : "Bot")}</em>` : ""}</div>`;
+    });
+    Sound.play("flip");
+    if (mi !== oi) { me.inv.push(keys[mi]); op.inv.push(keys[oi]); newCard = true; Sound.play("reveal", 1); }
+    else Sound.play("deny");
+    await evResult(mi === oi ? `<b class="ev-big">TORN IN HALF!</b><div class="ev-line bad">You both picked the same card — nobody gets one</div>`
+      : `<b class="ev-big">YOU KEEP ${escapeHTML(CARDS[keys[mi]].name.toUpperCase())}</b><div class="ev-line">${escapeHTML(evOpp())} keeps ${escapeHTML(CARDS[keys[oi]].name)}</div>`, 3600);
+    setLog(mi === oi ? "🍾 Message in a Bottle: same pick — the card tore in half" : `🍾 Message in a Bottle: you got ${CARDS[keys[mi]].name}`);
+  }
+
+  // ---- 5. PIRATE RAID: the pirates rob the richer player and toss part of the loot to the poorer one ----
+  async function evRaid(round, R) {
+    const me = sides.me, op = sides.bot;
+    evOpen("raid", "PIRATE RAID", "Pirates attack the richest captain! They steal part of the gold and throw some of it to the other player.", "");
+    const body = evQ(".ev-body"); body.innerHTML = `<div class="ev-purses"><div class="ev-purse" data-w="me"><small>YOU</small><b>🪙 ${me.gold}</b></div><div class="ev-vs">⚔</div><div class="ev-purse" data-w="op"><small>${escapeHTML(evOppName()).toUpperCase()}</small><b>🪙 ${op.gold}</b></div></div>`;
+    await wait(1600);
+    if (me.gold === op.gold) { await evResult(`<b class="ev-big">NOTHING TO STEAL</b><div class="ev-line">You're both just as rich — the pirates sail on</div>`); return; }
+    const rich = me.gold > op.gold ? me : op, poor = other(rich);
+    const steal = Math.floor(rich.gold * RAID_SHARE), give = Math.floor(steal / 2);
+    evGold(rich, -steal); evGold(poor, give);
+    const box = evQ(`.ev-purse[data-w="${rich === me ? "me" : "op"}"]`); if (box) box.classList.add("robbed");
+    Sound.play("boom"); setTimeout(() => Sound.play("coin"), 300);
+    body.querySelector('[data-w="me"] b').textContent = "🪙 " + me.gold; body.querySelector('[data-w="op"] b').textContent = "🪙 " + op.gold;
+    renderUpgrades(true);
+    await evResult(rich === me ? `<b class="ev-big">YOU GOT ROBBED!</b><div class="ev-line bad">−${steal} gold · ${escapeHTML(evOppName())} picks up ${give}</div>`
+                               : `<b class="ev-big">${escapeHTML(evOppName()).toUpperCase()} GOT ROBBED!</b><div class="ev-line good">They lose ${steal} gold · you pick up +${give}</div>`, 3600);
+    setLog(rich === me ? `🏴‍☠️ Pirate Raid: you lost ${steal} gold` : `🏴‍☠️ Pirate Raid: ${evOpp()} lost ${steal} gold, you got ${give}`);
+  }
+
 
   function startBattle(oppFleet) {
     if (phase !== "place") return;                 // the battle starts once, whatever order the "ready" messages arrive in
@@ -5547,8 +5894,10 @@
     sd.turns = (sd.turns || 0) + 1;
     sd.disc = null;                                                      // PP discounts only last for the turn they were played
     sd.ships.forEach(sh => { if (smoked(sh) && --sh.def.smoke === 0) smokeLifts(sd, sh); });   // Smoke Screen counts down
-    if (sd === firstSide() && barrageDue(sd.turns)) {                    // random barrage on both boards
-      barrageP = runBarrage(sd.turns).catch(e => console.error(e)).finally(() => {
+    if (sd === firstSide()) huntAge(sd.turns);                          // v122: unfound treasure sinks
+    if (sd === firstSide() && (barrageDue(sd.turns) || eventDue(sd.turns))) {   // bombardment and/or a pirate event — on both screens
+      const round = sd.turns, bomb = barrageDue(round), ev = eventDue(round);
+      barrageP = (async () => { if (bomb) await runBarrage(round); if (ev && phase === "battle") await runEvent(round); })().catch(e => console.error(e)).finally(() => {
         barrageP = null;
         if (whose === "me" && phase === "battle") { busy = false; renderPanel(); renderUpgrades(); refreshHover(); }
       });
@@ -5598,6 +5947,7 @@
 
   function gameOverHideTurn() { document.getElementById("turnside").classList.remove("show"); }
   function gameOver(win) {
+    evClose(); if (hunt) { hunt.done = true; huntClear(); }            // v122: no pirate window or treasure after the end
     phase = "over"; busy = true; gameOverHideTurn(); turnDeadline = 0;
     const t = document.getElementById("endText");
     t.textContent = win ? "VICTORY" : "DEFEAT";
@@ -6268,7 +6618,8 @@
     // then its free shot(s)
     while (A.shotsLeft > 0) {
       A.shotsLeft--;
-      const t = Math.random() < smart ? botTarget() : -1;
+      let t = botHuntShot();                                              // v122: race you to the treasure
+      if (t < 0) t = Math.random() < smart ? botTarget() : -1;
       setLog(await shoot(A, t >= 0 ? t : randomUnshot())); renderShipBadges();
       if (checkOver()) return;
       await wait(500);
@@ -7520,6 +7871,7 @@
     }
     if (m.t === "hello" || m.t === "welcome") document.body.classList.add("has-chat");
     if (m.t === "chat") { gotChat(m.i); return; }
+    if (m.t === "ev") { if (Number.isInteger(m.r) && evInbox[m.r] === undefined) evInbox[m.r] = m.c; return; }   // v122: the opponent's pirate-event choice
     if (m.t === "rematch") { gotRematch(); return; }
     if (m.t === "rematchGo") { rematchGo(m.code); return; }
     if (m.t === "hello" || m.t === "welcome") oppLevel = cleanLv(m.lv);

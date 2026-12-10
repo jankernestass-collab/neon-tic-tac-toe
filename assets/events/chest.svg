@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="190" viewBox="0 0 220 190">
+  <defs>
+    <linearGradient id="cs_w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8743a"/><stop offset="1" stop-color="#6e3a16"/></linearGradient>
+    <radialGradient id="cs_glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff3a0" stop-opacity=".95"/><stop offset="1" stop-color="#ffd45a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="110" cy="70" rx="96" ry="56" fill="url(#cs_glow)"/>
+  <!-- coins spilling -->
+  <g stroke="#0d1b2e" stroke-width="4" fill="#f5c04a"><ellipse cx="66" cy="74" rx="16" ry="9"/><ellipse cx="104" cy="64" rx="16" ry="9"/><ellipse cx="142" cy="72" rx="16" ry="9"/><ellipse cx="86" cy="58" rx="14" ry="8"/><ellipse cx="124" cy="54" rx="14" ry="8"/></g>
+  <!-- lid -->
+  <path d="M30 84 Q30 30 110 30 Q190 30 190 84 Z" fill="url(#cs_w)" stroke="#0d1b2e" stroke-width="7" stroke-linejoin="round" transform="rotate(-14 30 84) translate(-6 -14)"/>
+  <!-- body -->
+  <rect x="26" y="84" width="168" height="88" rx="10" fill="url(#cs_w)" stroke="#0d1b2e" stroke-width="7"/>
+  <g stroke="#3d1f0b" stroke-width="3" opacity=".6"><line x1="30" y1="112" x2="190" y2="112"/><line x1="30" y1="142" x2="190" y2="142"/></g>
+  <g fill="#f5c04a" stroke="#0d1b2e" stroke-width="5"><rect x="48" y="84" width="18" height="88"/><rect x="154" y="84" width="18" height="88"/><rect x="92" y="98" width="36" height="40" rx="6"/></g>
+  <path d="M110 110 L110 126" stroke="#0d1b2e" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="110" cy="110" r="5" fill="#0d1b2e"/>
+  <g fill="#fff8d8"><path d="M172 28 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 Z"/><path d="M40 34 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 Z"/></g>
+</svg>

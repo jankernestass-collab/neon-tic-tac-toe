@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="140" viewBox="0 0 220 140">
+  <defs><linearGradient id="bt_g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fe0b8" stop-opacity=".95"/><stop offset="1" stop-color="#1f8a6a" stop-opacity=".95"/></linearGradient></defs>
+  <g transform="rotate(-12 110 70)">
+    <path d="M30 46 Q30 28 50 28 L140 28 Q150 28 158 40 L176 46 L176 94 L158 100 Q150 112 140 112 L50 112 Q30 112 30 94 Z" fill="url(#bt_g)" stroke="#0d1b2e" stroke-width="7" stroke-linejoin="round"/>
+    <rect x="176" y="50" width="22" height="40" rx="4" fill="#b8743a" stroke="#0d1b2e" stroke-width="6"/>
+    <!-- scroll inside -->
+    <rect x="58" y="50" width="86" height="40" rx="8" fill="#f2e2b4" stroke="#0d1b2e" stroke-width="4"/>
+    <g stroke="#a8864a" stroke-width="3" stroke-linecap="round"><line x1="70" y1="62" x2="130" y2="62"/><line x1="70" y1="72" x2="122" y2="72"/><line x1="70" y1="82" x2="112" y2="82"/></g>
+    <path d="M144 58 Q156 70 144 82" stroke="#c8323c" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M44 42 Q90 34 140 38" stroke="#ffffff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".55"/>
+  </g>
+</svg>
