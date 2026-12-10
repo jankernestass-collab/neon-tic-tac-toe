@@ -781,3 +781,221 @@ end $$;
 
 revoke all on function public.tutorial_reward() from public, anon;
 grant execute on function public.tutorial_reward() to authenticated;
+
+-- =====================================================================
+--  BATTLESHIPS — player level, XP, level rewards, boosts, board frames (step 7). Safe to run again.
+--  XP: +2 per hit, +10 per ship sunk, +50 win / +20 loss, +50 first win of the day. Bot games give half.
+--  Everything is checked and paid here, so a modified game can't hand out XP or rewards.
+-- =====================================================================
+alter table public.profiles add column if not exists xp             integer not null default 0;
+alter table public.profiles add column if not exists claimed_levels integer[] not null default '{}';
+alter table public.profiles add column if not exists boost_xp        integer not null default 0;   -- XP Boost cards owned
+alter table public.profiles add column if not exists boost_coin      integer not null default 0;   -- Coin Boost cards owned
+alter table public.profiles add column if not exists boost_xp_left   integer not null default 0;   -- boosted matches left
+alter table public.profiles add column if not exists boost_coin_left integer not null default 0;
+alter table public.profiles add column if not exists last_win_day    date;
+alter table public.match_players add column if not exists xp integer;                              -- null = XP not paid yet
+
+create table if not exists public.bot_runs (
+  token      uuid primary key default gen_random_uuid(),
+  player     uuid not null references auth.users(id) on delete cascade,
+  started_at timestamptz not null default now(),
+  done       boolean not null default false
+);
+alter table public.bot_runs enable row level security;   -- no policies: only the functions below touch it
+
+-- level from total XP: level 2 needs 100, each next level 25 more; max 30
+create or replace function public.bs_level(p_xp integer) returns integer language plpgsql immutable as $$
+declare lv int := 1; need int := 100; left_xp int := greatest(coalesce(p_xp, 0), 0);
+begin
+  while lv < 30 and left_xp >= need loop left_xp := left_xp - need; lv := lv + 1; need := need + 25; end loop;
+  return lv;
+end $$;
+
+-- what each level gives (levels 2..30). The game shows the same table.
+create or replace function public.bs_level_reward(n integer) returns jsonb language sql immutable as $$
+  select case
+    when n % 5 = 0 then jsonb_build_object('coins', 100, 'item', 'frame.' || (array['hex','teeth','rope','rivet','coral','admiral'])[n / 5])
+    when n % 5 = 3 then jsonb_build_object('boost_xp', 1)
+    when n % 5 = 4 then jsonb_build_object('boost_coin', 1)
+    else jsonb_build_object('coins', 50 + n * 5)
+  end
+$$;
+
+-- XP for one finished match: base + first win of the day, doubled by an active XP Boost
+create or replace function public.bs_give_xp(p uuid, won boolean, hits integer, sunk integer, half boolean)
+returns json language plpgsql security definer set search_path = public as $$
+declare
+  base int := least(greatest(coalesce(hits, 0), 0), 60) * 2 + least(greatest(coalesce(sunk, 0), 0), 21) * 10 + case when won then 50 else 20 end;
+  bonus int := 0; boosted boolean := false; total int; r profiles;
+begin
+  select * into r from profiles where id = p for update;
+  if not found then return json_build_object('xp', 0); end if;
+  if won and (r.last_win_day is null or r.last_win_day < current_date) then bonus := 50; end if;
+  total := base + bonus;
+  if half then total := ceil(total / 2.0); end if;
+  if r.boost_xp_left > 0 then total := total * 2; boosted := true; end if;
+  update profiles set xp = xp + total,
+    boost_xp_left = boost_xp_left - case when boosted then 1 else 0 end,
+    last_win_day = case when won then current_date else last_win_day end
+  where id = p;
+  return json_build_object('xp', total, 'first_win', bonus > 0, 'boosted', boosted,
+                           'total_xp', r.xp + total, 'level_before', bs_level(r.xp), 'level', bs_level(r.xp + total));
+end $$;
+
+-- online match: XP once the server has settled the match (same 90-second rule as coins)
+create or replace function public.match_xp(p_match text, p_hits integer, p_sunk integer)
+returns json language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); mine match_players; res json; won boolean;
+begin
+  if me is null then raise exception 'not signed in'; end if;
+  select * into mine from match_players where match_id = p_match and player = me for update;
+  if not found or mine.reward is null then return json_build_object('status', 'pending'); end if;
+  if mine.xp is not null then return json_build_object('status', 'done', 'xp', 0); end if;
+  -- no XP when the match paid nothing (too short, or both claimed the win)
+  if mine.reward = 0 or now() - mine.started_at < make_interval(secs => (bs_rules()->>'min_seconds')::int) then
+    update match_players set xp = 0 where match_id = p_match and player = me;
+    return json_build_object('status', 'done', 'xp', 0);
+  end if;
+  -- my own report, or the opponent admitting the loss, decides who won
+  won := mine.result = 'win' or (mine.result is null and exists (select 1 from match_players where match_id = p_match and player = mine.opponent and result = 'loss'));
+  res := bs_give_xp(me, coalesce(won, false), p_hits, p_sunk, false);
+  update match_players set xp = (res->>'xp')::int where match_id = p_match and player = me;
+  return (res::jsonb || jsonb_build_object('status', 'done'))::json;
+end $$;
+
+-- bot games: the server notes the start, and pays half XP only if the game lasted at least 90 seconds
+create or replace function public.bot_start()
+returns uuid language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); t uuid;
+begin
+  if me is null then raise exception 'not signed in'; end if;
+  insert into profiles (id) values (me) on conflict (id) do nothing;
+  delete from bot_runs where player = me and started_at < now() - interval '1 day';
+  insert into bot_runs (player) values (me) returning token into t;
+  return t;
+end $$;
+
+create or replace function public.bot_finish(p_token uuid, p_won boolean, p_hits integer, p_sunk integer)
+returns json language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); run bot_runs;
+begin
+  if me is null then raise exception 'not signed in'; end if;
+  select * into run from bot_runs where token = p_token and player = me for update;
+  if not found or run.done then return json_build_object('status', 'done', 'xp', 0); end if;
+  update bot_runs set done = true where token = p_token;
+  if now() - run.started_at < make_interval(secs => (bs_rules()->>'min_seconds')::int) then
+    return json_build_object('status', 'done', 'xp', 0, 'too_short', true);
+  end if;
+  return (bs_give_xp(me, coalesce(p_won, false), p_hits, p_sunk, true)::jsonb || jsonb_build_object('status', 'done'))::json;
+end $$;
+
+-- collect a level reward
+create or replace function public.claim_level(p_level integer)
+returns json language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); r profiles; rw jsonb;
+begin
+  if me is null then raise exception 'not signed in'; end if;
+  select * into r from profiles where id = me for update;
+  if not found then raise exception 'no profile'; end if;
+  if p_level is null or p_level < 2 or p_level > bs_level(r.xp) then raise exception 'level not reached'; end if;
+  if p_level = any(r.claimed_levels) then return bs_profile_json(me); end if;
+  rw := bs_level_reward(p_level);
+  update profiles set
+    claimed_levels = claimed_levels || p_level,
+    coins      = coins + coalesce((rw->>'coins')::int, 0),
+    boost_xp   = boost_xp + coalesce((rw->>'boost_xp')::int, 0),
+    boost_coin = boost_coin + coalesce((rw->>'boost_coin')::int, 0)
+  where id = me;
+  if rw ? 'item' then insert into owned_items (player, item) values (me, rw->>'item') on conflict do nothing; end if;
+  return bs_profile_json(me);
+end $$;
+
+-- use a boost card: the next 3 matches are boosted
+create or replace function public.use_boost(p_kind text)
+returns json language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); n int;
+begin
+  if me is null then raise exception 'not signed in'; end if;
+  if p_kind = 'xp' then
+    update profiles set boost_xp = boost_xp - 1, boost_xp_left = boost_xp_left + 3 where id = me and boost_xp > 0 returning 1 into n;
+  elsif p_kind = 'coin' then
+    update profiles set boost_coin = boost_coin - 1, boost_coin_left = boost_coin_left + 3 where id = me and boost_coin > 0 returning 1 into n;
+  else raise exception 'unknown boost'; end if;
+  if n is null then raise exception 'no boost card'; end if;
+  return bs_profile_json(me);
+end $$;
+
+-- coin boost: an active Coin Boost doubles the coins of a paid online match
+create or replace function public.bs_settle(m text, p uuid, coins_won integer, won boolean, counts boolean, ranked boolean)
+returns void language plpgsql security definer set search_path = public as $$
+declare d integer := null; paid integer := coins_won; used int;
+begin
+  if coins_won > 0 then
+    update profiles set boost_coin_left = boost_coin_left - 1 where id = p and boost_coin_left > 0 returning 1 into used;
+    if used is not null then paid := coins_won * 2; end if;
+  end if;
+  perform bs_pay(p, paid, won, counts);
+  if ranked and counts then d := bs_rank_apply(p, won); end if;
+  update match_players set reward = paid, sp_change = d, rank_after = (select rank_points from profiles where id = p)
+    where match_id = m and player = p;
+end $$;
+
+-- board frames are earned with levels only (never sold); "frame.none" is free
+create or replace function public.bs_free_item(p text) returns boolean language sql immutable as $$
+  select p in ('board.classic', 'sea.classic', 'ship.steel', 'icon.anchor', 'tag.classic', 'frame.none')
+$$;
+create or replace function public.equip_item(p_item text)
+returns json language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); slot text := split_part(coalesce(p_item, ''), '.', 1);
+begin
+  if me is null then raise exception 'not signed in'; end if;
+  if slot not in ('board', 'sea', 'ship', 'icon', 'tag', 'frame') then raise exception 'unknown item'; end if;
+  if not bs_free_item(p_item) and not exists (select 1 from owned_items where player = me and item = p_item) then
+    raise exception 'not owned';
+  end if;
+  insert into profiles (id) values (me) on conflict (id) do nothing;
+  update profiles set equipped = equipped || jsonb_build_object(slot, p_item) where id = me;
+  return bs_profile_json(me);
+end $$;
+
+-- the profile now carries level, XP and boosts
+create or replace function public.bs_profile_json(me uuid) returns json
+language plpgsql security definer set search_path = public as $$
+declare r public.profiles;
+begin
+  select * into r from profiles where id = me;
+  return json_build_object('name', r.name, 'coins', r.coins, 'wins', r.wins, 'losses', r.losses,
+    'equipped', r.equipped,
+    'owned', coalesce((select json_agg(item order by item) from owned_items where player = me), '[]'::json),
+    'rank_points', r.rank_points, 'ranked_wins', r.ranked_wins, 'ranked_losses', r.ranked_losses,
+    'xp', r.xp, 'level', bs_level(r.xp), 'claimed_levels', r.claimed_levels,
+    'boost_xp', r.boost_xp, 'boost_coin', r.boost_coin, 'boost_xp_left', r.boost_xp_left, 'boost_coin_left', r.boost_coin_left);
+end $$;
+
+-- the tutorial also gives 50 XP (once)
+create or replace function public.tutorial_reward()
+returns json language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); done boolean; pay int := 30;
+begin
+  if me is null then raise exception 'not signed in'; end if;
+  select tutorial_done into done from profiles where id = me for update;
+  if not found then return json_build_object('status', 'unknown'); end if;
+  if done then
+    return json_build_object('status', 'done', 'reward', 0, 'xp', 0, 'coins', (select coins from profiles where id = me));
+  end if;
+  update profiles set tutorial_done = true, coins = coins + pay, xp = xp + 50 where id = me;
+  return json_build_object('status', 'done', 'reward', pay, 'xp', 50, 'coins', (select coins from profiles where id = me));
+end $$;
+
+revoke all on function public.bs_give_xp(uuid, boolean, integer, integer, boolean) from public, anon, authenticated;
+revoke all on function public.match_xp(text, integer, integer)   from public, anon;
+revoke all on function public.bot_start()                         from public, anon;
+revoke all on function public.bot_finish(uuid, boolean, integer, integer) from public, anon;
+revoke all on function public.claim_level(integer)                from public, anon;
+revoke all on function public.use_boost(text)                     from public, anon;
+grant execute on function public.match_xp(text, integer, integer)   to authenticated;
+grant execute on function public.bot_start()                         to authenticated;
+grant execute on function public.bot_finish(uuid, boolean, integer, integer) to authenticated;
+grant execute on function public.claim_level(integer)                to authenticated;
+grant execute on function public.use_boost(text)                     to authenticated;

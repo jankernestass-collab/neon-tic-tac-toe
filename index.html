@@ -2750,6 +2750,64 @@
   body.low-gfx .sea { background-image: none !important; }
   /* v112: on the main menu the harbor scene covers the battlefield completely — don't draw it underneath */
   body.in-menu #world { visibility: hidden; }
+  /* v118: levels, XP, inventory, board frames */
+  .bframe { position: absolute; inset: -7.5%; pointer-events: none; z-index: 0; display: none; border-style: solid; border-width: 0; border-image-slice: 100; border-image-width: 10.5%; border-image-repeat: round; }
+  .bframe.on { display: block; }
+  .zone.framed::after { margin-bottom: calc(40px + 7.5%) !important; }
+  body:not(.touch) #home .lb-tab { padding: 0 10px 0 13px !important; font-size: .8rem !important; letter-spacing: 2px !important; }
+  body:not(.touch) #home .lb-tab:hover { letter-spacing: 2px !important; }
+  @media (max-width: 1400px) {
+    body:not(.touch) #home .lb-tab { padding: 0 8px 0 11px !important; font-size: .74rem !important; letter-spacing: 1.5px !important; }
+    body:not(.touch) #home .lb-tab:hover { letter-spacing: 1.5px !important; }
+    body:not(.touch) #home .lb-right { gap: 8px; }
+  }
+  .lv-chip { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); z-index: 3; font: 800 .72rem "Segoe UI", sans-serif; font-style: normal; letter-spacing: 1px; white-space: nowrap;
+    padding: 2px 9px; border-radius: 10px; color: #3a2400; background: linear-gradient(180deg, #ffe07a, #f2b736); border: 2px solid #0d1b2e; box-shadow: 0 2px 0 #0d1b2e; }
+  .lb-tab.dot { position: relative; }
+  #home .lb-tab.dot::before { content: ""; position: absolute; top: 9px; right: 8px; width: 9px; height: 9px; border-radius: 50%; background: #ff4d5a; border: 2px solid #0d1b2e; animation: tutHint 1.2s infinite; z-index: 2; }
+  #menuInventory, #menuLevels { width: 680px !important; }
+  #invTabs button { font-size: .72rem; letter-spacing: .5px; }
+  .lk-frameprev { position: relative; width: 82px; height: 74px; display: grid; place-items: center; }
+  .lk-frameprev .fp-board { width: 52px; height: 46px; border-radius: 5px; background: url(assets/boards/classic.webp) center / cover; box-shadow: inset 0 0 0 2px #0d1b2e; }
+  .lk-frameprev i { position: absolute; inset: 0; border-style: solid; border-width: 0; border-image-slice: 100; border-image-width: 20px; border-image-repeat: round; }
+  #invGrid .lk-frameprev { width: 100px; height: 88px; } #invGrid .lk-frameprev .fp-board { width: 62px; height: 52px; } #invGrid .lk-frameprev i { border-image-width: 24px; }
+  .bst-card { width: 74px; height: 96px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 3px solid #0d1b2e; box-shadow: 0 3px 0 #0d1b2e; text-align: center; }
+  .bst-card.xp { background: linear-gradient(160deg, #b98bff, #5b2bb5); color: #fff; }
+  .bst-card.coin { background: linear-gradient(160deg, #ffe07a, #e09b1c); color: #3a2400; }
+  .bst-card .bst-ic { font-size: 1.7rem; line-height: 1; } .bst-card .bst-ic .ai { width: 34px; height: 34px; }
+  .bst-card b { font: 800 .62rem "Segoe UI", sans-serif; letter-spacing: .5px; } .bst-card small { font: 700 .5rem "Segoe UI", sans-serif; opacity: .85; }
+  .bst-card.mini { width: 46px; height: 60px; border-width: 2px; } .bst-card.mini .bst-ic .ai { width: 22px; height: 22px; } .bst-card.mini b { font-size: .42rem; } .bst-card.mini small { display: none; }
+  .boost-item .lk-name { font-size: .72rem; text-align: center; min-height: 2.4em; }
+  .bst-own { font-size: .8rem; color: #cfe6ff; } .bst-own b { color: #ffe45c; }
+  .bst-on { font: 800 .72rem "Segoe UI", sans-serif; color: #8dffb0; }
+  .lv-head { display: flex; gap: 16px; align-items: center; padding: 10px 14px; margin-bottom: 10px; border-radius: 12px; background: #06182bcc; border: 1px solid #7fd8ff33; }
+  .lv-big { flex: none; width: 76px; height: 76px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 40% 35%, #ffe9a0, #f2b736 60%, #b37a10); border: 3px solid #0d1b2e; box-shadow: 0 3px 0 #0d1b2e, 0 0 18px #ffd35c55; color: #3a2400; }
+  .lv-big small { font: 800 .6rem "Segoe UI", sans-serif; letter-spacing: 1.5px; } .lv-big b { font: 400 2rem/1 "Black Ops One", "Segoe UI", sans-serif; }
+  .lv-prog { flex: 1; min-width: 0; } .lv-prog small { display: block; margin-top: 5px; color: #cfe6ff; font-size: .82rem; } .lv-prog small b { color: #ffe45c; }
+  .lv-bar, .ex-bar { height: 14px; border-radius: 8px; background: #021022; border: 2px solid #0d1b2e; box-shadow: inset 0 2px 4px #000a; overflow: hidden; }
+  .lv-bar s, .ex-bar s { display: block; height: 100%; border-radius: 6px; background: linear-gradient(180deg, #c9a6ff, #7b3fe0); transition: width .9s cubic-bezier(.3, .8, .3, 1); }
+  .lv-how { margin-top: 6px; font-size: .68rem; color: #8fb6d8; }
+  .lv-track { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; max-height: 330px; overflow-y: auto; padding: 4px 2px; position: relative; }
+  .lv-tile { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 6px; border-radius: 12px; background: #0a2a48cc; border: 1px solid #7fd8ff33; text-align: center; }
+  .lv-tile.big { background: linear-gradient(180deg, #3a2a00cc, #0a2a48cc); border-color: #ffe45c66; }
+  .lv-tile.ready { border-color: #ffe45c; box-shadow: 0 0 16px #ffe45c55; }
+  .lv-tile.claimed { opacity: .6; } .lv-tile.locked > :not(.lv-n):not(button) { filter: saturate(.5) brightness(.8); }
+  .lv-n { font: 800 .74rem "Segoe UI", sans-serif; letter-spacing: 1px; color: #ffe45c; }
+  .lv-rw { font: 700 .74rem "Segoe UI", sans-serif; color: #e8f6ff; line-height: 1.15; } .lv-rw small { display: block; font-size: .6rem; color: #9fc4e2; font-weight: 600; }
+  .lv-coin { font-size: 1.9rem; line-height: 46px; height: 60px; display: grid; place-items: center; } .lv-coin .ai { width: 40px; height: 40px; }
+  .lv-tile .lk-frameprev { width: 64px; height: 60px; } .lv-tile .lk-frameprev .fp-board { width: 40px; height: 34px; } .lv-tile .lk-frameprev i { border-image-width: 13px; }
+  .lv-tile .lk-btn { font-size: .7rem; }
+  .endxp { display: none; width: min(460px, 86vw); padding: 10px 14px; border-radius: 12px; background: #06182be6; border: 1px solid #c9a6ff66; box-shadow: 0 6px 20px #000a; }
+  .endxp.show { display: block; animation: tutPop .35s cubic-bezier(.2, 1.4, .4, 1); }
+  .endxp.levelup { border-color: #ffe45c; box-shadow: 0 0 26px #ffe45c66, 0 6px 20px #000a; }
+  .ex-row { display: flex; align-items: center; gap: 10px; } .ex-bar { flex: 1; }
+  .ex-lv { font: 800 .8rem "Segoe UI", sans-serif; color: #cfe6ff; white-space: nowrap; } .ex-lv b { font-size: 1.1rem; color: #fff; }
+  .ex-big { font: 400 1.15rem "Black Ops One", "Segoe UI", sans-serif; color: #d6b8ff; text-shadow: 0 0 12px #9b5cff; white-space: nowrap; }
+  .ex-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; } .ex-tags:empty { display: none; }
+  .ex-tag { font: 700 .7rem "Segoe UI", sans-serif; padding: 2px 8px; border-radius: 8px; background: #3a2a00; color: #ffe45c; } .ex-tag.boost { background: #2a1458; color: #d6b8ff; }
+  .ex-up { margin-top: 6px; font: 600 .82rem "Segoe UI", sans-serif; color: #fff; text-align: center; } .ex-up:empty { display: none; } .ex-up b { color: #ffe45c; }
+  .ex-small { font: 600 .8rem "Segoe UI", sans-serif; color: #9fc4e2; text-align: center; }
   /* v114: Basic Training (Admiral Laris) */
   body.tut .zone::after { font-size: 24px; letter-spacing: 8px; margin-bottom: 16px; }
   body.tut #charges, body.tut:not(.tut-shop) #upgrades, body.tut .chatbtn { visibility: hidden; }
@@ -3005,7 +3063,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 117</div>
+  <div class="buildtag">build 118</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -3195,6 +3253,8 @@
         <button class="lb-tab" data-go="join" data-view="menuJoin">JOIN</button>
         <button class="lb-tab" data-go="host" data-view="menuHost">HOST</button>
         <button class="lb-tab" data-go="shop" data-view="menuShop">SHOP</button>
+        <button class="lb-tab" data-go="inventory" data-view="menuInventory">INVENTORY</button>
+        <button class="lb-tab" data-go="levels" data-view="menuLevels">LEVELS</button>
         <button class="lb-tab" data-go="ranks" data-view="menuRanks">RANKS</button>
       </nav>
       <div class="lb-right">
@@ -3253,6 +3313,24 @@
         </div>
         <div class="lk-grid" id="lkGrid"></div>
         <div class="m-status" id="lkStatus"></div>
+        <button class="mbtn small" data-back="1">BACK</button>
+      </div>
+
+      <div class="menu" id="menuInventory">
+        <div class="m-title">INVENTORY</div>
+        <div class="lk-tabs" id="invTabs">
+          <button data-tab="icon" class="on">ICONS</button><button data-tab="tag">NAME TAGS</button><button data-tab="board">BOARDS</button><button data-tab="frame">FRAMES</button><button data-tab="sea">SEAS</button><button data-tab="ship">SHIPS</button><button data-tab="boost">BOOSTS</button>
+        </div>
+        <div class="lk-grid" id="invGrid"></div>
+        <div class="m-status" id="invStatus"></div>
+        <button class="mbtn small" data-back="1">BACK</button>
+      </div>
+
+      <div class="menu" id="menuLevels">
+        <div class="m-title">LEVELS</div>
+        <div class="lv-head" id="lvHead"></div>
+        <div class="lv-track" id="lvTrack"></div>
+        <div class="m-status" id="lvStatus"></div>
         <button class="mbtn small" data-back="1">BACK</button>
       </div>
 
@@ -3321,6 +3399,7 @@
     <div class="big" id="endText"></div>
     <div class="endstats" id="endStats"></div>
     <div class="endrow"><div class="endreward" id="endReward"></div><div class="endrank" id="endRank"></div></div>
+    <div class="endxp" id="endXp"></div>
     <div class="rmnote" id="rematchNote"></div>
     <div class="endbtns"><button class="startbtn" id="rematchBtn">REMATCH</button><button class="startbtn ghost" onclick="reloadGame()">☰ BACK TO MENU</button><button class="startbtn ghost" data-feedback="1">💬 SEND FEEDBACK</button></div>
   </div>
@@ -5239,6 +5318,7 @@
       }
     });
     phase = "battle"; shopQueue = []; seedMatch(); Tele.start();
+    if (mode === "bot" && !TUT) Acct.botBegin();                       // v118: bot games give (half) XP
     document.body.classList.add("battle-in");
     starterDue = true; setTimeout(starterPack, BANNER_MS + 200);
     document.getElementById("turnbar").style.display = "block";
@@ -5380,6 +5460,7 @@
     if (TUT) Tut.finish(win);
     Sound.play(win ? "win" : "lose");
     if (mode === "mp") Acct.finish(win, false);
+    else if (!TUT) Acct.botEnd(win);
     Tele.match(win ? "win" : "loss");
   }
 
@@ -6659,7 +6740,32 @@
     { id: "royal", name: "Royal", price: 250 },     { id: "lava", name: "Lava", price: 300 },   { id: "neon", name: "Neon", price: 400 },
     { id: "pirate", name: "Pirate", price: 450 },   { id: "gold", name: "Gold", price: 700 },
   ];
-  const LOOK_DEFAULT = { board: "classic", sea: "classic", ship: "steel", icon: "anchor", tag: "classic" };
+  // v118: board frames — earned with levels only (never sold)
+  LOOKS.frame = [
+    { id: "none",    name: "No frame" },
+    { id: "hex",     name: "Hex Plate",     lvl: 5 },
+    { id: "teeth",   name: "Shark Jaws",    lvl: 10 },
+    { id: "rope",    name: "Rope & Anchor", lvl: 15 },
+    { id: "rivet",   name: "Riveted Steel", lvl: 20 },
+    { id: "coral",   name: "Coral Reef",    lvl: 25 },
+    { id: "admiral", name: "Gold Admiral",  lvl: 30 },
+  ];
+  const LOOK_DEFAULT = { board: "classic", sea: "classic", ship: "steel", icon: "anchor", tag: "classic", frame: "none" };
+  // v118: player level — the server uses the same curve and reward table (bs_level / bs_level_reward)
+  const LV_MAX = 30;
+  function lvInfo(xp) {
+    let lv = 1, need = 100, left = Math.max(0, xp | 0);
+    while (lv < LV_MAX && left >= need) { left -= need; lv++; need += 25; }
+    return { lv, into: left, need: lv >= LV_MAX ? 0 : need };
+  }
+  function lvReward(n) {
+    if (n % 5 === 0) return { coins: 100, item: "frame." + LOOKS.frame[n / 5].id };
+    if (n % 5 === 3) return { boost_xp: 1 };
+    if (n % 5 === 4) return { boost_coin: 1 };
+    return { coins: 50 + n * 5 };
+  }
+  const cleanLv = v => Number.isInteger(v) && v >= 1 && v <= LV_MAX ? v : null;
+  const lvChip = lv => lv ? `<i class="lv-chip">LV ${lv}</i>` : "";
   const iconHTML = (id, cls = "") => { const t = lookOf("icon", id); return `<span class="picon art ${cls}"><img class="pimg" src="${ART}icons/${t.id}.webp" alt="" draggable="false"></span>`; };
   const tagHTML = (id, name) => `<span class="ntag tag-${lookOf("tag", id).id}"><span>${name}</span></span>`;
   const lookOf = (slot, id) => LOOKS[slot].find(x => x.id === id) || LOOKS[slot][0];
@@ -6693,9 +6799,20 @@
   function reskinShips(zoneId, skin) {
     document.querySelectorAll(`#${zoneId} .shipmodel[data-size]:not(.ghost)`).forEach(el => { el.innerHTML = shipSVG(+el.dataset.size, skin); });
   }
+  function paintFrame(zoneId, id) {
+    const z = document.getElementById(zoneId); if (!z) return;
+    let f = z.querySelector(":scope > .bframe");
+    if (!f) { f = document.createElement("div"); f.className = "bframe"; z.appendChild(f); }
+    const t = lookOf("frame", id);
+    f.classList.toggle("on", t.id !== "none");
+    z.classList.toggle("framed", t.id !== "none");
+    f.style.borderImageSource = t.id === "none" ? "" : `url(${ART}frames/frame_${t.id}.svg)`;
+  }
   function applyLook() {
     paintBoard("zone1", Look.me.board);
     paintBoard("zone2", Look.opp ? Look.opp.board : "classic");
+    paintFrame("zone1", Look.me.frame);
+    paintFrame("zone2", Look.opp ? Look.opp.frame : "none");
     paintSea(Look.me.sea);
     reskinShips("zone1", Look.me.ship);
     reskinShips("zone2", Look.opp ? Look.opp.ship : "steel");
@@ -7236,12 +7353,13 @@
     if (m.t === "chat") { gotChat(m.i); return; }
     if (m.t === "rematch") { gotRematch(); return; }
     if (m.t === "rematchGo") { rematchGo(m.code); return; }
+    if (m.t === "hello" || m.t === "welcome") oppLevel = cleanLv(m.lv);
     if (m.t === "hello" && Net.state.isHost) {
       oppName = cleanName(m.name); oppStats = cleanStats(m.st);
       Look.opp = cleanLook(m.look); applyLook();
       const match = Acct.makeId(); Acct.pair(match, m.uid);
       oppIsBot = !!m.bot; oppRp = Number.isFinite(m.rp) ? m.rp : null;
-      Net.send({ t: "welcome", n: PROTO, name: myName, uid: Acct.uid(), match, bot: BOTMODE, rp: Acct.rank(), st: myStats(), look: { board: Look.me.board, ship: Look.me.ship, icon: Look.me.icon, tag: Look.me.tag } });
+      Net.send({ t: "welcome", n: PROTO, name: myName, uid: Acct.uid(), match, bot: BOTMODE, rp: Acct.rank(), st: myStats(), look: { board: Look.me.board, ship: Look.me.ship, icon: Look.me.icon, tag: Look.me.tag, frame: Look.me.frame }, lv: Acct.level() });
       showVersus(goPlacement);
     }
     else if (m.t === "welcome" && !Net.state.isHost) { oppStats = cleanStats(m.st); oppIsBot = !!m.bot; oppRp = Number.isFinite(m.rp) ? m.rp : null; oppName = cleanName(m.name); Look.opp = cleanLook(m.look); applyLook(); Acct.pair(m.match, m.uid); showVersus(goPlacement); }
@@ -7570,7 +7688,7 @@
   const Acct = (() => {
     const on = !!(SUPA_URL && SUPA_KEY) && typeof fetch === "function";
     const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    let sess = null, prof = null, matchId = null, oppUid = null, started = false, finished = false, signing = null;
+    let sess = null, prof = null, matchId = null, oppUid = null, started = false, finished = false, signing = null, botRun = null;
     const ACCT_KEY = BOTMODE ? "bs-acct-bot" : "bs-acct";
     try { sess = JSON.parse(localStorage.getItem(ACCT_KEY) || "null"); } catch (e) {}
     const save = () => { try { localStorage.setItem(ACCT_KEY, JSON.stringify(sess)); } catch (e) {} };
@@ -7635,9 +7753,15 @@
         })(t0);
       }, 500);
     }
+    function renderLevelDot() {
+      const t = document.querySelector('[data-go="levels"]'); if (!t || !prof) return;
+      const lv = lvInfo(prof.xp).lv, got = prof.claimed_levels || [];
+      let n = 0; for (let k = 2; k <= lv; k++) if (!got.includes(k)) n++;
+      t.classList.toggle("dot", n > 0);
+    }
     function gotProfile(p) {
       if (!p || typeof p !== "object") return;
-      prof = p; renderWallet();
+      prof = p; renderWallet(); renderLevelDot();
       if (p && p.equipped && typeof p.equipped === "object") setMyLook(p.equipped);   // the server knows what you wear
       if (typeof renderLookShop === "function") renderLookShop();
       if (typeof renderLobby === "function") renderLobby();
@@ -7646,6 +7770,42 @@
       : rpc("my_profile", { p_name: myName || null }).then(p => { gotProfile(p); return true; })
           .catch(e => { console.warn("account offline:", e.message); return false; });
     const uid = () => (prof && sess && UUID.test(sess.uid || "")) ? sess.uid : null;
+    // v118: XP for an online match, once the server has settled it
+    async function onlineXp() {
+      for (let i = 0; i < 6; i++) {
+        let r = null;
+        try { r = await rpc("match_xp", { p_match: matchId, p_hits: stats.me.hits | 0, p_sunk: stats.me.sunk | 0 }); } catch (e) { console.warn("match_xp:", e.message); }
+        if (r && r.status === "done") { showXp(r); return; }
+        await wait(2500);
+      }
+    }
+    // the XP block on the end screen: +XP, why, and the level bar filling up (LEVEL UP when it overflows)
+    function showXp(r) {
+      const box = document.getElementById("endXp"); if (!box || !r) return;
+      if (!(r.xp > 0)) {
+        if (r.too_short) { box.className = "endxp show"; box.innerHTML = `<div class="ex-small">No XP — games under 90 seconds don't count</div>`; }
+        return;
+      }
+      if (prof && typeof r.total_xp === "number") { prof.xp = r.total_xp; renderLevelDot(); if (typeof renderLobby === "function") renderLobby(); }
+      const before = lvInfo((r.total_xp | 0) - r.xp), after = lvInfo(r.total_xp | 0), up = after.lv > before.lv;
+      const tags = (r.first_win ? `<span class="ex-tag">⭐ First win of the day +50</span>` : "") + (r.boosted ? `<span class="ex-tag boost">⚡ XP Boost ×2</span>` : "");
+      box.className = "endxp show";
+      box.innerHTML = `<div class="ex-row"><span class="ex-lv">LV <b>${before.lv}</b></span><div class="ex-bar"><s style="width:${before.need ? before.into / before.need * 100 : 100}%"></s></div>` +
+                      `<span class="ex-big">+${r.xp} XP</span></div><div class="ex-tags">${tags}</div><div class="ex-up"></div>`;
+      Sound.play("upgrade");
+      const bar = box.querySelector(".ex-bar s"), lvEl = box.querySelector(".ex-lv b");
+      setTimeout(() => {
+        if (up) {
+          bar.style.width = "100%";
+          setTimeout(() => {
+            bar.style.transition = "none"; bar.style.width = "0%"; void bar.offsetWidth; bar.style.transition = "";
+            lvEl.textContent = after.lv; bar.style.width = (after.need ? after.into / after.need * 100 : 100) + "%";
+            box.querySelector(".ex-up").innerHTML = `<b>LEVEL UP!</b> Level ${after.lv} — collect your reward in <b>LEVELS</b>`;
+            box.classList.add("levelup"); Sound.play("reveal", 3); Sound.play("full");
+          }, 900);
+        } else bar.style.width = (after.need ? after.into / after.need * 100 : 100) + "%";
+      }, 500);
+    }
     function showReward(r) {
       const box = document.getElementById("endReward");
       box.className = "endreward show";
@@ -7688,7 +7848,18 @@
       setName(n) { if (on) rpc("my_profile", { p_name: n }).then(gotProfile).catch(() => {}); },
       online: () => !!prof,
       coins: () => prof ? prof.coins | 0 : 0,
-      owns: (slot, id) => !lookOf(slot, id).price || !!(prof && (prof.owned || []).includes(slot + "." + id)),
+      owns: (slot, id) => { const it = lookOf(slot, id); return it.lvl ? !!(prof && (prof.owned || []).includes(slot + "." + it.id)) : !it.price || !!(prof && (prof.owned || []).includes(slot + "." + id)); },
+      level: () => prof ? lvInfo(prof.xp).lv : 1,
+      xpNow: () => prof ? prof.xp | 0 : 0,
+      async claim(n) { gotProfile(await rpc("claim_level", { p_level: n })); },
+      async useBoost(kind) { gotProfile(await rpc("use_boost", { p_kind: kind })); },
+      showXp,
+      // bot games: the server notes the start, and pays half XP if the game lasted 90 s or more
+      botBegin() { botRun = on && prof && !BOTMODE ? rpc("bot_start", {}).catch(() => null) : null; },
+      async botEnd(win) {
+        const run = botRun; botRun = null; if (!run) return;
+        try { const tok = await run; if (!tok) return; showXp(await rpc("bot_finish", { p_token: tok, p_won: !!win, p_hits: stats.me.hits | 0, p_sunk: stats.me.sunk | 0 })); } catch (e) { console.warn("bot_finish:", e.message); }
+      },
       async buy(slot, id) { gotProfile(await rpc("buy_item", { p_item: slot + "." + id })); },
       mmSearch: ranked => rpc("mm_search", { p_name: myName || null, p_ranked: !!ranked, p_any: BOTMODE }),
       rank: () => prof ? prof.rank_points | 0 : 0,
@@ -7712,7 +7883,7 @@
           let r = null;
           try { r = await rpc("finish_match", { p_match: matchId, p_won: !!win, p_opp_left: !!oppLeft }); reached = true; }
           catch (e) { console.warn("finish_match:", e.message); }
-          if (r && r.status === "done") { showReward(r); return; }
+          if (r && r.status === "done") { showReward(r); onlineXp(); return; }
           if (r && r.status === "unknown") { box.className = "endreward"; return; }
           await wait(i < 6 ? 2000 : 5000);
         }
@@ -8266,7 +8437,8 @@
         try {
           await Acct.whenReady(6000);
           const r = await Acct.tutorialReward();
-          if (r && r.reward > 0) { rb.className = "endreward show"; rb.innerHTML = `<div class="er-big">🪙 +${r.reward} COINS</div><div class="er-small">You now have ${r.coins} coins</div>`; Sound.play("coin"); }
+          if (r && r.reward > 0) { rb.className = "endreward show"; rb.innerHTML = `<div class="er-big">🪙 +${r.reward} COINS</div><div class="er-small">You now have ${r.coins} coins</div>`; Sound.play("coin");
+            if (r.xp > 0) { const p = Acct.profile(); Acct.showXp({ xp: r.xp, total_xp: (p ? p.xp | 0 : 0) + r.xp }); } }
           else { rb.className = "endreward show"; rb.innerHTML = `<div class="er-small">Training complete! (The coin reward is paid once per account.)</div>`; }
         } catch (e) { rb.className = "endreward show"; rb.innerHTML = `<div class="er-small">Training complete! Couldn't reach the coin server — no coins this time.</div>`; }
       },
@@ -8288,10 +8460,10 @@
   function startTraining() { try { sessionStorage.setItem("bs-tutorial", "1"); } catch (e) {} reloadGame(); }
 
   // ---- VERSUS SCREEN: both player cards before an online match (tap to skip) ----
-  let oppStats = null, vsKind = "private", vsTimer = 0, vsThen = null;
+  let oppStats = null, oppLevel = null, vsKind = "private", vsTimer = 0, vsThen = null;
   function myStats() { const pr = Acct.profile && Acct.profile(); return pr ? [pr.wins | 0, pr.losses | 0, pr.ranked_wins | 0, pr.ranked_losses | 0] : null; }
   const cleanStats = st => Array.isArray(st) && st.length === 4 && st.every(n => Number.isInteger(n) && n >= 0 && n < 1e7) ? st : null;
-  function vsCard(name, look, rp, st) {
+  function vsCard(name, look, rp, st, lv) {
     const k = rp === null ? null : rankOf(rp);
     const rank = k
       ? `<div class="pc-emblem">${rankEmblem(rp)}</div><div class="pc-rname">${k.label.toUpperCase()}</div>` +
@@ -8302,7 +8474,7 @@
       : `<span><small>No online record yet</small></span>`;
     return `<div class="pcard vs-card" style="--rc:${k ? k.c : "#7f8a96"}"><div class="pc-glow"></div>` +
       `<div class="pc-tag ntag tag-${look.tag}"><span>${cleanName(name) || "Captain"}</span></div>` +
-      `<div class="pc-icon${k ? " rf" : ""}">${k ? RANK_ART.frame(k.t) : ""}${iconHTML(look.icon, "big")}</div><div class="pc-rank">${rank}</div><div class="pc-stats">${stats}</div></div>`;
+      `<div class="pc-icon${k ? " rf" : ""}">${k ? RANK_ART.frame(k.t) : ""}${iconHTML(look.icon, "big")}${lvChip(lv)}</div><div class="pc-rank">${rank}</div><div class="pc-stats">${stats}</div></div>`;
   }
   function showVersus(then) {                     // then: what runs once it closes (ship placement starts after, so it doesn't stutter the intro)
     if (mode !== "mp") { if (then) then(); return; }
@@ -8312,9 +8484,9 @@
     const kind = rankedGame ? ["RANKED MATCH", "ranked"] : vsKind === "quick" ? ["QUICK MATCH", "quick"] : ["PRIVATE GAME", "private"];
     const myPr = Acct.profile && Acct.profile();
     el.innerHTML = `<div class="vs-stage"><div class="vs-kind ${kind[1]}">${kind[0]}</div><div class="vs-row">` +
-      `<div class="vs-side me">${vsCard(myName, Look.me, myPr || !Acct.on ? Acct.rank() : null, myStats())}<div class="vs-who">YOU</div></div>` +
+      `<div class="vs-side me">${vsCard(myName, Look.me, myPr || !Acct.on ? Acct.rank() : null, myStats(), Acct.online() ? Acct.level() : null)}<div class="vs-who">YOU</div></div>` +
       `<div class="vs-mid"><b>VS</b></div>` +
-      `<div class="vs-side opp">${vsCard(oppName || "Opponent", Look.opp || cleanLook(null), oppRp, oppStats)}<div class="vs-who">OPPONENT</div></div>` +
+      `<div class="vs-side opp">${vsCard(oppName || "Opponent", Look.opp || cleanLook(null), oppRp, oppStats, oppLevel)}<div class="vs-who">OPPONENT</div></div>` +
       `</div><div class="vs-hint">${rankedGame ? "Win to earn SP · " : ""}Tap to continue</div></div>`;
     el.classList.add("show");
     const st = el.querySelector(".vs-stage");                                  // fit any screen, from phones to wide monitors
@@ -8335,7 +8507,7 @@
     card.style.setProperty("--rc", k.c);
     document.getElementById("pcTag").className = "pc-tag ntag tag-" + Look.me.tag;
     document.getElementById("pcName").textContent = myName || "Captain";
-    const pi = document.getElementById("pcIcon"); pi.innerHTML = RANK_ART.frame(k.t) + iconHTML(Look.me.icon, "big"); pi.classList.add("rf");
+    const pi = document.getElementById("pcIcon"); pi.innerHTML = RANK_ART.frame(k.t) + iconHTML(Look.me.icon, "big") + lvChip(Acct.online() ? Acct.level() : null); pi.classList.add("rf");
     document.getElementById("pcEmblem").innerHTML = rankEmblem(rp);
     document.getElementById("pcRName").textContent = k.label.toUpperCase();
     document.getElementById("pcBar").style.width = (k.cap ? Math.min(100, k.sp / k.cap * 100) : 100) + "%";
@@ -8457,7 +8629,7 @@
       try {
         await Net.open(room, false);
         mode = "mp";
-        Net.send({ t: "hello", n: PROTO, name: myName, uid: Acct.uid(), bot: BOTMODE, rp: Acct.rank(), st: myStats(), look: { board: Look.me.board, ship: Look.me.ship, icon: Look.me.icon, tag: Look.me.tag } });
+        Net.send({ t: "hello", n: PROTO, name: myName, uid: Acct.uid(), bot: BOTMODE, rp: Acct.rank(), st: myStats(), look: { board: Look.me.board, ship: Look.me.ship, icon: Look.me.icon, tag: Look.me.tag, frame: Look.me.frame }, lv: Acct.level() });
         for (let w = 0; w < 30 && QM.on; w++) {
           await wait(500);
           if (!document.body.classList.contains("in-menu")) { QM.on = false; clearInterval(QM.clock); return true; }
@@ -8528,7 +8700,7 @@
       await Acct.whenReady();
       await Net.open(code, false);
       mode = "mp";
-      Net.send({ t: "hello", n: PROTO, name: myName, uid: Acct.uid(), bot: BOTMODE, rp: Acct.rank(), st: myStats(), look: { board: Look.me.board, ship: Look.me.ship, icon: Look.me.icon, tag: Look.me.tag } });
+      Net.send({ t: "hello", n: PROTO, name: myName, uid: Acct.uid(), bot: BOTMODE, rp: Acct.rank(), st: myStats(), look: { board: Look.me.board, ship: Look.me.ship, icon: Look.me.icon, tag: Look.me.tag, frame: Look.me.frame }, lv: Acct.level() });
       st.innerHTML = '<span class="dots">Waiting for the host</span>';
     } catch (e) {
       st.textContent = netError(e, true);
@@ -8567,8 +8739,7 @@
       const owned = Acct.owns(lookTab, it.id), worn = Look.me[lookTab] === it.id;
       const key = lookTab + "." + it.id, poor = !owned && Acct.coins() < it.price;
       let btn;
-      if (worn) btn = `<button class="lk-btn worn" disabled>✓ EQUIPPED</button>`;
-      else if (owned) btn = `<button class="lk-btn equip" data-act="equip" data-id="${it.id}"${online || !it.price ? "" : " disabled"}>EQUIP</button>`;
+      if (owned) btn = `<button class="lk-btn worn" disabled>✓ OWNED</button>`;          // v118: putting things on happens in INVENTORY
       else if (lookConfirm === key) btn = `<button class="lk-btn confirm" data-act="buy" data-id="${it.id}">CONFIRM 🪙 ${it.price}</button>`;
       else btn = `<button class="lk-btn buy${poor ? " poor" : ""}" data-act="ask" data-id="${it.id}"${online ? "" : " disabled"}>🪙 ${it.price}</button>`;
       return `<div class="lk-item${worn ? " worn" : ""}${owned ? " owned" : ""}">${lookPreview(lookTab, it)}<div class="lk-name">${it.name}</div>${btn}</div>`;
@@ -8597,8 +8768,7 @@
       if (b.dataset.act === "buy") {
         await Acct.buy(lookTab, id);
         lookConfirm = null; Sound.play("coin");
-        await Acct.equip(lookTab, id);                 // put it on straight away
-        st.textContent = `${it.name} bought and equipped!`;
+        st.textContent = `${it.name} bought! Put it on in INVENTORY.`;
       } else {
         await Acct.equip(lookTab, id); Sound.play("select");
       }
@@ -8607,6 +8777,92 @@
       Sound.play("deny");
     }
     lookBusy = false; renderLookShop();
+  };
+
+  // ---- v118: INVENTORY — everything you own: put it on here (the SHOP only sells). Boost cards are used here too ----
+  let invTab = "icon", invBusy = false;
+  const framePrev = id => `<div class="lk-frameprev"><div class="fp-board"></div>${id === "none" ? "" : `<i style="border-image-source:url(${ART}frames/frame_${id}.svg)"></i>`}</div>`;
+  const BOOSTS = { xp:   { name: "XP BOOST",   ic: "✨", desc: "Double XP for your next 3 matches",         have: "boost_xp",   left: "boost_xp_left" },
+                   coin: { name: "COIN BOOST", ic: "🪙", desc: "Double coins for your next 3 online matches", have: "boost_coin", left: "boost_coin_left" } };
+  const boostCard = (k, small) => `<div class="bst-card ${k}${small ? " mini" : ""}"><span class="bst-ic">${BOOSTS[k].ic}</span><b>${BOOSTS[k].name}</b><small>×2 · 3 MATCHES</small></div>`;
+  function renderInventory() {
+    const grid = document.getElementById("invGrid"); if (!grid) return;
+    document.querySelectorAll("#invTabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === invTab));
+    const pr = Acct.profile(), online = Acct.online(), st = document.getElementById("invStatus");
+    if (invTab === "boost") {
+      grid.innerHTML = Object.keys(BOOSTS).map(k => {
+        const B = BOOSTS[k], n = pr ? pr[B.have] | 0 : 0, l = pr ? pr[B.left] | 0 : 0;
+        return `<div class="lk-item boost-item">${boostCard(k)}<div class="lk-name">${B.desc}</div>` +
+               `<div class="bst-own">You have <b>${n}</b></div>${l ? `<div class="bst-on">⚡ Active — ${l} match${l > 1 ? "es" : ""} left</div>` : ""}` +
+               `<button class="lk-btn equip" data-act="use" data-id="${k}"${n > 0 && online ? "" : " disabled"}>${n > 0 ? "USE" : "NONE YET"}</button></div>`;
+      }).join("");
+      if (!st.dataset.keep) st.textContent = "Boost cards come from LEVELS rewards";
+      return;
+    }
+    const items = LOOKS[invTab].filter(it => Acct.owns(invTab, it.id));
+    grid.innerHTML = items.map(it => {
+      const worn = Look.me[invTab] === it.id;
+      const btn = worn ? `<button class="lk-btn worn" disabled>✓ EQUIPPED</button>`
+                       : `<button class="lk-btn equip" data-act="equip" data-id="${it.id}"${online ? "" : " disabled"}>EQUIP</button>`;
+      return `<div class="lk-item owned${worn ? " worn" : ""}">${invTab === "frame" ? framePrev(it.id) : lookPreview(invTab, it)}<div class="lk-name">${it.name}</div>${btn}</div>`;
+    }).join("");
+    if (!st.dataset.keep) st.textContent = invTab === "frame" ? "A new board frame unlocks every 5 levels — see LEVELS" : online ? "" : Acct.on ? "Connecting…" : "Changing your look needs an internet connection";
+  }
+  document.querySelector('[data-go="inventory"]').onclick = () => { showMenu("menuInventory"); renderInventory(); };
+  document.getElementById("invTabs").onclick = e => {
+    const b = e.target.closest("button[data-tab]"); if (!b) return;
+    invTab = b.dataset.tab; delete document.getElementById("invStatus").dataset.keep; Sound.play("select"); renderInventory();
+  };
+  document.getElementById("invGrid").onclick = async e => {
+    const b = e.target.closest("button[data-act]"); if (!b || invBusy) return;
+    const st = document.getElementById("invStatus"), id = b.dataset.id;
+    invBusy = true; b.disabled = true; b.innerHTML = '<span class="dots">…</span>';
+    try {
+      if (b.dataset.act === "use") { await Acct.useBoost(id); Sound.play("upgrade"); st.textContent = `${BOOSTS[id].name} on — your next 3 matches are boosted!`; }
+      else { await Acct.equip(invTab, id); Sound.play("select"); st.textContent = ""; }
+      st.dataset.keep = st.textContent ? "1" : "";
+    } catch (err) { st.textContent = "Couldn't reach the server — try again"; st.dataset.keep = "1"; Sound.play("deny"); }
+    invBusy = false; renderInventory();
+  };
+
+  // ---- v118: LEVELS — XP bar and the reward track; rewards are collected with CLAIM ----
+  let lvBusy = false;
+  function rewardHTML(rw) {
+    if (rw.item) { const id = rw.item.split(".")[1]; return `${framePrev(id)}<div class="lv-rw">${lookOf("frame", id).name}<small>board frame + 🪙 ${rw.coins}</small></div>`; }
+    if (rw.boost_xp) return `${boostCard("xp", true)}<div class="lv-rw">XP Boost<small>double XP · 3 matches</small></div>`;
+    if (rw.boost_coin) return `${boostCard("coin", true)}<div class="lv-rw">Coin Boost<small>double coins · 3 matches</small></div>`;
+    return `<div class="lv-coin">🪙</div><div class="lv-rw">${rw.coins} coins</div>`;
+  }
+  function renderLevels(scroll) {
+    const pr = Acct.profile(), L = lvInfo(pr ? pr.xp | 0 : 0), got = pr ? pr.claimed_levels || [] : [], online = Acct.online();
+    document.getElementById("lvHead").innerHTML =
+      `<div class="lv-big"><small>LEVEL</small><b>${L.lv}</b></div>` +
+      `<div class="lv-prog"><div class="lv-bar"><s style="width:${L.need ? L.into / L.need * 100 : 100}%"></s></div>` +
+      `<small>${!online ? (Acct.on ? "Connecting…" : "Levels need an internet connection") : L.need ? `<b>${L.into} / ${L.need} XP</b> to level ${L.lv + 1}` : "<b>MAX LEVEL</b> — more levels coming"}</small>` +
+      `<div class="lv-how">XP: hit +2 · ship sunk +10 · win +50 · loss +20 · first win of the day +50 · bot games give half</div></div>`;
+    let html = "";
+    for (let n = 2; n <= LV_MAX; n++) {
+      const state = got.includes(n) ? "claimed" : n <= L.lv ? "ready" : "locked";
+      const btn = state === "claimed" ? `<button class="lk-btn worn" disabled>✓ CLAIMED</button>`
+                : state === "ready" ? `<button class="lk-btn confirm" data-lv="${n}"${online ? "" : " disabled"}>CLAIM</button>`
+                : `<button class="lk-btn" disabled>🔒 LEVEL ${n}</button>`;
+      html += `<div class="lv-tile ${state}${n % 5 === 0 ? " big" : ""}" data-n="${n}"><div class="lv-n">LV ${n}</div>${rewardHTML(lvReward(n))}${btn}</div>`;
+    }
+    const track = document.getElementById("lvTrack");
+    track.innerHTML = html;
+    if (scroll) { const t = track.querySelector(".lv-tile.ready") || track.querySelector(".lv-tile.locked"); if (t) track.scrollTop = Math.max(0, t.offsetTop - track.offsetTop - 8); }
+  }
+  document.querySelector('[data-go="levels"]').onclick = () => { showMenu("menuLevels"); document.getElementById("lvStatus").textContent = ""; renderLevels(true); };
+  document.getElementById("lvTrack").onclick = async e => {
+    const b = e.target.closest("button[data-lv]"); if (!b || lvBusy) return;
+    const n = +b.dataset.lv, rw = lvReward(n), st = document.getElementById("lvStatus");
+    lvBusy = true; b.disabled = true; b.innerHTML = '<span class="dots">…</span>';
+    try {
+      await Acct.claim(n); Sound.play("coin"); Sound.play("reveal", rw.item ? 3 : 1);
+      st.textContent = rw.item ? `New board frame: ${lookOf("frame", rw.item.split(".")[1]).name}! Put it on in INVENTORY → FRAMES.`
+                     : rw.boost_xp || rw.boost_coin ? `Boost card added — use it in INVENTORY → BOOSTS.` : `+${rw.coins} coins!`;
+    } catch (err) { st.textContent = "Couldn't reach the server — try again"; Sound.play("deny"); }
+    lvBusy = false; renderLevels();
   };
 
   document.getElementById("setName").onclick = () => editName(() => showMenu("menuSettings"));
