@@ -2771,16 +2771,20 @@
   .zone.framed::after { margin-bottom: calc(40px + 4.6%) !important; }
   body:not(.touch) #home .lb-tab { padding: 0 10px 0 13px !important; font-size: .8rem !important; letter-spacing: 2px !important; }
   body:not(.touch) #home .lb-tab:hover { letter-spacing: 2px !important; }
-  @media (max-width: 1400px) {
-    body:not(.touch) #home .lb-tab { padding: 0 8px 0 11px !important; font-size: .74rem !important; letter-spacing: 1.5px !important; }
-    body:not(.touch) #home .lb-tab:hover { letter-spacing: 1.5px !important; }
+  @media (max-width: 1560px) {
+    body:not(.touch) #home .lb-tab { padding: 0 6px 0 9px !important; font-size: .7rem !important; letter-spacing: 1px !important; }
+    body:not(.touch) #home .lb-tab:hover { letter-spacing: 1px !important; }
+  }
+  @media (max-width: 1360px) {
+    body:not(.touch) #home .lb-play { padding-left: 26px !important; padding-right: 26px !important; }
+    body:not(.touch) #home .lb-logo > span { letter-spacing: 1.5px !important; }
     body:not(.touch) #home .lb-right { gap: 8px; }
   }
   .lv-chip { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); z-index: 3; font: 800 .72rem "Segoe UI", sans-serif; font-style: normal; letter-spacing: 1px; white-space: nowrap;
     padding: 2px 9px; border-radius: 10px; color: #3a2400; background: linear-gradient(180deg, #ffe07a, #f2b736); border: 2px solid #0d1b2e; box-shadow: 0 2px 0 #0d1b2e; }
   .lb-tab.dot { position: relative; }
   #home .lb-tab.dot::before { content: ""; position: absolute; top: 9px; right: 8px; width: 9px; height: 9px; border-radius: 50%; background: #ff4d5a; border: 2px solid #0d1b2e; animation: tutHint 1.2s infinite; z-index: 2; }
-  #menuInventory, #menuLevels { width: 680px !important; }
+  #menuInventory, #menuLevels, #menuMissions { width: 680px !important; }
   #invTabs button { font-size: .72rem; letter-spacing: .5px; }
   .lk-frameprev { position: relative; width: 82px; height: 74px; display: grid; place-items: center; }
   .lk-frameprev .fp-board { width: 52px; height: 46px; border-radius: 5px; background: url(assets/boards/classic.webp) center / cover; box-shadow: inset 0 0 0 2px #0d1b2e; }
@@ -2821,6 +2825,28 @@
   .ex-big { font: 400 1.15rem "Black Ops One", "Segoe UI", sans-serif; color: #d6b8ff; text-shadow: 0 0 12px #9b5cff; white-space: nowrap; }
   .ex-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; } .ex-tags:empty { display: none; }
   .ex-tag { font: 700 .7rem "Segoe UI", sans-serif; padding: 2px 8px; border-radius: 8px; background: #3a2a00; color: #ffe45c; } .ex-tag.boost { background: #2a1458; color: #d6b8ff; }
+  .ex-tag.ms { background: #0b3a24; color: #7dffb0; }
+  /* v120: daily missions */
+  .ms-reset { text-align: center; font: 600 .8rem "Segoe UI", sans-serif; color: #9fc6e8; margin: -4px 0 12px; letter-spacing: .3px; }
+  .ms-reset b { color: #ffe45c; }
+  .ms-list { display: flex; flex-direction: column; gap: 10px; }
+  .ms-card { display: grid; grid-template-columns: 62px 1fr auto; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 12px;
+    background: linear-gradient(180deg, #0c3154cc, #08223dcc); border: 1px solid #7fd8ff33; box-shadow: inset 0 1px 0 #ffffff10; }
+  .ms-card.ready { border-color: #ffe45c; box-shadow: 0 0 16px #ffe45c55, inset 0 1px 0 #ffffff18; background: linear-gradient(180deg, #3a2a00cc, #0a2a48cc); }
+  .ms-card.claimed { opacity: .55; }
+  .ms-ic { width: 58px; height: 58px; background: center / contain no-repeat; filter: drop-shadow(0 3px 5px #000a); }
+  .ms-card.claimed .ms-ic { filter: grayscale(.6) drop-shadow(0 3px 5px #000a); }
+  .ms-mid { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .ms-name { font: 400 1.05rem/1.1 "Black Ops One", "Segoe UI", sans-serif; letter-spacing: 1px; color: #fff; text-shadow: 0 2px 3px #000a; }
+  .ms-bar { height: 14px; border-radius: 8px; background: url(assets/ui/common__progress_track.webp) 0 0 / 100% 100% no-repeat; overflow: hidden; }
+  .ms-bar s { display: block; height: 100%; min-width: 0; border-style: solid; border-width: 0; border-color: transparent;
+    border-image: url(assets/ui/common__progress_fill_gold.webp) 0 12 fill / 0 6px stretch; transition: width .9s cubic-bezier(.3, .8, .3, 1); }
+  .ms-rw { display: flex; gap: 8px; font: 700 .75rem "Segoe UI", sans-serif; color: #ffe45c; }
+  .ms-rw span { padding: 2px 8px; border-radius: 8px; background: #3a2a00; }
+  .ms-rw .xp { background: #2a1458; color: #d6b8ff; }
+  .ms-count { min-width: 92px; text-align: center; font: 400 1.15rem "Black Ops One", "Segoe UI", sans-serif; color: #ffe45c; letter-spacing: 1px; }
+  .ms-card .lk-btn { min-width: 92px; }
+  .ms-empty { text-align: center; padding: 30px 0; color: #9fc6e8; font: 600 .9rem "Segoe UI", sans-serif; }
   .ex-up { margin-top: 6px; font: 600 .82rem "Segoe UI", sans-serif; color: #fff; text-align: center; } .ex-up:empty { display: none; } .ex-up b { color: #ffe45c; }
   .ex-small { font: 600 .8rem "Segoe UI", sans-serif; color: #9fc4e2; text-align: center; }
   /* v114: Basic Training (Admiral Laris) */
@@ -3078,7 +3104,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 119</div>
+  <div class="buildtag">build 120</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -3270,6 +3296,7 @@
         <button class="lb-tab" data-go="shop" data-view="menuShop">SHOP</button>
         <button class="lb-tab" data-go="inventory" data-view="menuInventory">INVENTORY</button>
         <button class="lb-tab" data-go="levels" data-view="menuLevels">LEVELS</button>
+        <button class="lb-tab" data-go="missions" data-view="menuMissions">MISSIONS</button>
         <button class="lb-tab" data-go="ranks" data-view="menuRanks">RANKS</button>
       </nav>
       <div class="lb-right">
@@ -3338,6 +3365,14 @@
         </div>
         <div class="lk-grid" id="invGrid"></div>
         <div class="m-status" id="invStatus"></div>
+        <button class="mbtn small" data-back="1">BACK</button>
+      </div>
+
+      <div class="menu" id="menuMissions">
+        <div class="m-title">DAILY MISSIONS</div>
+        <div class="ms-reset" id="msReset"></div>
+        <div class="ms-list" id="msList"></div>
+        <div class="m-status" id="msStatus"></div>
         <button class="mbtn small" data-back="1">BACK</button>
       </div>
 
@@ -6822,6 +6857,21 @@
     if (n % 5 === 4) return { boost_coin: 1 };
     return { coins: 50 + n * 5 };
   }
+  // v120: daily mission types (the server has the same list: bs_mission_pool)
+  const MISSIONS = { play: { goal: 3, icon: "icons/anchor.webp" }, win: { goal: 2, icon: "icons/crown.webp" }, sink: { goal: 15, icon: "marks/sunk.webp" },
+                     hits: { goal: 60, icon: "marks/hit.webp" }, online: { goal: 1, icon: "icons/compass.webp" }, online_win: { goal: 1, icon: "icons/trident.webp" } };
+  function missionTitle(m) {
+    const g = m.goal | 0;
+    switch (m.k) {
+      case "play": return `Play ${g} matches`;
+      case "win": return `Win ${g} matches`;
+      case "sink": return `Sink ${g} ships`;
+      case "hits": return `Land ${g} hits`;
+      case "online": return "Play an online match";
+      case "online_win": return "Win an online match";
+    }
+    return "Mission";
+  }
   const cleanLv = v => Number.isInteger(v) && v >= 1 && v <= LV_MAX ? v : null;
   const lvChip = lv => lv ? `<i class="lv-chip">LV ${lv}</i>` : "";
   const iconHTML = (id, cls = "") => { const t = lookOf("icon", id); return `<span class="picon art ${cls}"><img class="pimg" src="${ART}icons/${t.id}.webp" alt="" draggable="false"></span>`; };
@@ -7747,6 +7797,7 @@
     const on = !!(SUPA_URL && SUPA_KEY) && typeof fetch === "function";
     const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     let sess = null, prof = null, matchId = null, oppUid = null, started = false, finished = false, signing = null, botRun = null;
+    let msState = null;                           // v120: today's daily missions { list, resetAt }
     const ACCT_KEY = BOTMODE ? "bs-acct-bot" : "bs-acct";
     try { sess = JSON.parse(localStorage.getItem(ACCT_KEY) || "null"); } catch (e) {}
     const save = () => { try { localStorage.setItem(ACCT_KEY, JSON.stringify(sess)); } catch (e) {} };
@@ -7828,6 +7879,20 @@
       : rpc("my_profile", { p_name: myName || null }).then(p => { gotProfile(p); return true; })
           .catch(e => { console.warn("account offline:", e.message); return false; });
     const uid = () => (prof && sess && UUID.test(sess.uid || "")) ? sess.uid : null;
+    // v120: daily missions
+    function gotMissions(r) {
+      if (!r || !Array.isArray(r.missions)) return;
+      msState = { list: r.missions, resetAt: Date.now() + (r.reset_in | 0) * 1000 };
+      if (r.profile) gotProfile(r.profile);
+      renderMissionDot();
+      if (typeof renderMissions === "function" && home.dataset.view === "menuMissions") renderMissions();
+    }
+    function renderMissionDot() {
+      const t = document.querySelector('[data-go="missions"]'); if (!t) return;
+      t.classList.toggle("dot", !!msState && msState.list.some(m => !m.claimed && m.n >= m.goal));
+    }
+    const refreshMissions = () => on && prof ? rpc("my_missions", {}).then(gotMissions).catch(e => console.warn("missions:", e.message)) : Promise.resolve();
+    ready.then(ok => ok && refreshMissions());
     // v118: XP for an online match, once the server has settled it
     async function onlineXp() {
       for (let i = 0; i < 6; i++) {
@@ -7846,7 +7911,10 @@
       }
       if (prof && typeof r.total_xp === "number") { prof.xp = r.total_xp; renderLevelDot(); if (typeof renderLobby === "function") renderLobby(); }
       const before = lvInfo((r.total_xp | 0) - r.xp), after = lvInfo(r.total_xp | 0), up = after.lv > before.lv;
-      const tags = (r.first_win ? `<span class="ex-tag">⭐ First win of the day +50</span>` : "") + (r.boosted ? `<span class="ex-tag boost">⚡ XP Boost ×2</span>` : "");
+      const done = Array.isArray(r.missions_done) ? r.missions_done : [];
+      const tags = (r.first_win ? `<span class="ex-tag">⭐ First win of the day +50</span>` : "") + (r.boosted ? `<span class="ex-tag boost">⚡ XP Boost ×2</span>` : "") +
+                   done.map(k => `<span class="ex-tag ms">✓ Mission done: ${missionTitle({ k, goal: (MISSIONS[k] || {}).goal })}</span>`).join("");
+      refreshMissions();
       box.className = "endxp show";
       box.innerHTML = `<div class="ex-row"><span class="ex-lv">LV <b>${before.lv}</b></span><div class="ex-bar"><s style="width:${before.need ? before.into / before.need * 100 : 100}%"></s></div>` +
                       `<span class="ex-big">+${r.xp} XP</span></div><div class="ex-tags">${tags}</div><div class="ex-up"></div>`;
@@ -7910,6 +7978,9 @@
       level: () => prof ? lvInfo(prof.xp).lv : 1,
       xpNow: () => prof ? prof.xp | 0 : 0,
       async claim(n) { gotProfile(await rpc("claim_level", { p_level: n })); },
+      missions: () => msState,
+      refreshMissions,
+      async claimMission(k) { gotMissions(await rpc("claim_mission", { p_kind: k })); },
       async useBoost(kind) { gotProfile(await rpc("use_boost", { p_kind: kind })); },
       showXp,
       // bot games: the server notes the start, and pays half XP if the game lasted 90 s or more
@@ -7990,8 +8061,8 @@
       match(result) {                                 // once per game: win / loss / left
         if (!live || m.done || !m.t0) return;
         m.done = true;
-        const kind = mode !== "mp" ? "bot" : rankedGame ? "ranked" : m.kind === "normal" ? "normal" : "private";
-        const p = { build: BUILD, platform: PLATFORM, kind, difficulty: mode === "mp" ? null : botLevel, result,
+        const kind = TUT ? "tutorial" : mode !== "mp" ? "bot" : rankedGame ? "ranked" : m.kind === "normal" ? "normal" : "private";
+        const p = { build: BUILD, platform: PLATFORM, kind, difficulty: mode === "mp" || TUT ? null : botLevel, result,
           turns: sides.me.turns || 0, seconds: Math.round((performance.now() - m.t0) / 1000),
           my_sunk: stats.me.sunk, foe_sunk: stats.bot.sunk, my_fired: stats.me.fired, my_hits: stats.me.hits,
           cards_played: m.played, foe_cards: m.foe, cards_bought: m.bought, packs_bought: m.packs, bombardments: m.bomb };
@@ -8910,6 +8981,48 @@
     track.innerHTML = html;
     if (scroll) { const t = track.querySelector(".lv-tile.ready") || track.querySelector(".lv-tile.locked"); if (t) track.scrollTop = Math.max(0, t.offsetTop - track.offsetTop - 8); }
   }
+  // ---- v120: DAILY MISSIONS tab ----
+  function renderMissions() {
+    const ms = Acct.missions(), list = document.getElementById("msList"), reset = document.getElementById("msReset");
+    if (!ms) {
+      reset.textContent = "";
+      list.innerHTML = `<div class="ms-empty">${Acct.on ? "Connecting…" : "Missions need an internet connection"}</div>`;
+      return;
+    }
+    const left = Math.max(0, ms.resetAt - Date.now()), h = Math.floor(left / 3600e3), mnt = Math.max(1, Math.ceil(left % 3600e3 / 60e3));
+    reset.innerHTML = `New missions in <b>${h ? h + "h " : ""}${mnt}m</b> · only games of 90 seconds or longer count`;
+    list.innerHTML = ms.list.map(m => {
+      const meta = MISSIONS[m.k] || { icon: "icons/anchor.webp" }, done = m.n >= m.goal;
+      const state = m.claimed ? "claimed" : done ? "ready" : "open";
+      const btn = m.claimed ? `<button class="lk-btn worn" disabled>✓ CLAIMED</button>`
+                : done ? `<button class="lk-btn confirm" data-mk="${m.k}">CLAIM</button>`
+                : `<span class="ms-count">${m.n} / ${m.goal}</span>`;
+      return `<div class="ms-card ${state}"><i class="ms-ic" style="background-image:url(assets/${meta.icon})"></i>` +
+        `<div class="ms-mid"><div class="ms-name">${missionTitle(m)}</div>` +
+        `<div class="ms-bar"><s style="width:${Math.min(100, m.n / m.goal * 100)}%"></s></div>` +
+        `<div class="ms-rw"><span>🪙 ${m.coins}</span><span class="xp">+${m.xp} XP</span></div></div>${btn}</div>`;
+    }).join("");
+  }
+  let msBusy = false, msTimer = 0;
+  document.querySelector('[data-go="missions"]').onclick = () => {
+    showMenu("menuMissions"); document.getElementById("msStatus").textContent = "";
+    renderMissions(); Acct.refreshMissions();
+    clearInterval(msTimer);
+    msTimer = setInterval(() => {
+      if (home.dataset.view !== "menuMissions") { clearInterval(msTimer); return; }
+      const ms = Acct.missions(); if (ms && Date.now() >= ms.resetAt) Acct.refreshMissions();
+      renderMissions();
+    }, 20000);
+  };
+  document.getElementById("msList").onclick = async e => {
+    const b = e.target.closest("button[data-mk]"); if (!b || msBusy) return;
+    const k = b.dataset.mk, m = (Acct.missions() || { list: [] }).list.find(x => x.k === k), st = document.getElementById("msStatus");
+    msBusy = true; b.disabled = true; b.innerHTML = '<span class="dots">…</span>';
+    try { await Acct.claimMission(k); Sound.play("coin"); Sound.play("reveal", 1); st.textContent = m ? `+${m.coins} coins and +${m.xp} XP!` : ""; }
+    catch (err) { st.textContent = "Couldn't reach the server — try again"; Sound.play("deny"); }
+    msBusy = false; renderMissions();
+  };
+
   document.querySelector('[data-go="levels"]').onclick = () => { showMenu("menuLevels"); document.getElementById("lvStatus").textContent = ""; renderLevels(true); };
   document.getElementById("lvTrack").onclick = async e => {
     const b = e.target.closest("button[data-lv]"); if (!b || lvBusy) return;

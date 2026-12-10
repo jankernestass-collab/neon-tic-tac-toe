@@ -999,3 +999,143 @@ grant execute on function public.bot_start()                         to authenti
 grant execute on function public.bot_finish(uuid, boolean, integer, integer) to authenticated;
 grant execute on function public.claim_level(integer)                to authenticated;
 grant execute on function public.use_boost(text)                     to authenticated;
+
+-- =====================================================================
+--  BATTLESHIPS — daily missions (step 8). Safe to run again.
+--  Every day each player gets 3 missions. They move forward only on matches that pay XP
+--  (90 seconds or longer), so they are checked here like XP. A finished mission is claimed for coins + XP.
+-- =====================================================================
+alter table public.profiles add column if not exists missions     jsonb not null default '[]';
+alter table public.profiles add column if not exists missions_day date;
+
+-- the mission types (the game shows the same names)
+create or replace function public.bs_mission_pool() returns jsonb language sql immutable as $$
+  select '[
+    {"k": "play",       "goal": 3,  "coins": 40, "xp": 60},
+    {"k": "win",        "goal": 2,  "coins": 60, "xp": 80},
+    {"k": "sink",       "goal": 15, "coins": 50, "xp": 70},
+    {"k": "hits",       "goal": 60, "coins": 50, "xp": 70},
+    {"k": "online",     "goal": 1,  "coins": 50, "xp": 60},
+    {"k": "online_win", "goal": 1,  "coins": 80, "xp": 100}
+  ]'::jsonb
+$$;
+
+-- today's 3 missions for a player (picked new each day, different for every player)
+create or replace function public.bs_missions_today(p uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare r profiles; picks jsonb;
+begin
+  select * into r from profiles where id = p for update;
+  if not found then return '[]'::jsonb; end if;
+  if r.missions_day = current_date then return r.missions; end if;
+  select coalesce(jsonb_agg(m || '{"n": 0, "claimed": false}'::jsonb order by ord), '[]'::jsonb) into picks
+  from (select m, md5(p::text || current_date::text || (m->>'k')) as ord
+        from jsonb_array_elements(bs_mission_pool()) m order by ord limit 3) s;
+  update profiles set missions = picks, missions_day = current_date where id = p;
+  return picks;
+end $$;
+
+-- one finished match moves the missions forward; returns the kinds finished by this match
+create or replace function public.bs_mission_progress(p uuid, won boolean, hits integer, sunk integer, online boolean) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare ms jsonb := bs_missions_today(p); outm jsonb := '[]'::jsonb; done jsonb := '[]'::jsonb; m jsonb; add int; n0 int; g int;
+begin
+  for m in select * from jsonb_array_elements(ms) loop
+    add := case m->>'k'
+      when 'play' then 1 when 'win' then won::int when 'sink' then sunk when 'hits' then hits
+      when 'online' then online::int when 'online_win' then (online and won)::int else 0 end;
+    n0 := (m->>'n')::int; g := (m->>'goal')::int;
+    if n0 < g and n0 + add >= g then done := done || jsonb_build_array(m->>'k'); end if;
+    outm := outm || jsonb_build_array(m || jsonb_build_object('n', least(g, n0 + add)));
+  end loop;
+  update profiles set missions = outm where id = p;
+  return done;
+end $$;
+
+-- XP for one finished match (as in step 7) — now also moves the daily missions
+create or replace function public.bs_give_xp(p uuid, won boolean, hits integer, sunk integer, half boolean)
+returns json language plpgsql security definer set search_path = public as $$
+declare
+  h int := least(greatest(coalesce(hits, 0), 0), 60); s int := least(greatest(coalesce(sunk, 0), 0), 21);
+  base int := h * 2 + s * 10 + case when won then 50 else 20 end;
+  bonus int := 0; boosted boolean := false; total int; r profiles; done jsonb;
+begin
+  select * into r from profiles where id = p for update;
+  if not found then return json_build_object('xp', 0); end if;
+  if won and (r.last_win_day is null or r.last_win_day < current_date) then bonus := 50; end if;
+  total := base + bonus;
+  if half then total := ceil(total / 2.0); end if;
+  if r.boost_xp_left > 0 then total := total * 2; boosted := true; end if;
+  update profiles set xp = xp + total,
+    boost_xp_left = boost_xp_left - case when boosted then 1 else 0 end,
+    last_win_day = case when won then current_date else last_win_day end
+  where id = p;
+  done := bs_mission_progress(p, coalesce(won, false), h, s, not half);
+  return json_build_object('xp', total, 'first_win', bonus > 0, 'boosted', boosted, 'missions_done', done,
+                           'total_xp', r.xp + total, 'level_before', bs_level(r.xp), 'level', bs_level(r.xp + total));
+end $$;
+
+-- the missions screen: today's missions, seconds until new ones, and the profile
+create or replace function public.my_missions()
+returns json language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); ms jsonb;
+begin
+  if me is null then raise exception 'not signed in'; end if;
+  insert into profiles (id) values (me) on conflict (id) do nothing;
+  ms := bs_missions_today(me);
+  return json_build_object('missions', ms,
+    'reset_in', greatest(1, extract(epoch from (date_trunc('day', now()) + interval '1 day' - now()))::int),
+    'profile', bs_profile_json(me));
+end $$;
+
+-- collect a finished mission
+create or replace function public.claim_mission(p_kind text)
+returns json language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); ms jsonb; outm jsonb := '[]'::jsonb; m jsonb; c int := 0; x int := 0;
+begin
+  if me is null then raise exception 'not signed in'; end if;
+  ms := bs_missions_today(me);
+  for m in select * from jsonb_array_elements(ms) loop
+    if m->>'k' = p_kind and not (m->>'claimed')::boolean and (m->>'n')::int >= (m->>'goal')::int then
+      c := (m->>'coins')::int; x := (m->>'xp')::int; m := m || '{"claimed": true}'::jsonb;
+    end if;
+    outm := outm || jsonb_build_array(m);
+  end loop;
+  if c = 0 and x = 0 then raise exception 'mission not finished'; end if;
+  update profiles set missions = outm, coins = coins + c, xp = xp + x where id = me;
+  return my_missions();
+end $$;
+
+-- beta stats: the tutorial is logged as "tutorial", not as a bot game
+create or replace function public.record_match(p jsonb)
+returns void language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid();
+begin
+  if me is null or jsonb_typeof(p) <> 'object' then return; end if;
+  if (select count(*) from bs_match_stats where player = me and created_at > now() - interval '10 minutes') >= 12 then return; end if;
+  insert into bs_match_stats (player, build, platform, kind, difficulty, result, turns, seconds, my_sunk, foe_sunk, my_fired, my_hits,
+                              cards_played, foe_cards, cards_bought, packs_bought, bombardments)
+  values (me, left(p->>'build', 20), left(p->>'platform', 60),
+    case when p->>'kind' in ('bot', 'private', 'normal', 'ranked', 'tutorial') then p->>'kind' end,
+    case when p->>'difficulty' in ('easy', 'medium', 'hard') then p->>'difficulty' end,
+    case when p->>'result' in ('win', 'loss', 'left') then p->>'result' end,
+    least(greatest(coalesce((p->>'turns')::numeric, 0), 0), 10000)::int,
+    least(greatest(coalesce((p->>'seconds')::numeric, 0), 0), 86400)::int,
+    least(greatest(coalesce((p->>'my_sunk')::numeric, 0), 0), 100)::int,
+    least(greatest(coalesce((p->>'foe_sunk')::numeric, 0), 0), 100)::int,
+    least(greatest(coalesce((p->>'my_fired')::numeric, 0), 0), 100000)::int,
+    least(greatest(coalesce((p->>'my_hits')::numeric, 0), 0), 100000)::int,
+    bs_count_map(p->'cards_played'), bs_count_map(p->'foe_cards'), bs_count_map(p->'cards_bought'), bs_count_map(p->'packs_bought'),
+    least(greatest(coalesce((p->>'bombardments')::numeric, 0), 0), 1000)::int);
+exception when others then return;          -- a broken stats row must never bother the player
+end $$;
+
+revoke all on function public.bs_missions_today(uuid) from public, anon, authenticated;
+revoke all on function public.bs_mission_progress(uuid, boolean, integer, integer, boolean) from public, anon, authenticated;
+revoke all on function public.bs_give_xp(uuid, boolean, integer, integer, boolean) from public, anon, authenticated;
+revoke all on function public.my_missions()        from public, anon;
+revoke all on function public.claim_mission(text)  from public, anon;
+revoke all on function public.record_match(jsonb)  from public, anon;
+grant execute on function public.my_missions()       to authenticated;
+grant execute on function public.claim_mission(text) to authenticated;
+grant execute on function public.record_match(jsonb) to authenticated;
