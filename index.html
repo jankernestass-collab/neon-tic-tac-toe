@@ -3415,6 +3415,52 @@
   .ux-slash.s2 { transform: rotate(-35deg) scaleX(0); animation: uxSlash .45s cubic-bezier(.2, .9, .3, 1) 1.1s both; --r: -35deg; }
   @keyframes uxSlash { 0% { opacity: 0; transform: rotate(var(--r)) scaleX(0); } 1% { opacity: 1; transform: rotate(var(--r)) scaleX(0); } 50% { opacity: 1; transform: rotate(var(--r)) scaleX(1); } 100% { opacity: 0; transform: rotate(var(--r)) scaleX(1.05); } }
   @media (prefers-reduced-motion: reduce) { .ultx *, .ultx { animation-duration: .01s !important; animation-delay: 0s !important; } }
+
+  /* ---- v140: pirate cinematic extras + big screen-space pirate effects ---- */
+  .ux-coin { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px; border-radius: 50%; z-index: 3; opacity: 0;
+    background: radial-gradient(circle at 35% 30%, #fff6c8, #ffd45a 40%, #b97c14 75%, #6e4508); box-shadow: inset 0 0 0 2px #8a5a12, 0 0 10px #ffd45a99;
+    animation: uxCoin 1.1s cubic-bezier(.15,.8,.4,1) calc(1s + var(--d)) both; }
+  @keyframes uxCoin { 0% { opacity: 0; transform: translate(0,0) rotate(0) scale(.4); } 6% { opacity: 1; } 70% { opacity: 1; transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(1); }
+    100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 18vmin)) rotate(var(--r)) scale(.9); } }
+  .ux-smoke { position: absolute; left: 50%; top: 50%; width: 46vmin; height: 46vmin; margin: -23vmin; border-radius: 50%; z-index: 1; opacity: 0;
+    background: radial-gradient(circle, #c9b48a55 0%, #6b5a3a33 45%, transparent 70%); filter: blur(10px); animation: uxSmoke 1.6s ease-out 1s both; }
+  .ux-smoke.m1 { --tx: -26vmin; --ty: 6vmin; } .ux-smoke.m2 { --tx: 26vmin; --ty: 4vmin; } .ux-smoke.m3 { --tx: 0vmin; --ty: 20vmin; }
+  @keyframes uxSmoke { 0% { opacity: 0; transform: translate(0,0) scale(.3); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.4); } }
+  #pfx { position: fixed; inset: 0; z-index: 44; pointer-events: none; overflow: hidden; }
+  #pfx::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, transparent 35%, #000a 100%); opacity: 0; transition: opacity .35s; }
+  #pfx.on::before { opacity: .55; } #pfx.dark::before { opacity: 1; background: radial-gradient(ellipse at 50% 45%, #0004 10%, #000d 80%); }
+  .pf { position: absolute; transform: translate(-50%,-50%); will-change: transform, opacity; }
+  .pf img { width: 100%; height: auto; display: block; }
+  .pf-map img { filter: drop-shadow(0 26px 40px #000d); }
+  .pf-spark { width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle, #fff 0%, #ffe08a 40%, #ffb800 70%, transparent 72%); box-shadow: 0 0 30px 10px #ffc84599; }
+  .pf-ring { width: var(--s, 160px); height: var(--s, 160px); border-radius: 50%; border: 5px solid #fff2c8; box-shadow: 0 0 24px #ffc845, inset 0 0 24px #ffc845; }
+  .pf-ring.teal { border-color: #c9fff6; box-shadow: 0 0 24px #4fe0c8, inset 0 0 24px #4fe0c8; } .pf-ring.red { border-color: #ffd0c8; box-shadow: 0 0 30px #ff3a2a, inset 0 0 30px #ff3a2a; }
+  .pf-pillar { width: var(--s); height: 70vh; transform: translate(-50%,-100%); background: linear-gradient(0deg, #fff6d0 0%, #ffd45a88 30%, transparent 100%); filter: blur(4px); animation: pfPillar 1.2s ease-out both; transform-origin: 50% 100%; }
+  @keyframes pfPillar { 0% { opacity: 0; transform: translate(-50%,-100%) scaleX(.2) scaleY(0); } 25% { opacity: 1; transform: translate(-50%,-100%) scaleX(1) scaleY(1); } 100% { opacity: 0; transform: translate(-50%,-100%) scaleX(.3) scaleY(1); } }
+  .pf-x { font: 400 30px/1 "Black Ops One", sans-serif; color: #e8453c; text-shadow: 0 0 12px #ffd45a, 0 0 2px #fff, 0 3px 0 #000; }
+  .pf-ghost img { filter: drop-shadow(0 0 24px #7fffe8) drop-shadow(0 0 8px #c9fff6); }
+  .pf-ghost.flip img { transform: scaleX(-1); }
+  .pf-ecto { width: 12px; height: 12px; border-radius: 50%; background: #b9fff2; box-shadow: 0 0 14px #4fe0c8; }
+  .pf-boom { width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle, #fff 0%, #ffe08a 22%, #ff8a2a 48%, #c22a1a 66%, transparent 72%); animation: pfBoom .7s ease-out both; filter: drop-shadow(0 0 18px #ff8a2a); }
+  .pf-boom.big { filter: drop-shadow(0 0 30px #ff5a2a); }
+  @keyframes pfBoom { 0% { transform: translate(-50%,-50%) scale(.1); opacity: 1; } 35% { transform: translate(-50%,-50%) scale(1); opacity: 1; } 100% { transform: translate(-50%,-50%) scale(1.25); opacity: 0; } }
+  .pf-debris { width: 7px; height: 7px; border-radius: 2px; background: #ffb84a; box-shadow: 0 0 8px #ff8a2a; }
+  .pf-drop { width: 8px; height: 10px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: #d4f6ff; box-shadow: 0 0 6px #7fd8ff; }
+  .pf-ship { transform-origin: 50% 80%; } .pf-ship img { filter: drop-shadow(0 16px 18px #000c); }
+  .pf-wake { height: 6px; border-radius: 3px; background: linear-gradient(90deg, transparent, #e8fbff 30%, #e8fbff 70%, transparent); filter: blur(2px); }
+  .pf-muzzle { width: 70px; height: 70px; border-radius: 50%; background: radial-gradient(circle, #fff 0%, #ffe08a 30%, #ff9a2a 55%, transparent 70%); animation: pfMuzzle .3s ease-out both; }
+  @keyframes pfMuzzle { 0% { transform: translate(-50%,-50%) scale(.2); opacity: 1; } 100% { transform: translate(-50%,-50%) scale(1.3); opacity: 0; } }
+  .pf-smoke { width: 54px; height: 54px; border-radius: 50%; background: radial-gradient(circle, #d8d4ccdd 0%, #9a968e88 50%, transparent 72%); filter: blur(2px); animation: pfSmoke 1.2s ease-out var(--d, 0s) both; }
+  .pf-smoke.big { width: 120px; height: 120px; }
+  @keyframes pfSmoke { 0% { transform: translate(-50%,-50%) scale(.3); opacity: .9; } 100% { transform: translate(-50%,-90%) scale(1.8); opacity: 0; } }
+  .pf-ball { width: var(--s, 12px); height: var(--s, 12px); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #6a6f78, #14161c 70%); box-shadow: 0 0 6px #000; }
+  .pf-scope svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 10px #ff3a2a); }
+  .pf-flash { width: 200vmax; height: 200vmax; background: radial-gradient(circle, #fff 0%, #fff8 30%, transparent 60%); animation: pfFlash .35s ease-out both; }
+  @keyframes pfFlash { 0% { opacity: 1; } 100% { opacity: 0; } }
+  .pf-skull img { filter: drop-shadow(0 0 26px #ff3a2a) drop-shadow(0 10px 18px #000c); }
+  .pf-whirl { border-radius: 50%; filter: blur(1.5px); background: radial-gradient(circle, #010c18 0%, #021a33cc 18%, transparent 40%), repeating-conic-gradient(from 0deg, #0b3f6a 0deg, #3aa6dc 14deg, #b9ecff 18deg, #2a8fc8 24deg, #0b3f6a 40deg);
+    -webkit-mask-image: radial-gradient(circle, #000 0 30%, #0008 55%, transparent 70%); mask-image: radial-gradient(circle, #000 0 30%, #0008 55%, transparent 70%); }
+  .pf-tent { transform-origin: 50% 100%; } .pf-tent img { width: 100%; height: 100%; object-fit: fill; filter: drop-shadow(0 8px 10px #000b); }
 </style>
 </head>
 <body>
@@ -3587,7 +3633,7 @@ else
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 139</div>
+  <div class="buildtag">build 140</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -5249,19 +5295,25 @@ else
   // v139: the Ultimate entrance — letterbox, energy gathers, the real card slams in, its name, then it bursts toward you
   const ULT_FX = { orbital: { c: "#5fe6ff", c2: "#e8fdff", fx: "beam" }, tempest: { c: "#8fb4ff", c2: "#f2f6ff", fx: "storm" }, mutiny: { c: "#ff5a48", c2: "#ffe2a8", fx: "slash" } };
   async function ultCinema(A, key) {
-    const u = ULT[key], mine = A === sides.me, th = ULT_FX[key] || { c: "#ffd45a", c2: "#fff6dc", fx: "" };
-    const el = document.createElement("div"); el.className = "ultx" + (mine ? "" : " foe") + " fx-" + th.fx;
+    const mine = A === sides.me;
+    await cardCinema({ th: ULT_FX[key] || { c: "#ffd45a", c2: "#fff6dc", fx: "" }, foe: !mine, card: cardHTML(key, A), name: ULT[key].name,
+      tag: mine ? "ULTIMATE" : escapeHTML(foeName()).toUpperCase() + "'S ULTIMATE" });
+  }
+  async function cardCinema({ th, foe, card, name, tag }) {
+    const el = document.createElement("div"); el.className = "ultx" + (foe ? " foe" : "") + " fx-" + th.fx;
     el.style.setProperty("--uc", th.c); el.style.setProperty("--uc2", th.c2);
     const motes = Array.from({ length: 26 }, (_, i) => { const a = i / 26 * Math.PI * 2 + Math.random() * .3, d = 46 + Math.random() * 30;
       return `<i class="ux-mote" style="--x:${(Math.cos(a) * d).toFixed(1)}vmin;--y:${(Math.sin(a) * d).toFixed(1)}vmin;--d:${(Math.random() * .35).toFixed(2)}s"></i>`; }).join("");
     const embers = Array.from({ length: 18 }, () => `<i class="ux-ember" style="--x:${(Math.random() * 100).toFixed(1)}%;--d:${(1.1 + Math.random() * .9).toFixed(2)}s;--s:${(.6 + Math.random() * .8).toFixed(2)}"></i>`).join("");
+    const coins = th.fx === "pirate" ? Array.from({ length: 22 }, (_, i) => { const a = -Math.PI / 2 + (i / 21 - .5) * Math.PI * 1.5 + (Math.random() - .5) * .3, d = 28 + Math.random() * 26;
+      return `<i class="ux-coin" style="--x:${(Math.cos(a) * d).toFixed(1)}vmin;--y:${(Math.sin(a) * d).toFixed(1)}vmin;--r:${(Math.random() * 720 - 360).toFixed(0)}deg;--d:${(Math.random() * .12).toFixed(2)}s"></i>`; }).join("") : "";
     const extra = th.fx === "beam" ? `<div class="ux-beam"></div>`
       : th.fx === "storm" ? `<svg class="ux-bolt b1" viewBox="0 0 60 300"><path d="M34 0 L14 120 L32 124 L8 300 L46 104 L28 100 L48 0 Z"/></svg><svg class="ux-bolt b2" viewBox="0 0 60 300"><path d="M30 0 L44 110 L26 114 L50 300 L12 120 L32 116 L16 0 Z"/></svg>`
-      : th.fx === "slash" ? `<i class="ux-slash s1"></i><i class="ux-slash s2"></i>` : "";
+      : th.fx === "slash" ? `<i class="ux-slash s1"></i><i class="ux-slash s2"></i>`
+      : th.fx === "pirate" ? `<i class="ux-smoke m1"></i><i class="ux-smoke m2"></i><i class="ux-smoke m3"></i>${coins}` : "";
     el.innerHTML = `<div class="ux-dim"></div><div class="ux-bar top"></div><div class="ux-bar bot"></div><div class="ux-halo"></div>${motes}${extra}` +
       `<div class="ux-flash"></div><div class="ux-ring"></div><div class="ux-embers">${embers}</div>` +
-      `<div class="ux-stage"><div class="ux-tag"><span>${mine ? "ULTIMATE" : escapeHTML(foeName()).toUpperCase() + "'S ULTIMATE"}</span></div>` +
-      `<div class="ux-card">${cardHTML(key, A)}</div><div class="ux-name">${u.name.toUpperCase()}</div></div>`;
+      `<div class="ux-stage"><div class="ux-tag"><span>${tag}</span></div><div class="ux-card">${card}</div><div class="ux-name" style="font-size:${name.length > 18 ? "2.5rem" : name.length > 13 ? "3rem" : "3.9rem"}">${name.toUpperCase()}</div></div>`;
     document.body.appendChild(el);
     Sound.play("riser", 1.1, 3);
     setTimeout(() => {
@@ -5269,6 +5321,7 @@ else
       if (th.fx === "beam") Sound.play("rocketboom");
       if (th.fx === "storm") { Sound.play("farboom"); setTimeout(() => Sound.play("farboom"), 420); }
       if (th.fx === "slash") { Sound.play("rip"); setTimeout(() => Sound.play("rip"), 160); }
+      if (th.fx === "pirate") { Sound.play("farboom"); for (let k = 0; k < 5; k++) setTimeout(() => Sound.play("coin"), 120 + k * 90); }
     }, 1000);
     await wait(2600);
     el.classList.add("out"); setTimeout(() => el.remove(), 600);
@@ -6318,47 +6371,108 @@ else
     return res;
   }
   async function pirateCinema(A, key) {
-    const c = PIRATE[key], mine = A === sides.me;
-    const el = document.createElement("div"); el.className = "pircine" + (mine ? "" : " foe");
-    el.innerHTML = `<div class="pc-rays"></div><div class="pc-box"><div class="pc-tag">${mine ? "YOUR PIRATE CARD" : escapeHTML(evOppName()).toUpperCase() + "'S PIRATE CARD"}</div>` +
-      `<div class="pc-big">${pirateCardHTML(key)}</div></div>`;
-    document.body.appendChild(el);
-    Sound.play("riser", 1.1, 3); setTimeout(() => { Sound.play("reveal", 3); Sound.play("farboom"); }, 900);
-    await wait(2300);
-    el.classList.add("out"); setTimeout(() => el.remove(), 550);
-    await wait(300);
+    const mine = A === sides.me;
+    await cardCinema({ th: { c: "#ffc845", c2: "#fff2c8", fx: "pirate" }, foe: !mine, card: pirateCardHTML(key), name: PIRATE[key].name,
+      tag: mine ? "PIRATE CARD" : escapeHTML(evOppName()).toUpperCase() + "'S PIRATE CARD" });
+  }
+  // ---- v140: screen-space effects layer (the boards are tilted and scaled, so big effects are drawn on top, aimed at real squares) ----
+  function boardPt(T, x, y) {
+    let p = T._probe;
+    if (!p || !p.isConnected) { p = document.createElement("div"); p.style.cssText = "position:absolute;width:1px;height:1px;pointer-events:none;"; document.getElementById(T.zone).appendChild(p); T._probe = p; }
+    p.style.left = x + "px"; p.style.top = y + "px";
+    const r = p.getBoundingClientRect(); return [r.left, r.top];
+  }
+  const cellScr = (T, j) => boardPt(T, ...center(j));
+  function cellPx(T) { const a = boardPt(T, 10, 10 + N * 19.5), b = boardPt(T, 10 + 39 * 8, 10 + N * 19.5); return Math.max(8, Math.hypot(b[0] - a[0], b[1] - a[1]) / 8); }
+  function pfxLayer() { let L = document.getElementById("pfx"); if (!L) { L = document.createElement("div"); L.id = "pfx"; document.body.appendChild(L); } return L; }
+  function pel(cls, x, y, html = "", life = 4000) {
+    const e = document.createElement("div"); e.className = "pf " + cls; e.style.left = x + "px"; e.style.top = y + "px"; e.innerHTML = html;
+    pfxLayer().appendChild(e); setTimeout(() => e.remove(), life); return e;
+  }
+  const T0 = "translate(-50%,-50%)";
+  function pfBoom(x, y, cs, big) {                          // screen-space explosion over a hit square
+    const b = pel("pf-boom" + (big ? " big" : ""), x, y, "", 900); b.style.setProperty("--s", Math.max(big ? 110 : 76, cs * (big ? 4.5 : 3.2)) + "px");
+    for (let k = 0; k < 7; k++) { const a = Math.random() * Math.PI * 2, d = cs * (1.6 + Math.random() * 2);
+      pel("pf-debris", x, y, "", 800).animate([{ transform: `${T0} translate(0,0) scale(1)`, opacity: 1 }, { transform: `${T0} translate(${Math.cos(a) * d}px,${Math.sin(a) * d - cs}px) scale(.3)`, opacity: 0 }],
+        { duration: 600 + Math.random() * 200, easing: "cubic-bezier(.2,.7,.4,1)", fill: "forwards" }); }
+  }
+  function pfRing(x, y, size, cls = "") {
+    pel("pf-ring " + cls, x, y, "", 900).animate([{ transform: `${T0} scale(.15)`, opacity: 1 }, { transform: `${T0} scale(1)`, opacity: 0 }], { duration: 750, easing: "cubic-bezier(.2,.8,.3,1)", fill: "forwards" })
+      .effect.target.style.setProperty("--s", size + "px");
+  }
+  function pfSplash(x, y, cs) {
+    for (let k = 0; k < 9; k++) { const a = -Math.PI / 2 + (Math.random() - .5) * 2.2, d = cs * (1.5 + Math.random() * 2.5);
+      pel("pf-drop", x, y, "", 900).animate([{ transform: `${T0} translate(0,0)`, opacity: 1 }, { transform: `${T0} translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px)`, opacity: 1, offset: .55 },
+        { transform: `${T0} translate(${Math.cos(a) * d * 1.3}px,${Math.sin(a) * d + cs * 2}px)`, opacity: 0 }], { duration: 750, easing: "ease-out", fill: "forwards" }); }
+  }
+  function pirStrike(T, j) {
+    friendlyFire = true; pierce = true;
+    let res; try { res = strike(T, j); } finally { friendlyFire = false; pierce = false; }
+    if (res === "hit" || res === "sunk") fxBoom(T, j, res === "sunk"); else fxSplash(T, j);
+    const [x, y] = cellScr(T, j), cs = cellPx(T);
+    if (res === "hit" || res === "sunk") pfBoom(x, y, cs, res === "sunk"); else pfSplash(x, y, cs);
+    return res;
   }
   async function playPirate(A, key, R) {
     const T = other(A), who = A === sides.me ? "You" : evOpp();
     await pirateCinema(A, key);
     const ships = pirShips(T);
+    const cs = cellPx(T), [bx0, by0] = boardPt(T, 10, 10), [bx1, by1] = boardPt(T, 10 + N * 39, 10 + N * 39), bx = (bx0 + bx1) / 2, by = (by0 + by1) / 2, bw = Math.abs(bx1 - bx0);
+    pfxLayer().classList.add("on");
     let text = "";
+    try {
     if (!ships.length) text = "nothing left to hit";
     else if (key === "map") {
-      // the 2 smallest ships the attacker hasn't found yet (untouched first)
       const pick = ships.slice().sort((a, b) => (a.hits.size ? 1 : 0) - (b.hits.size ? 1 : 0) || a.size - b.size || a.id - b.id).slice(0, 2);
-      const fxm = fx(T, "pmap", ...center(clampCenter(pick[0].cells[0], 9)), 2600); fxm.innerHTML = `<img src="assets/events/treasure_map.svg" alt="">`;
-      Sound.play("rip"); await wait(900);
-      pick.forEach((s, n) => setTimeout(() => {
+      const mw = Math.min(600, Math.max(420, bw * .7));
+      const map = pel("pf-map", bx, by, `<img src="assets/events/treasure_map.svg" alt="">`, 4200); map.style.width = mw + "px";
+      map.animate([{ transform: `${T0} scaleX(0) rotate(-8deg)`, opacity: 0 }, { transform: `${T0} scaleX(1.06) rotate(-3deg)`, opacity: 1, offset: .65 }, { transform: `${T0} scaleX(1) rotate(-3deg)`, opacity: 1 }],
+        { duration: 550, easing: "ease-out", fill: "forwards" });
+      Sound.play("rip"); await wait(750);
+      for (const [n, s] of pick.entries()) {
+        const pts = s.cells.map(j => cellScr(T, j)), tx = pts.reduce((a, p) => a + p[0], 0) / pts.length, ty = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+        const sp = pel("pf-spark", bx, by, "", 900), dx = tx - bx, dy = ty - by;
+        sp.animate([{ transform: `${T0} translate(0,0) scale(.6)` }, { transform: `${T0} translate(${dx / 2}px,${dy / 2 - 90}px) scale(1.2)` }, { transform: `${T0} translate(${dx}px,${dy}px) scale(1)` }],
+          { duration: 480, easing: "ease-in", fill: "forwards" });
+        Sound.play("whoosh"); await wait(480);
+        pfRing(tx, ty, cs * 7, "gold"); pel("pf-pillar", tx, ty, "", 1300).style.setProperty("--s", Math.max(40, cs * 3) + "px");
         unhitCells(s).forEach(j => { if (A === sides.me) setMark(T, j, "detect"); else botMem.detected.add(j); });
-        flash(T, s.cells, "flash-scan", 1400); s.cells.forEach(j => { const x = fx(T, "pmark", ...center(j), 2200); x.textContent = "✕"; });
-        Sound.play("ping"); Sound.play("reveal", 1 + n);
-      }, n * 500));
-      await wait(1600);
+        flash(T, s.cells, "flash-scan", 1400);
+        s.cells.forEach((j, k) => { const [x, y] = cellScr(T, j);
+          const xm = pel("pf-x", x, y, "✕", 2600); xm.style.fontSize = Math.max(36, cs * 1.6) + "px";
+          xm.animate([{ transform: `${T0} scale(2.6) rotate(-20deg)`, opacity: 0 }, { transform: `${T0} scale(.9) rotate(0)`, opacity: 1, offset: .7 }, { transform: `${T0} scale(1)`, opacity: 1 }],
+            { duration: 380, delay: k * 70, easing: "ease-out", fill: "both" }); });
+        Sound.play("ping"); Sound.play("reveal", 1 + n); Sound.play("coin");
+        await wait(420);
+      }
+      map.animate([{ opacity: 1, transform: `${T0} scaleX(1) rotate(-3deg)` }, { opacity: 0, transform: `${T0} scaleX(.2) rotate(-3deg)` }], { duration: 420, easing: "ease-in", fill: "forwards" });
+      await wait(900);
       text = `revealed ${pick.length} ship${pick.length > 1 ? "s" : ""}`;
     }
     else if (key === "ghost") {
       const pool = ships.slice().sort((a, b) => a.id - b.id), targets = [];
       while (targets.length < 3 && pool.length) targets.push(pool.splice(Math.floor(R() * pool.length), 1)[0]);
-      let hits = 0;
-      for (const s of targets) {
-        const cells = unhitCells(s), j = cells[Math.floor(R() * cells.length)];
-        const g = fx(T, "ghostship", ...center(j), 1500); g.innerHTML = `<img src="assets/events/ghost_pirate.svg" alt="">`;
-        Sound.play("whoosh"); await wait(600);
-        Sound.play("shot"); await wait(150);
+      const picks = targets.map(s => { const c = unhitCells(s); return c[Math.floor(R() * c.length)]; });
+      let hits = 0; const gs = Math.max(140, cs * 4.5);
+      const flights = picks.map((j, n) => (async () => {
+        await wait(n * 420);
+        const [tx, ty] = cellScr(T, j), side = n % 2 ? 1 : -1, sx = tx + side * Math.min(innerWidth * .38, 520), sy = ty - Math.min(innerHeight * .3, 260);
+        const g = pel("pf-ghost", sx, sy, `<img src="assets/events/ghost_pirate.svg" alt="">`, 2200); g.style.width = gs + "px";
+        if (side > 0) g.classList.add("flip");
+        Sound.play("whoosh");
+        await g.animate([{ transform: `${T0} translate(0,0) scale(.6)`, opacity: 0, filter: "blur(6px)" },
+          { transform: `${T0} translate(${(tx - sx) * .55}px,${(ty - sy) * .35}px) scale(.9)`, opacity: .95, filter: "blur(1px)", offset: .5 },
+          { transform: `${T0} translate(${tx - sx}px,${ty - sy - gs * .25}px) scale(1.1)`, opacity: 1, filter: "blur(0)" }], { duration: 700, easing: "cubic-bezier(.5,0,.4,1)", fill: "forwards" }).finished;
+        pfRing(tx, ty, cs * 6, "teal");
+        for (let k = 0; k < 8; k++) { const a = Math.random() * Math.PI * 2, d = cs * (1.4 + Math.random() * 2);
+          pel("pf-ecto", tx, ty, "", 900).animate([{ transform: `${T0} translate(0,0)`, opacity: 1 }, { transform: `${T0} translate(${Math.cos(a) * d}px,${Math.sin(a) * d + cs}px) scale(.4)`, opacity: 0 }],
+            { duration: 700, easing: "ease-out", fill: "forwards" }); }
         const r = pirStrike(T, j); if (r === "hit" || r === "sunk") hits++;
-        Sound.play("boom", r === "sunk"); shake(); await wait(450);
-      }
+        Sound.play("boom", r === "sunk"); shake();
+        g.animate([{ transform: `${T0} translate(${tx - sx}px,${ty - sy - gs * .25}px) scale(1.1)`, opacity: 1 }, { transform: `${T0} translate(${tx - sx}px,${ty - sy - gs * .9}px) scale(.8)`, opacity: 0 }],
+          { duration: 520, easing: "ease-in", fill: "forwards" });
+      })());
+      await Promise.all(flights); await wait(500);
       text = `${hits} sure hit${hits === 1 ? "" : "s"}`;
     }
     else if (key === "broad") {
@@ -6366,44 +6480,82 @@ else
       ships.forEach(s => unhitCells(s).forEach(j => { const r = rc(j)[0]; (rows[r] = rows[r] || []).push(j); }));
       const best = Object.keys(rows).map(Number).sort((a, b) => rows[b].length - rows[a].length || a - b)[0];
       const list = rows[best].sort((a, b) => a - b).slice(0, 4);
-      const [, y] = center(best * N), dur = 2200;
-      const sh = fx(T, "broadship", 0, y, dur + 200, { "--to": (10 + N * 39 + 60) + "px", "--d": dur + "ms" }); sh.innerHTML = `<img src="assets/events/pirate_ship.svg" alt="">`;
-      flash(T, rect(best, best, 0, N - 1), "flash-trail", dur);
+      const [rx0, ry] = boardPt(T, 10, 10 + best * 39 + 19), [rx1] = boardPt(T, 10 + N * 39, 10 + best * 39 + 19);
+      const sw = Math.max(240, cs * 8), shipY = ry - Math.max(64, cs * 2.4), dur = 2800, startC = rx0 - sw * .6, endC = rx1 + sw * .6;
+      const ship = pel("pf-ship", startC, shipY, `<img src="assets/events/pirate_ship.svg" alt="">`, dur + 300); ship.style.width = sw + "px";
+      ship.animate([{ transform: `${T0} translate(0,0) rotate(-2deg)` }, { transform: `${T0} translate(${(endC - startC) / 2}px,-6px) rotate(2deg)` }, { transform: `${T0} translate(${endC - startC}px,0) rotate(-2deg)` }],
+        { duration: dur, easing: "linear", fill: "forwards" });
+      pel("pf-wake", (rx0 + rx1) / 2, ry, "", dur + 200).animate([{ clipPath: "inset(0 100% 0 0)", opacity: .9 }, { clipPath: "inset(0 0 0 0)", opacity: .6, offset: .9 }, { clipPath: "inset(0 0 0 0)", opacity: 0 }],
+        { duration: dur, easing: "linear", fill: "forwards" }).effect.target.style.width = (rx1 - rx0) + "px";
       Sound.play("whoosh");
-      let hits = 0, tPrev = 0;
-      for (const j of list) {
-        const tHit = Math.round(dur * (rc(j)[1] + 1) / (N + 2));
-        await wait(Math.max(0, tHit - tPrev)); tPrev = tHit;
+      let hits = 0;
+      const shots = list.map(j => (async () => {
+        const [cx, cy] = cellScr(T, j), fireAt = Math.max(0, (cx - startC) / (endC - startC) * dur - 260);
+        await wait(fireAt);
+        const mx = cx, my = shipY + sw * .12;
+        pel("pf-muzzle", mx, my, "", 400); for (let k = 0; k < 3; k++) { const sm = pel("pf-smoke", mx + (k - 1) * 14, my, "", 1300); sm.style.setProperty("--d", (k * .08) + "s"); }
+        Sound.play("shot");
+        const ball = pel("pf-ball", mx, my, "", 500); ball.style.setProperty("--s", Math.max(8, cs * .55) + "px");
+        await ball.animate([{ transform: `${T0} translate(0,0) scale(1)` }, { transform: `${T0} translate(0,${(cy - my) * .4 - 30}px) scale(1.25)`, offset: .45 }, { transform: `${T0} translate(0,${cy - my}px) scale(.8)` }],
+          { duration: 300, easing: "ease-in", fill: "forwards" }).finished;
+        ball.remove();
         const r = pirStrike(T, j); if (r === "hit" || r === "sunk") hits++;
         Sound.play("boom", r === "sunk"); shake();
-      }
-      await wait(Math.max(300, dur - tPrev));
+      })());
+      await Promise.all(shots); await wait(Math.max(400, dur - 1600));
       text = `${hits} hit${hits === 1 ? "" : "s"} in one broadside`;
     }
     else if (key === "deadman") {
       const s = ships.slice().sort((a, b) => a.size - b.size || (a.size - a.hits.size) - (b.size - b.hits.size) || a.id - b.id)[0];
-      const mid = s.cells[Math.floor(s.cells.length / 2)];
-      fx(T, "deadeye", ...center(mid), 1500);
-      Sound.play("tick", 2); await wait(700); Sound.play("tick", 4); await wait(500);
+      const pts = s.cells.map(j => cellScr(T, j)), tx = pts.reduce((a, p) => a + p[0], 0) / pts.length, ty = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+      pfxLayer().classList.add("dark");
+      const sc = pel("pf-scope", tx, ty, `<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="none" stroke="#ff3a2a" stroke-width="5"/><circle cx="100" cy="100" r="60" fill="none" stroke="#ff3a2a" stroke-width="2" opacity=".6"/>` +
+        `<path d="M100 0 V70 M100 130 V200 M0 100 H70 M130 100 H200" stroke="#ff3a2a" stroke-width="4"/><g stroke="#ff3a2a" stroke-width="2.5" opacity=".8"><path d="M100 78 V84 M100 116 V122 M78 100 H84 M116 100 H122"/></g><circle cx="100" cy="100" r="4" fill="#ff3a2a"/></svg>`, 2600);
+      sc.style.width = sc.style.height = Math.min(360, Math.max(260, cs * 10)) + "px";
+      await sc.animate([{ transform: `${T0} scale(2.8) rotate(40deg)`, opacity: 0 }, { transform: `${T0} scale(1) rotate(0)`, opacity: 1 }], { duration: 650, easing: "cubic-bezier(.2,.8,.3,1)", fill: "forwards" }).finished;
+      Sound.play("tick", 2);
+      await sc.animate([{ transform: `${T0} scale(1)` }, { transform: `${T0} scale(.78)` }], { duration: 220, easing: "ease-out", fill: "forwards" }).finished; await wait(200);
+      Sound.play("tick", 4);
+      await sc.animate([{ transform: `${T0} scale(.78)` }, { transform: `${T0} scale(.6)` }], { duration: 200, easing: "ease-out", fill: "forwards" }).finished; await wait(260);
+      pel("pf-flash", innerWidth / 2, innerHeight / 2, "", 400);
       Sound.play("shot"); Sound.play("rocketboom"); shake();
+      sc.animate([{ transform: `${T0} scale(.6)`, opacity: 1 }, { transform: `${T0} scale(1.4)`, opacity: 0 }], { duration: 360, easing: "ease-out", fill: "forwards" });
       unhitCells(s).forEach(j => pirStrike(T, j));
-      const sk = fx(T, "deadskull", ...center(mid), 1600); sk.innerHTML = `<img src="assets/icons/skull.webp" alt="">`;
-      await wait(1100);
+      pfRing(tx, ty, cs * 9, "red");
+      const sk = pel("pf-skull", tx, ty, `<img src="assets/icons/skull.webp" alt="">`, 2000); sk.style.width = Math.min(300, Math.max(200, cs * 8)) + "px";
+      sk.animate([{ transform: `${T0} scale(0) rotate(-20deg)`, opacity: 0 }, { transform: `${T0} scale(1.25) rotate(6deg)`, opacity: 1, offset: .3 }, { transform: `${T0} scale(1) rotate(0)`, opacity: 1, offset: .5 },
+        { transform: `${T0} translateY(-40px) scale(1)`, opacity: 0 }], { duration: 1700, easing: "ease-out", fill: "forwards" });
+      for (let k = 0; k < 5; k++) { const sm = pel("pf-smoke big", tx + (k - 2) * cs, ty, "", 1600); sm.style.setProperty("--d", (k * .06) + "s"); }
+      await wait(600); pfxLayer().classList.remove("dark"); await wait(900);
       text = `sank a ${s.size}-square ship`;
     }
     else if (key === "kraken") {
       const damaged = ships.filter(s => s.hits.size);
       const s = (damaged.length ? damaged.sort((a, b) => b.hits.size - a.hits.size || (a.size - a.hits.size) - (b.size - b.hits.size) || a.id - b.id)
                                 : ships.slice().sort((a, b) => a.size - b.size || a.id - b.id))[0];
+      const pts = s.cells.map(j => cellScr(T, j)), sx = pts.reduce((a, p) => a + p[0], 0) / pts.length, sy = pts.reduce((a, p) => a + p[1], 0) / pts.length;
       Sound.play("kraken");
+      const wh = pel("pf-whirl", sx, sy, "", 3200), ws = Math.max(240, cs * 9); wh.style.width = wh.style.height = ws + "px";
+      wh.animate([{ transform: `${T0} scale(0) rotate(0)`, opacity: 0 }, { transform: `${T0} scale(1) rotate(260deg)`, opacity: 1, offset: .3 }, { transform: `${T0} scale(1.1) rotate(720deg)`, opacity: .9, offset: .8 },
+        { transform: `${T0} scale(.6) rotate(900deg)`, opacity: 0 }], { duration: 3000, easing: "linear", fill: "forwards" });
+      await wait(450);
+      const th = Math.max(220, cs * 7), spots = [[-1.9, .3], [1.9, .2], [-.8, .9], [.9, 1]].map(([ox, oy], k) => [sx + ox * Math.max(cs * 1.8, 44) * (s.size > 2 ? 1.3 : 1), sy + oy * Math.max(cs, 10), k]);
+      const tents = spots.map(([x, y, k]) => { const t = pel("pf-tent", x, y, `<img src="assets/events/tentacle.svg" alt="">`, 2800); t.style.width = th * .42 + "px"; t.style.height = th + "px";
+        const lean = (k % 2 ? 1 : -1) * 12;
+        t.animate([{ transform: `translate(-50%,-100%) rotate(${lean}deg) scaleY(0)` }, { transform: `translate(-50%,-100%) rotate(${lean * 1.3}deg) scaleY(1.12)`, offset: .25 },
+          { transform: `translate(-50%,-100%) rotate(${-lean * .6}deg) scaleY(1)`, offset: .45 }, { transform: `translate(-50%,-100%) rotate(${-lean * 1.6}deg) scaleY(.95)`, offset: .62 },
+          { transform: `translate(-50%,-100%) rotate(${-lean * 1.6}deg) scaleY(.95)`, offset: .78 }, { transform: `translate(-50%,-100%) rotate(${-lean}deg) scaleY(0)` }],
+          { duration: 2500, delay: k * 110, easing: "cubic-bezier(.3,1.2,.5,1)", fill: "both" });
+        setTimeout(() => pfSplash(x, y, cs), k * 110 + 120);
+        return t; });
+      await wait(1100);
       const cells = unhitCells(s).slice(0, 3);
-      s.cells.filter((j, n) => s.cells.length < 4 || n % Math.ceil(s.cells.length / 3) === 0).forEach((j, n) => { const t = fx(T, "tentacle", ...center(j), 2400, { "--dl": (n * 90) + "ms", "--rot": ((n % 2 ? 1 : -1) * (10 + n * 6)) + "deg" }); t.innerHTML = `<img src="assets/events/tentacle.svg" alt="">`; });
-      await wait(900);
       let hits = 0;
-      for (const j of cells) { const r = pirStrike(T, j); if (r === "hit" || r === "sunk") hits++; Sound.play("boom", r === "sunk"); shake(); await wait(320); }
-      await wait(700);
+      for (const j of cells) { const r = pirStrike(T, j); if (r === "hit" || r === "sunk") hits++; Sound.play("boom", r === "sunk"); shake(); await wait(280); }
+      await wait(1000);
       text = s.hits.size >= s.size ? `dragged a ${s.size}-square ship to the bottom` : `${hits} hits on one ship`;
     }
+    } finally { pfxLayer().classList.remove("on", "dark"); }
     renderFleet(); renderShipBadges();
     setLog(`🏴‍☠️ ${who}: ${PIRATE[key].name} — ${text}`);
     checkOver();
