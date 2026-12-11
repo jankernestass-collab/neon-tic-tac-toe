@@ -3461,6 +3461,15 @@
   .pf-whirl { border-radius: 50%; filter: blur(1.5px); background: radial-gradient(circle, #010c18 0%, #021a33cc 18%, transparent 40%), repeating-conic-gradient(from 0deg, #0b3f6a 0deg, #3aa6dc 14deg, #b9ecff 18deg, #2a8fc8 24deg, #0b3f6a 40deg);
     -webkit-mask-image: radial-gradient(circle, #000 0 30%, #0008 55%, transparent 70%); mask-image: radial-gradient(circle, #000 0 30%, #0008 55%, transparent 70%); }
   .pf-tent { transform-origin: 50% 100%; } .pf-tent img { width: 100%; height: 100%; object-fit: fill; filter: drop-shadow(0 8px 10px #000b); }
+
+  /* ---- v141: the forged Ultimate waits in its own slot ---- */
+  #ultpanel.holding .ul-have { width: 66px; height: 94px; margin: 2px auto 3px; border-radius: 7px; transition: transform .15s, filter .15s; filter: saturate(.7) brightness(.8); }
+  #ultpanel.holding .ul-have .gcard { width: 66px; height: 94px; border-radius: 6px; }
+  #ultpanel.holding .ul-have.go { cursor: pointer; filter: none; animation: ulReady 1.6s ease-in-out infinite; }
+  #ultpanel.holding .ul-have.go:hover { transform: translateY(-3px) scale(1.05); }
+  #ultpanel.holding .ul-have.sel { transform: translateY(-4px) scale(1.06); filter: drop-shadow(0 0 10px #ffd45a); animation: none; }
+  @keyframes ulReady { 0%, 100% { filter: drop-shadow(0 0 4px #ff5a48aa); } 50% { filter: drop-shadow(0 0 14px #ff5a48); } }
+  #ultpanel.holding .ul-sub.rdy b { color: #ffd45a; }
 </style>
 </head>
 <body>
@@ -3633,7 +3642,7 @@ else
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 140</div>
+  <div class="buildtag">build 141</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -4327,6 +4336,7 @@ else
   const isUlt = k => !!ULT[k];
   const ULT_UNLOCK = TUT ? 2 : 15;             // the ULTIMATE panel opens on your 15th turn (tutorial: 2nd)
   const ULT_WAIT = TUT ? 0 : 2;                // a forged Ultimate can be played 2 turns after it was forged (tutorial: right away)
+  const handN = sd => sd.inv.reduce((a, c) => a + (isUlt(c) ? 0 : 1), 0);        // v141: a forged Ultimate lives in its own slot, not in the hand
   const ultWait = (sd, k) => isUlt(k) ? Math.max(0, ((sd.ultReady || {})[k] || 0) - (sd.turns || 0)) : 0;
 
   // game-logic randomness is seeded per action, so both players' screens stay identical
@@ -4915,7 +4925,7 @@ else
     const seenSunk = sh => sh.sunk && !sh.smokeHidden;
     const left = ships.filter(sh => !seenSunk(sh)).length;
     let html = `<h3>${title}</h3><div class="fleft"><b>${left}</b> / ${ships.length} left</div>` +
-      `<div class="fstats"><span class="chip" title="Cards in ${who} hand">🃏 <b>${sd.inv.length}</b> card${sd.inv.length === 1 ? "" : "s"}</span><span class="chip" title="${who} gold">🪙 <b>${sd.gold}</b></span>` +
+      `<div class="fstats"><span class="chip" title="Cards in ${who} hand">🃏 <b>${handN(sd)}</b> card${handN(sd) === 1 ? "" : "s"}</span><span class="chip" title="${who} gold">🪙 <b>${sd.gold}</b></span>` +
       (who === "their" ? `<span class="chip chg" title="Their Power Points this turn">💎 <b>${sd.pp || 0}</b> PP</span>` : "") + `</div>` +
       (sd.bp && who !== "their" ? `<div class="fstatus">` +
         (sd.bp ? `<span class="chip st-bp" title="Building an ULTIMATE">${ULT[sd.bp.key].icon} ${sd.bp.slots.filter(Boolean).length}/5</span>` : "") + `</div>` : "");
@@ -5621,7 +5631,7 @@ else
       return A === sides.me ? `You: ${name} — stole ${names}!` : `${who}: ${name} — stole your ${names}!`;
     }
     if (key === "foolsgold") {                                 // fakes fill every empty slot of the enemy hand
-      const n = Math.max(0, handMax(T) - T.inv.length);
+      const n = Math.max(0, handMax(T) - handN(T));
       for (let k = 0; k < n; k++) T.inv.push("fake");
       if (T.inv.includes("fake")) T.fakeLeft = FAKE_TURNS;
       Sound.play(n ? "flip" : "splash"); for (let k = 1; k < n; k++) setTimeout(() => Sound.play("flip"), k * 120);
@@ -5966,7 +5976,7 @@ else
     const popup = document.getElementById("popup");
     if (popup.classList.contains("show") && !popup.classList.contains("hype") && !popup.querySelector(".flip.chosen, .flip.gone")) popup.classList.remove("show");   // unpicked mystery cards wait for next turn
     closeShop(); active = -1; moving = null; clearAim(); clearPick();
-    if (sides.me.inv.length > handMax(sides.me)) trimHand(sides.me);           // too many cards: the cheapest ones get sold
+    if (handN(sides.me) > handMax(sides.me)) trimHand(sides.me);           // too many cards: the cheapest ones get sold
     setLog("⏱ Time's up — your turn passed");
     Sound.play("deny");
     busy = true; renderPanel(); renderUpgrades();
@@ -6744,7 +6754,7 @@ else
   // END TURN: hand the turn to the other side
   async function myEndTurn() {
     if (phase !== "battle" || whose !== "me" || busy) return;
-    if (sides.me.inv.length > handMax(sides.me)) { setLog("Too many cards — sell some first"); Sound.play("deny"); nudgeHand(); return; }
+    if (handN(sides.me) > handMax(sides.me)) { setLog("Too many cards — sell some first"); Sound.play("deny"); nudgeHand(); return; }
     busy = true; active = -1; moving = null; clearAim(); clearPick(); closeShop();
     Sound.play("select"); renderPanel(); renderUpgrades();
     if (mode === "mp") Net.send({ t: "act", a: "end" });
@@ -7038,7 +7048,7 @@ else
   const queuing = () => phase === "battle" && whose !== "me";
   const reserved = () => shopQueue.reduce((a, q) => a + q.price, 0);
   const spare = () => sides.me.gold - reserved();
-  const handRoom = () => sides.me.inv.length + shopQueue.reduce((a, q) => a + (q.kind === "pack" ? 3 : 1), 0) <= handMax(sides.me);   // same rule as buying on your turn
+  const handRoom = () => handN(sides.me) + shopQueue.reduce((a, q) => a + (q.kind === "pack" ? 3 : 1), 0) <= handMax(sides.me);   // same rule as buying on your turn
   function queueNote() {
     if (!shopQueue.length) return "";
     const packs = shopQueue.filter(q => q.kind === "pack").length, cards = shopQueue.length - packs;
@@ -7053,13 +7063,13 @@ else
         const o = (me.offers || [])[it.n];
         if (o) o.reserved = false;
         const price = o ? offerPrice(o, me) : Infinity;
-        if (!o || o.sold || o.key !== it.key || me.gold < price || me.inv.length > handMax(me)) { setLog(`🛒 ${CARDS[it.key].name} could not be delivered — order cancelled`); return; }
+        if (!o || o.sold || o.key !== it.key || me.gold < price || handN(me) > handMax(me)) { setLog(`🛒 ${CARDS[it.key].name} could not be delivered — order cancelled`); return; }
         me.gold -= price; noteBuy(me, it.key); o.sold = true; me.inv.push(it.key); newCard = true; Tele.buy(it.key);
         if (mode === "mp") Net.send({ t: "act", a: "shop", cost: price, key: it.key });
         setLog(`🛒 Delivered: ${CARDS[it.key].name}`);
       } else {
         const cost = packPrice(it.p, me);
-        if (me.gold < cost || me.inv.length > handMax(me)) { setLog(`🛒 ${it.p.name} could not be delivered — order cancelled`); return; }
+        if (me.gold < cost || handN(me) > handMax(me)) { setLog(`🛒 ${it.p.name} could not be delivered — order cancelled`); return; }
         const keys = rollPack(it.p.rar); Tele.pack(it.p.rar);
         me.gold -= cost; me.inv.push(...keys); newCard = true;
         if (mode === "mp") Net.send({ t: "act", a: "pack", rar: it.p.rar, cost, keys });
@@ -7170,7 +7180,7 @@ else
       Sound.play("coin"); setLog(`🕒 ${p.name} ordered — it opens at the start of your turn`);
       renderShop(); return;
     }
-    if (phase !== "battle" || whose !== "me" || busy || me.gold < packPrice(p, me) || me.inv.length > handMax(sides.me)) return;
+    if (phase !== "battle" || whose !== "me" || busy || me.gold < packPrice(p, me) || handN(me) > handMax(sides.me)) return;
     const keys = TUT ? ["spyglass", "repair", "flare"] : rollPack(p.rar); Tele.pack(p.rar);
     const cost = packPrice(p, me);
     me.gold -= cost;
@@ -7283,7 +7293,7 @@ else
   }
   // bots (and the turn timer) sell their cheapest cards when they hold too many
   function trimHand(sd) {
-    while (sd.inv.length > handMax(sd)) {
+    while (handN(sd) > handMax(sd)) {
       let k = sd.inv.findIndex(c => !noSell(c)); if (k < 0) break;
       sd.inv.forEach((c, j) => { if (!noSell(c) && sellValue(c, sd) < sellValue(sd.inv[k], sd)) k = j; });
       const key = sd.inv[k];
@@ -7305,7 +7315,7 @@ else
       setLog(`🕒 ${CARDS[key].name} ordered — it arrives at the start of your turn`);
       renderShop(); return;
     }
-    if (phase !== "battle" || whose !== "me" || busy || me.gold < price || !me.unl.has(key) || me.inv.length > handMax(sides.me)) return;
+    if (phase !== "battle" || whose !== "me" || busy || me.gold < price || !me.unl.has(key) || handN(me) > handMax(sides.me)) return;
     me.gold -= price; noteBuy(me, key); o.sold = true; Tele.buy(key);
     me.inv.push(key); newCard = true;
     if (mode === "mp") Net.send({ t: "act", a: "shop", cost: price, key });
@@ -7422,7 +7432,7 @@ else
     else if (pick("plunder") >= 0) { idx = pick("plunder"); opts = {}; }
     else if (pick("cardthief") >= 0 && sides.me.inv.length) { idx = pick("cardthief"); opts = {}; }
     else if (pick("jammer") >= 0 && sides.me.inv.length) { idx = pick("jammer"); opts = {}; }
-    else if (pick("foolsgold") >= 0 && handMax(sides.me) - sides.me.inv.length >= 2) { idx = pick("foolsgold"); opts = {}; }
+    else if (pick("foolsgold") >= 0 && handMax(sides.me) - handN(sides.me) >= 2) { idx = pick("foolsgold"); opts = {}; }
     else if (pick("shopsab") >= 0 && sides.me.gold >= 40) { idx = pick("shopsab"); opts = {}; }
     else if (pick("heist") >= 0 && sides.me.gold >= 80) { idx = pick("heist"); opts = {}; }
     else if (pick("stealpro") >= 0 && sides.me.gold >= 30) { idx = pick("stealpro"); opts = {}; }
@@ -7521,11 +7531,11 @@ else
   function forgeFx(u) {
     setLog(`🔥 ULTIMATE FORGED: ${ULT[u].name}!`);
     const el = document.createElement("div"); el.className = "pasaward forge";
-    el.innerHTML = `<div class="pa-tag">ULTIMATE FORGED!</div>${cardHTML(u)}<div class="pa-sub">${ULT_WAIT ? `It's in your hand · you can play it in ${ULT_WAIT} turns` : "It's in your hand · ready to fire!"}</div>`;
+    el.innerHTML = `<div class="pa-tag">ULTIMATE FORGED!</div>${cardHTML(u)}<div class="pa-sub">${ULT_WAIT ? `It's in your ULTIMATE slot · you can play it in ${ULT_WAIT} turns` : "It's in your ULTIMATE slot · ready to fire!"}</div>`;
     document.body.appendChild(el);
     Sound.play("reveal", 3); Sound.play("full"); shake();
     setTimeout(() => {
-      const tgt = document.querySelector(".panel").getBoundingClientRect(), r = el.getBoundingClientRect();
+      const tgt = (document.getElementById("ultpanel") || document.querySelector(".panel")).getBoundingClientRect(), r = el.getBoundingClientRect();
       el.style.setProperty("--fx", (tgt.left + tgt.width / 2 - (r.left + r.width / 2)) + "px");
       el.style.setProperty("--fy", (tgt.top + tgt.height / 2 - (r.top + r.height / 2)) + "px");
       el.classList.add("fly");
@@ -7540,6 +7550,11 @@ else
     if (!open) {
       html += `<div class="ul-lock">🔒</div><div class="ul-sub">Unlocks on turn ${ULT_UNLOCK}</div>` +
               `<div class="ul-bar"><s style="width:${t / ULT_UNLOCK * 100}%"></s></div><div class="ul-sub dim">TURN ${t}/${ULT_UNLOCK}</div>`;
+    } else if (me.inv.some(isUlt)) {
+      const k = me.inv.findIndex(isUlt), u = me.inv[k], uw = ultWait(me, u), more = me.inv.filter(isUlt).length - 1;
+      const ok = whose === "me" && !busy && phase === "battle" && handN(me) <= handMax(me) && canUse(me, u);
+      html += `<div class="ul-have${ok ? " go" : ""}${active === k ? " sel" : ""}" data-k="${k}">${cardHTML(u)}</div>` +
+              `<div class="ul-sub${uw ? "" : " rdy"}">${uw ? `⏳ Ready in <b>${uw}</b> turn${uw > 1 ? "s" : ""}` : ok ? "<b>READY</b> · click to use" : "<b>READY</b>"}${more > 0 ? ` · +${more} more` : ""}</div>`;
     } else if (!me.bp) {
       html += `<button class="ul-pick" ${whose === "me" && phase === "battle" ? "" : "disabled"}>✨ CHOOSE<br>BLUEPRINT</button>` +
               `<div class="ul-sub dim">${me.forged ? `Forged: ${me.forged}` : "Pick an Ultimate to build"}</div>`;
@@ -7550,13 +7565,25 @@ else
               `<div class="ul-sub"><b>${got}/5</b> cards added</div>`;
     }
     el.innerHTML = html;
-    el.classList.toggle("ready", open && !me.bp);
+    el.classList.toggle("ready", open && !me.bp && !me.inv.some(isUlt));
+    el.classList.toggle("holding", open && me.inv.some(isUlt));
+    const hv = el.querySelector(".ul-have");
+    if (hv) {
+      const k = +hv.dataset.k, u = me.inv[k];
+      hv.onmouseenter = () => showPreview(u); hv.onmouseleave = hidePreview;
+      if (hv.classList.contains("go")) hv.onclick = () => {
+        hidePreview(); Sound.play("select");
+        if (CARDS[u].target === "none") { myCard(k, {}); return; }
+        active = active === k ? -1 : k; moving = null; clearPick();
+        renderPanel(); refreshHover();
+      };
+    }
     const b = el.querySelector(".ul-pick"); if (b) b.onclick = openBlueprints;
     const nm = el.querySelector(".ul-name"); if (nm) { nm.onmouseenter = () => showPreview(nm.dataset.k); nm.onmouseleave = hidePreview; }
     el.querySelectorAll(".ul-slots i").forEach((ic, n) => { ic.onmouseenter = () => showPreview(ULT[me.bp.key].recipe[n]); ic.onmouseleave = hidePreview; });
   }
   function openBlueprints() {
-    if (sides.me.bp || whose !== "me" || phase !== "battle") return;
+    if (sides.me.bp || sides.me.inv.some(isUlt) || whose !== "me" || phase !== "battle") return;   // use your forged Ultimate first
     let ov = document.getElementById("bpov");
     if (!ov) { ov = document.createElement("div"); ov.id = "bpov"; ov.className = "bpov"; document.body.appendChild(ov); }
     ov.innerHTML = `<div class="bp-box"><button class="bp-x">✕</button><h2>CHOOSE AN ULTIMATE BLUEPRINT</h2>` +
@@ -7604,6 +7631,7 @@ else
   const placeCounts = {};
   function renderPanel() {
     renderPP();
+    renderUlt();
     hidePreview();
     panelBody.innerHTML = "";
     if (phase === "place") {
@@ -7651,10 +7679,11 @@ else
       return;
     }
     const mine = whose === "me" && !busy && phase === "battle";
-    const inv = sides.me.inv, over = inv.length > handMax(sides.me);
+    const inv = sides.me.inv, hn = handN(sides.me), over = hn > handMax(sides.me);
+    const shown = inv.map((key, k) => k).filter(k => !isUlt(inv[k]));           // a forged Ultimate sits in the ULTIMATE slot instead
     document.querySelector(".panel").classList.add("handmode");
     document.querySelector(".panel").classList.toggle("overhand", over);
-    panelTitle.innerHTML = `YOUR CARDS <span class="hcount${over ? " over" : ""}">${inv.length}/${handMax(sides.me)}</span>`;
+    panelTitle.innerHTML = `YOUR CARDS <span class="hcount${over ? " over" : ""}">${hn}/${handMax(sides.me)}</span>`;
     const top = document.createElement("div"); top.className = "handtop";
     const armed = mine && !over && active >= 0 && inv[active];
     document.body.classList.toggle("card-armed", !!armed);
@@ -7665,16 +7694,17 @@ else
       else modeHTML = `<div class="modepill basic${sides.me.shotsLeft > 0 ? "" : " used"}"><span class="mp-ic">🎯</span><b>FREE SHOT</b><small>${sides.me.shotsLeft > 1 ? sides.me.shotsLeft + " left" : sides.me.shotsLeft ? "once this turn" : "used"}</small></div>`;
     }
     top.innerHTML = over
-      ? `<div class="sellbar"><b>SELL CARDS</b><span class="hcount over">${inv.length}/${handMax(sides.me)}</span><small>${mine ? "tap a card to sell it · " : ""}sell ${inv.length - handMax(sides.me)} to keep playing</small></div>`
-      : `<span class="hcount ph">${inv.length}/${handMax(sides.me)}</span>` + modeHTML;
+      ? `<div class="sellbar"><b>SELL CARDS</b><span class="hcount over">${hn}/${handMax(sides.me)}</span><small>${mine ? "tap a card to sell it · " : ""}sell ${hn - handMax(sides.me)} to keep playing</small></div>`
+      : `<span class="hcount ph">${hn}/${handMax(sides.me)}</span>` + modeHTML;
     const x = top.querySelector(".mp-x");
     if (x) x.onclick = e => { e.stopPropagation(); Sound.play("select"); active = -1; moving = null; renderPanel(); refreshHover(); };
     panelBody.appendChild(top);
     const row = document.createElement("div"); row.className = "hand" + (over ? " over" : "");
-    if (!inv.length) {
+    if (!shown.length) {
       row.innerHTML = '<div class="empty-hand">No cards yet — pick one every turn or visit the 🛒 SHOP</div><div class="empty-hand short">🃏 No cards yet · get some in the 🛒 SHOP</div>';
     }
-    inv.forEach((key, k) => {
+    shown.forEach((k, vis) => {
+      const key = inv[k];
       const ok = mine && !over && canUse(sides.me, key);
       const slot = document.createElement("div");
       slot.className = "slot" + (k === active ? " sel" : "") + (over ? " selling" : !ok ? " off" : " ready") + (newCard && k === inv.length - 1 ? " new" : "");
@@ -7689,7 +7719,7 @@ else
       const ab = slot.querySelector(".addbp");
       if (ab) ab.onclick = e => { e.stopPropagation(); myBpAdd(k); };
       slot.dataset.k = k; slot.dataset.ok = ok ? 1 : 0;
-      const mid = (inv.length - 1) / 2, off = k - mid;                       // phones: cards held in a fan
+      const mid = (shown.length - 1) / 2, off = vis - mid;                   // phones: cards held in a fan
       slot.style.setProperty("--rot", (off * 5) + "deg"); slot.style.setProperty("--lift", (Math.abs(off) * Math.abs(off) * 3) + "px");
       slot.onmouseenter = () => showPreview(key);
       slot.onmouseleave = hidePreview;
@@ -7707,16 +7737,16 @@ else
     });
     newCard = false;
     // the tray always shows room for all the cards you can hold: empty spots are outlined
-    if (inv.length) for (let k = inv.length; k < handMax(sides.me); k++) { const e = document.createElement("div"); e.className = "slot empty"; e.innerHTML = "<i>⚓</i>"; row.appendChild(e); }
+    if (shown.length) for (let k = shown.length; k < handMax(sides.me); k++) { const e = document.createElement("div"); e.className = "slot empty"; e.innerHTML = "<i>⚓</i>"; row.appendChild(e); }
     // more than 6: they overlap like held cards so the panel never gets too wide
-    const n = Math.max(inv.length, handMax(sides.me));
+    const n = Math.max(shown.length, handMax(sides.me));
     const ov = n > 6 ? Math.max(0, (n * 98 - 6 * 98) / (n - 1)) : 0;   // wider than 6: overlap so the tray keeps its size
     row.style.setProperty("--ov", ov + "px");
     panelBody.appendChild(row);
     if (phase !== "battle") panelHint.textContent = "";
     else if (whose !== "me") panelHint.textContent = "Enemy is taking its turn…";
     else if (busy) panelHint.textContent = "…";
-    else if (over) panelHint.textContent = `Too many cards! Tap a card to sell it — ${inv.length - handMax(sides.me)} to go`;
+    else if (over) panelHint.textContent = `Too many cards! Tap a card to sell it — ${hn - handMax(sides.me)} to go`;
     else if (active < 0) panelHint.textContent = (sides.me.shotsLeft > 0 ? "Fire your free shot · " : "") + "play cards with your PP · then END TURN";
     else {
       const key = inv[active];
@@ -7901,7 +7931,7 @@ else
       return;
     }
     if (phase !== "battle" || whose !== "me" || busy) return;
-    if (me.inv.length > handMax(sides.me)) { setLog("Too many cards — sell some first"); Sound.play("deny"); nudgeHand(); return; }
+    if (handN(me) > handMax(sides.me)) { setLog("Too many cards — sell some first"); Sound.play("deny"); nudgeHand(); return; }
     const key = active >= 0 ? me.inv[active] : null;
 
     if (!key) {                                   // plain shot
@@ -7949,7 +7979,7 @@ else
   document.addEventListener("mousemove", e => {
     const z = e.target.closest && e.target.closest(".zone");
     const me = sides.me, key = active >= 0 ? me.inv[active] : null;
-    const show = z && phase === "battle" && whose === "me" && !busy && !document.body.classList.contains("touch") && me.inv.length <= handMax(sides.me) &&
+    const show = z && phase === "battle" && whose === "me" && !busy && !document.body.classList.contains("touch") && handN(me) <= handMax(sides.me) &&
                  (key ? true : z.id === "zone2");
     if (!show) { aimTag.classList.remove("show"); return; }
     const txt = (key ? `${CARDS[key].icon} ${CARDS[key].name.toUpperCase()}` : "🎯 BASIC SHOT") + (key && LINE_H[key] !== undefined ? `<span class="rothint"><kbd>R</kbd> ⟲ rotate</span>` : "");
@@ -9780,8 +9810,11 @@ else
       await until(() => me().inv.includes("orbital"));
       await say("Hold on to your hat…", { nodim: true });
       await wait(2900);
-      await say("<b>ULTIMATE FORGED!</b> The Orbital Laser is in your hand. Usually it needs 2 turns to charge — today it's ready right now.", { ok: true });
-      await pick("orbital", "Pick the <b>ORBITAL LASER</b>.");
+      await say("<b>ULTIMATE FORGED!</b> The Orbital Laser waits in your <b>ULTIMATE</b> slot — it never takes a spot in your hand. Usually it needs 2 turns to charge — today it's ready right now.", { ok: true, focus: "#ultpanel" });
+      { const c = cardCost("orbital", me()); if ((me().pp || 0) < c) { me().pp = c; renderPanel(); } }
+      await say("Pick the <b>ORBITAL LASER</b> in your Ultimate slot.", { focus: () => [document.querySelector("#ultpanel .ul-have")].filter(Boolean),
+        allow: el => !!el.closest("#ultpanel .ul-have"), hint: "Click the glowing card" });
+      await until(() => active >= 0 && me().inv[active] === "orbital");
       await say("Aim at the glowing square… and let it rip!", { cells: ["zone2", [66], 66], hint: "Click the glow" });
       await until(() => phase === "over");
     }
@@ -10052,7 +10085,7 @@ else
       if (phase !== "battle" || whose !== "me" || busy || botBusy) return;
       const pop = document.getElementById("popup");
       if (pop.classList.contains("show")) { const f = pop.querySelector(".flip"); if (f) f.click(); return; }   // charges: take a card
-      if (sides.me.inv.length > handMax(sides.me)) { sellCard(Math.max(0, sides.me.inv.findIndex(c => !noSell(c)))); return; }
+      if (handN(sides.me) > handMax(sides.me)) { sellCard(Math.max(0, sides.me.inv.findIndex(c => !noSell(c)))); return; }
       botBusy = true;
       setTimeout(() => { botBusy = false; if (phase === "battle" && whose === "me" && !busy) { if (sides.me.shotsLeft > 0) myShot(botAim()); else myEndTurn(); } }, 900 + Math.random() * 900);
     }, 400);
