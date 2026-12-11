@@ -3332,6 +3332,19 @@
   .lk-coin { display: inline-block; width: 15px; height: 15px; border-radius: 50%; flex: none; vertical-align: -2px;
     background: radial-gradient(circle at 35% 30%, #fff6c8, #ffd45a 40%, #b97c14 75%, #6e4508); box-shadow: inset 0 0 0 1.5px #8a5a12; }
   #home #invGrid .boost-item .lk-stage { height: 130px; }
+
+  /* ---- v136: shop / inventory tabs as picture tiles ---- */
+  #home :is(#menuShop, #menuInventory) .lk-tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; padding: 10px 4px 9px; min-height: 78px; }
+  #home :is(#menuShop, #menuInventory) .tab-ic { height: 34px; display: grid; place-items: center; transition: transform .18s; filter: drop-shadow(0 3px 5px #000a); }
+  #home :is(#menuShop, #menuInventory) .lk-tabs button:not(.on) .tab-ic { filter: drop-shadow(0 3px 5px #000a) saturate(.55) brightness(.8); }
+  #home :is(#menuShop, #menuInventory) .lk-tabs button:hover .tab-ic, #home :is(#menuShop, #menuInventory) .lk-tabs button.on .tab-ic { transform: translateY(-2px) scale(1.08); filter: drop-shadow(0 4px 6px #000b); }
+  #home :is(#menuShop, #menuInventory) .tab-lb { font-size: .74rem; letter-spacing: 2px; line-height: 1; white-space: nowrap; }
+  .tab-ic .ti-round { width: 34px; height: 34px; border-radius: 50%; }
+  .tab-ic .ti-tag { width: 70px; height: 22px; object-fit: fill; }
+  .tab-ic .ti-sq { width: 32px; height: 32px; border-radius: 5px; object-fit: cover; box-shadow: 0 0 0 2px #d4f1ff, 0 0 0 3px #0d1b2e; }
+  .tab-ic .ti-ship { width: 74px; height: 20px; object-fit: fill; }
+  .tab-ic .ti-frame { width: 30px; height: 30px; box-sizing: border-box; border-style: solid; border-width: 8px; border-image-slice: 100; border-image-repeat: round; background: url(assets/boards/classic.webp) center / cover; background-clip: padding-box; }
+  .tab-ic .ti-boost { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; font-size: 18px; background: linear-gradient(180deg, #8a5cff, #4a2aa8); box-shadow: inset 0 0 0 2px #c9b3ff; }
 </style>
 </head>
 <body>
@@ -3402,7 +3415,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 135</div>
+  <div class="buildtag">build 136</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -9752,13 +9765,21 @@
     const sea = it.sea || "#0a5288", hi = it.hi || "#2aa6d877", lo = it.lo || "#021a33aa";
     return `<div class="lk-sea" style="--s:${sea};--hi:${hi};--lo:${lo}"></div>`;
   }
+  // v136: each SHOP / INVENTORY tab gets a little picture of what's inside
+  const TAB_ART = { icon: `<img src="${ART}icons/anchor.webp" class="ti-round" alt="">`, tag: `<img src="${ART}tags/gold.webp" class="ti-tag" alt="">`,
+    board: `<img src="${ART}boards/classic.webp" class="ti-sq" alt="">`, sea: `<img src="${ART}boards/sea_tropical.webp" class="ti-sq" alt="">`,
+    ship: `<img src="${ART}ships/ship_steel_3.svg" class="ti-ship" alt="">`, frame: `<i class="ti-frame" style="border-image-source:url(${ART}frames/frame_rope.svg)"></i>`,
+    boost: `<span class="ti-boost">✨</span>` };
+  ["lkTabs", "invTabs"].forEach(id => document.querySelectorAll(`#${id} button[data-tab]`).forEach(b => {
+    if (TAB_ART[b.dataset.tab] && !b.querySelector(".tab-ic")) b.innerHTML = `<span class="tab-ic">${TAB_ART[b.dataset.tab]}</span><span class="tab-lb">${b.textContent}</span>`;
+  }));
   const lookTier = price => price >= 700 ? "t4" : price >= 400 ? "t3" : price >= 200 ? "t2" : "t1";       // v135: accent colour by price
   const coinI = '<i class="lk-coin"></i>';
   function renderLookShop() {
     const grid = document.getElementById("lkGrid");
     if (!grid) return;
     document.getElementById("lkCoins").textContent = Acct.coins();
-    document.getElementById("lkTabs").querySelectorAll("button").forEach(b => { const L = LOOKS[b.dataset.tab]; if (L && !b.querySelector("small")) b.insertAdjacentHTML("beforeend", ` <small>${L.length}</small>`); });
+    document.getElementById("lkTabs").querySelectorAll("button").forEach(b => { const L = LOOKS[b.dataset.tab], lb = b.querySelector(".tab-lb") || b; if (L && !b.querySelector("small")) lb.insertAdjacentHTML("beforeend", ` <small>${L.length}</small>`); });
     document.querySelectorAll("#lkTabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === lookTab));
     const online = Acct.online();
     grid.innerHTML = LOOKS[lookTab].map(it => {
