@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#7fffe8" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#7fffe8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e8fffb"/>
+      <stop offset=".55" stop-color="#9ff3e2"/>
+      <stop offset="1" stop-color="#3fbfae" stop-opacity=".35"/>
+    </linearGradient>
+    <linearGradient id="hat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a3442"/>
+      <stop offset="1" stop-color="#121821"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="120" cy="128" rx="112" ry="108" fill="url(#glow)"/>
+  <!-- wispy arms -->
+  <path d="M62 120 C34 116 22 98 18 80 C30 92 44 98 60 98 Z" fill="url(#body)" stroke="#0d1b2e" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M178 118 C206 112 220 94 224 74 C212 88 198 94 180 96 Z" fill="url(#body)" stroke="#0d1b2e" stroke-width="5" stroke-linejoin="round"/>
+  <!-- body with a wavy tail -->
+  <path d="M120 44 C164 44 186 76 186 118 L186 172 C186 186 178 200 168 214 C160 202 152 196 144 214 C136 200 126 196 120 218 C112 196 102 200 96 214 C88 196 80 202 72 214 C62 200 54 186 54 172 L54 118 C54 76 76 44 120 44 Z"
+        fill="url(#body)" stroke="#0d1b2e" stroke-width="6" stroke-linejoin="round"/>
+  <!-- face -->
+  <ellipse cx="98" cy="112" rx="11" ry="15" fill="#0d1b2e"/>
+  <ellipse cx="95" cy="106" rx="3.5" ry="4.5" fill="#7fffe8"/>
+  <!-- eye patch -->
+  <path d="M60 86 L178 120" stroke="#0d1b2e" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="142" cy="112" rx="15" ry="13" fill="#121821" stroke="#0d1b2e" stroke-width="4"/>
+  <!-- mouth -->
+  <ellipse cx="120" cy="150" rx="12" ry="16" fill="#0d1b2e"/>
+  <ellipse cx="120" cy="156" rx="7" ry="8" fill="#1f5a56"/>
+  <!-- tricorn hat -->
+  <path d="M44 70 C62 56 78 28 120 26 C162 28 178 56 196 70 C176 80 150 72 120 76 C90 72 64 80 44 70 Z"
+        fill="url(#hat)" stroke="#0d1b2e" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M56 68 C80 74 100 68 120 70 C140 68 160 74 184 68" fill="none" stroke="#d9a53b" stroke-width="4" stroke-linecap="round"/>
+  <!-- skull badge on the hat -->
+  <circle cx="120" cy="46" r="11" fill="#f0e6c8" stroke="#0d1b2e" stroke-width="3"/>
+  <circle cx="116" cy="45" r="2.6" fill="#0d1b2e"/><circle cx="124" cy="45" r="2.6" fill="#0d1b2e"/>
+  <path d="M117 52 L123 52" stroke="#0d1b2e" stroke-width="2"/>
+  <!-- sparkles -->
+  <path d="M30 150 l4 -10 l4 10 l-4 10 Z M204 160 l3 -8 l3 8 l-3 8 Z M196 40 l3 -8 l3 8 l-3 8 Z" fill="#cffff6"/>
+</svg>

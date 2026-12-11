@@ -776,8 +776,8 @@
   @keyframes pmapIn { 0% { transform: translate(-50%, -50%) scaleX(0) rotate(-6deg); opacity: 0; } 18% { transform: translate(-50%, -50%) scaleX(1) rotate(-3deg); opacity: 1; } 70% { opacity: .95; } 100% { transform: translate(-50%, -50%) scale(1.1) rotate(-3deg); opacity: 0; } }
   .fx.pmark { font: 400 120px/1 "Black Ops One", sans-serif; color: #e8453c; text-shadow: 0 0 10px #ffd45a, 0 3px 0 #000; animation: pmark 2.2s ease-out forwards; }
   @keyframes pmark { 0% { transform: translate(-50%, -50%) scale(3); opacity: 0; } 20% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
-  .fx.ghostship { width: 720px; animation: ghostIn 1.5s ease-in-out forwards; }
-  .fx.ghostship img { width: 100%; display: block; filter: drop-shadow(0 0 16px #7fffe8) saturate(0) brightness(1.7) sepia(1) hue-rotate(130deg); }
+  .fx.ghostship { width: 520px; animation: ghostIn 1.5s ease-in-out forwards; }
+  .fx.ghostship img { width: 100%; display: block; filter: drop-shadow(0 0 30px #7fffe8); opacity: .9; }
   @keyframes ghostIn { 0% { transform: translate(-150%, -90%); opacity: 0; } 35% { transform: translate(-90%, -90%); opacity: .8; } 70% { transform: translate(-80%, -90%); opacity: .8; } 100% { transform: translate(-60%, -90%); opacity: 0; } }
   .fx.broadship { width: 560px; transform: translate(-100%, -78%); animation: broadSail var(--d) linear forwards; z-index: 8; }
   .fx.broadship img { width: 100%; display: block; filter: drop-shadow(0 10px 12px #000b); }
@@ -3287,7 +3287,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 129</div>
+  <div class="buildtag">build 130</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -5925,7 +5925,7 @@
   // =====================================================================
   const PIRATE = {
     map:      { game: "grab",  name: "Treasure Map",          art: "assets/events/treasure_map.svg", desc: "Reveals the 2 smallest enemy ships still hidden" },
-    ghost:    { game: "keys",  name: "Ghost Fleet",            art: "assets/events/pirate_ship.svg",  desc: "Phantom ships land 3 sure hits, each on a different enemy ship", cls: "ghost" },
+    ghost:    { game: "keys",  name: "Ghost Fleet",            art: "assets/events/ghost_pirate.svg", desc: "Phantom pirates land 3 sure hits, each on a different enemy ship" },
     broad:    { game: "shot",  name: "Blackbeard's Broadside", art: "assets/events/pirate_ship.svg",  desc: "Sails down the enemy row with the most ship squares and hits up to 4 of them" },
     deadman:  { game: "draw",  name: "Dead Man's Shot",        art: "assets/icons/skull.webp",        desc: "Sinks the enemy's smallest ship still afloat" },
     kraken:   { game: "flags", name: "Kraken Rising",          art: "assets/events/tentacle.svg",     desc: "Drags down the most damaged enemy ship — up to 3 more hits on it" },
@@ -5979,7 +5979,7 @@
       let hits = 0;
       for (const s of targets) {
         const cells = unhitCells(s), j = cells[Math.floor(R() * cells.length)];
-        const g = fx(T, "ghostship", ...center(j), 1500); g.innerHTML = `<img src="assets/events/pirate_ship.svg" alt="">`;
+        const g = fx(T, "ghostship", ...center(j), 1500); g.innerHTML = `<img src="assets/events/ghost_pirate.svg" alt="">`;
         Sound.play("whoosh"); await wait(600);
         Sound.play("shot"); await wait(150);
         const r = pirStrike(T, j); if (r === "hit" || r === "sunk") hits++;
