@@ -3352,6 +3352,69 @@
   #ernSplash svg { width: 100%; height: 100%; display: block; }
   #ernSplash.out { opacity: 0; pointer-events: none; }
   html.no-splash #ernSplash { display: none; }
+
+  /* ---- v139: ULTIMATE entrance ---- */
+  .ultx { position: fixed; inset: 0; z-index: 46; pointer-events: none; overflow: hidden; display: grid; place-items: center; --uc: #ffd45a; --uc2: #fff6dc; }
+  .ultx.foe .ux-tag span { color: #ffb0a0; border-color: #ff5a4888; }
+  .ux-dim { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--uc) 22%, #000a) 0%, #000000e8 62%, #000 100%); animation: uxFade .45s ease-out both; }
+  .ux-bar { position: absolute; left: 0; right: 0; height: 11vh; background: #000; z-index: 3; animation: uxBar .45s cubic-bezier(.2, .9, .3, 1) both; }
+  .ux-bar.top { top: 0; --dir: -1; } .ux-bar.bot { bottom: 0; --dir: 1; }
+  .ux-bar::after { content: ""; position: absolute; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--uc), transparent); opacity: .7; }
+  .ux-bar.top::after { bottom: 0; } .ux-bar.bot::after { top: 0; }
+  @keyframes uxBar { from { transform: translateY(calc(var(--dir) * 100%)); } }
+  @keyframes uxFade { from { opacity: 0; } }
+  .ux-halo { position: absolute; width: 90vmin; height: 90vmin; border-radius: 50%; filter: blur(28px); opacity: 0;
+    background: radial-gradient(circle, color-mix(in srgb, var(--uc2) 70%, transparent) 0%, color-mix(in srgb, var(--uc) 45%, transparent) 30%, transparent 65%);
+    animation: uxHalo 2.6s ease-out .95s both; }
+  @keyframes uxHalo { 0% { opacity: 0; transform: scale(.3); } 12% { opacity: 1; transform: scale(1.15); } 60% { opacity: .8; transform: scale(1); } 100% { opacity: .65; transform: scale(1.05); } }
+  .ux-mote { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 16px 4px var(--uc), 0 0 6px #fff; opacity: 0;
+    animation: uxMote .75s cubic-bezier(.6, 0, .9, .5) var(--d) both; }
+  @keyframes uxMote { 0% { transform: translate(var(--x), var(--y)) scale(.4); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(0, 0) scale(1.4); opacity: 0; } }
+  .ux-flash { position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, #fff 0%, var(--uc2) 30%, transparent 70%); opacity: 0; animation: uxFlash .7s ease-out 1s both; z-index: 2; }
+  @keyframes uxFlash { 0% { opacity: 0; } 12% { opacity: 1; } 100% { opacity: 0; } }
+  .ux-ring { position: absolute; width: 40vmin; height: 40vmin; border-radius: 50%; border: 6px solid var(--uc2); box-shadow: 0 0 30px var(--uc), inset 0 0 30px var(--uc); opacity: 0;
+    animation: uxRing .8s cubic-bezier(.2, .8, .3, 1) 1s both; }
+  @keyframes uxRing { 0% { transform: scale(.2); opacity: 0; } 1% { transform: scale(.2); opacity: 1; } 100% { transform: scale(3.2); opacity: 0; border-width: 1px; } }
+  .ux-embers { position: absolute; inset: 0; }
+  .ux-ember { position: absolute; left: var(--x); bottom: -10px; width: 5px; height: 5px; border-radius: 50%; background: var(--uc2); box-shadow: 0 0 10px var(--uc); opacity: 0;
+    transform: scale(var(--s)); animation: uxEmber var(--d) ease-out calc(1.05s + var(--d) * .3) both; }
+  @keyframes uxEmber { 0% { opacity: 0; transform: translateY(0) scale(var(--s)); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-70vh) scale(var(--s)); } }
+  .ux-stage { position: relative; z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .ux-tag { animation: uxDrop .5s cubic-bezier(.2, 1.4, .4, 1) 1.15s both; }
+  .ux-tag span { display: inline-block; padding: 7px 26px; font: 400 1.2rem "Black Ops One", "Segoe UI", sans-serif; letter-spacing: 10px; color: var(--uc2);
+    border-top: 2px solid color-mix(in srgb, var(--uc) 70%, transparent); border-bottom: 2px solid color-mix(in srgb, var(--uc) 70%, transparent);
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--uc) 22%, transparent), transparent); text-shadow: 0 0 14px var(--uc); }
+  @keyframes uxDrop { from { opacity: 0; transform: translateY(-14px); } }
+  .ux-card { width: 340px; height: 486px; filter: drop-shadow(0 0 34px var(--uc)) drop-shadow(0 20px 40px #000c);
+    animation: uxSlam .62s cubic-bezier(.5, 0, .7, .4) .38s both, uxFloat 2s ease-in-out 1.05s infinite alternate; }
+  .ux-card .gcard { width: 340px; height: 486px; border-radius: 26px; }
+  @keyframes uxSlam { 0% { transform: perspective(900px) translateZ(700px) rotateX(35deg) rotateZ(-8deg); opacity: 0; } 60% { opacity: 1; }
+    100% { transform: perspective(900px) translateZ(0) rotateX(0) rotateZ(0); opacity: 1; } }
+  @keyframes uxFloat { from { translate: 0 0; } to { translate: 0 -8px; } }
+  .ux-name { font: 400 3.9rem/1 "Black Ops One", "Segoe UI", sans-serif; letter-spacing: 6px; white-space: nowrap;
+    background: linear-gradient(180deg, #fff 0%, var(--uc2) 40%, var(--uc) 75%, color-mix(in srgb, var(--uc) 60%, #000) 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 4px 0 #000) drop-shadow(0 0 18px color-mix(in srgb, var(--uc) 70%, transparent)); animation: uxName .55s cubic-bezier(.2, 1.2, .4, 1) 1.25s both; }
+  @keyframes uxName { from { opacity: 0; transform: scale(1.6); letter-spacing: 26px; filter: blur(8px); } }
+  .ultx.out { animation: uxOut .6s ease-in forwards; }
+  .ultx.out .ux-card { animation: uxBurst .5s ease-in forwards; }
+  @keyframes uxOut { to { opacity: 0; } }
+  @keyframes uxBurst { to { transform: scale(1.7); filter: blur(10px) brightness(2.2) drop-shadow(0 0 60px var(--uc)); opacity: 0; } }
+  /* per-Ultimate touches */
+  .ux-beam { position: absolute; top: 0; left: 50%; width: 120px; height: 100vh; margin-left: -60px; z-index: 1; opacity: 0;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--uc) 60%, transparent) 30%, #fff 50%, color-mix(in srgb, var(--uc) 60%, transparent) 70%, transparent);
+    filter: blur(6px); transform-origin: 50% 0; animation: uxBeam .9s ease-out .85s both; }
+  @keyframes uxBeam { 0% { opacity: 0; transform: scaleY(0) scaleX(.2); } 25% { opacity: 1; transform: scaleY(1) scaleX(1); } 100% { opacity: 0; transform: scaleY(1) scaleX(.1); } }
+  .ux-bolt { position: absolute; top: 0; width: 70px; height: 70vh; z-index: 1; opacity: 0; fill: #f4f8ff; filter: drop-shadow(0 0 12px var(--uc)) drop-shadow(0 0 30px var(--uc)); }
+  .ux-bolt.b1 { left: 30%; animation: uxBolt .5s steps(1) .95s both; } .ux-bolt.b2 { right: 28%; animation: uxBolt .45s steps(1) 1.38s both; }
+  @keyframes uxBolt { 0% { opacity: 0; } 1% { opacity: 1; } 20% { opacity: 0; } 35% { opacity: 1; } 60%, 100% { opacity: 0; } }
+  .fx-storm .ux-dim { animation: uxFade .45s ease-out both, uxStorm 2.6s steps(1) .9s; }
+  @keyframes uxStorm { 0%, 4%, 18%, 22%, 100% { filter: none; } 2%, 20% { filter: brightness(2.2); } }
+  .ux-slash { position: absolute; left: 50%; top: 50%; width: 120vmin; height: 10px; margin: -5px 0 0 -60vmin; z-index: 5; border-radius: 50%; opacity: 0;
+    background: linear-gradient(90deg, transparent, var(--uc2) 40%, #fff 50%, var(--uc2) 60%, transparent); box-shadow: 0 0 24px var(--uc); }
+  .ux-slash.s1 { transform: rotate(35deg) scaleX(0); animation: uxSlash .45s cubic-bezier(.2, .9, .3, 1) .95s both; --r: 35deg; }
+  .ux-slash.s2 { transform: rotate(-35deg) scaleX(0); animation: uxSlash .45s cubic-bezier(.2, .9, .3, 1) 1.1s both; --r: -35deg; }
+  @keyframes uxSlash { 0% { opacity: 0; transform: rotate(var(--r)) scaleX(0); } 1% { opacity: 1; transform: rotate(var(--r)) scaleX(0); } 50% { opacity: 1; transform: rotate(var(--r)) scaleX(1); } 100% { opacity: 0; transform: rotate(var(--r)) scaleX(1.05); } }
+  @media (prefers-reduced-motion: reduce) { .ultx *, .ultx { animation-duration: .01s !important; animation-delay: 0s !important; } }
 </style>
 </head>
 <body>
@@ -3524,7 +3587,7 @@ else
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 138</div>
+  <div class="buildtag">build 139</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -5183,17 +5246,33 @@ else
   }
 
   // a card's ability, with its animation
+  // v139: the Ultimate entrance — letterbox, energy gathers, the real card slams in, its name, then it bursts toward you
+  const ULT_FX = { orbital: { c: "#5fe6ff", c2: "#e8fdff", fx: "beam" }, tempest: { c: "#8fb4ff", c2: "#f2f6ff", fx: "storm" }, mutiny: { c: "#ff5a48", c2: "#ffe2a8", fx: "slash" } };
   async function ultCinema(A, key) {
-    const u = ULT[key], mine = A === sides.me;
-    const el = document.createElement("div"); el.className = "ultcine" + (mine ? "" : " foe");
-    el.innerHTML = `<div class="uc-rays"></div><div class="uc-flash"></div><div class="uc-box"><div class="uc-tag">${mine ? "ULTIMATE" : foeName().toUpperCase() + " · ULTIMATE"}</div>` +
-                   `<div class="uc-icon">${u.icon}</div><div class="uc-name">${u.name.toUpperCase()}</div><div class="uc-desc">${u.desc}</div></div>`;
+    const u = ULT[key], mine = A === sides.me, th = ULT_FX[key] || { c: "#ffd45a", c2: "#fff6dc", fx: "" };
+    const el = document.createElement("div"); el.className = "ultx" + (mine ? "" : " foe") + " fx-" + th.fx;
+    el.style.setProperty("--uc", th.c); el.style.setProperty("--uc2", th.c2);
+    const motes = Array.from({ length: 26 }, (_, i) => { const a = i / 26 * Math.PI * 2 + Math.random() * .3, d = 46 + Math.random() * 30;
+      return `<i class="ux-mote" style="--x:${(Math.cos(a) * d).toFixed(1)}vmin;--y:${(Math.sin(a) * d).toFixed(1)}vmin;--d:${(Math.random() * .35).toFixed(2)}s"></i>`; }).join("");
+    const embers = Array.from({ length: 18 }, () => `<i class="ux-ember" style="--x:${(Math.random() * 100).toFixed(1)}%;--d:${(1.1 + Math.random() * .9).toFixed(2)}s;--s:${(.6 + Math.random() * .8).toFixed(2)}"></i>`).join("");
+    const extra = th.fx === "beam" ? `<div class="ux-beam"></div>`
+      : th.fx === "storm" ? `<svg class="ux-bolt b1" viewBox="0 0 60 300"><path d="M34 0 L14 120 L32 124 L8 300 L46 104 L28 100 L48 0 Z"/></svg><svg class="ux-bolt b2" viewBox="0 0 60 300"><path d="M30 0 L44 110 L26 114 L50 300 L12 120 L32 116 L16 0 Z"/></svg>`
+      : th.fx === "slash" ? `<i class="ux-slash s1"></i><i class="ux-slash s2"></i>` : "";
+    el.innerHTML = `<div class="ux-dim"></div><div class="ux-bar top"></div><div class="ux-bar bot"></div><div class="ux-halo"></div>${motes}${extra}` +
+      `<div class="ux-flash"></div><div class="ux-ring"></div><div class="ux-embers">${embers}</div>` +
+      `<div class="ux-stage"><div class="ux-tag"><span>${mine ? "ULTIMATE" : escapeHTML(foeName()).toUpperCase() + "'S ULTIMATE"}</span></div>` +
+      `<div class="ux-card">${cardHTML(key, A)}</div><div class="ux-name">${u.name.toUpperCase()}</div></div>`;
     document.body.appendChild(el);
     Sound.play("riser", 1.1, 3);
-    setTimeout(() => { Sound.play("reveal", 3); Sound.play("boom", true); shake(); }, 1050);
-    await wait(2400);
-    el.classList.add("out"); setTimeout(() => el.remove(), 550);
-    await wait(250);
+    setTimeout(() => {
+      Sound.play("reveal", 3); Sound.play("boom", true); shake();
+      if (th.fx === "beam") Sound.play("rocketboom");
+      if (th.fx === "storm") { Sound.play("farboom"); setTimeout(() => Sound.play("farboom"), 420); }
+      if (th.fx === "slash") { Sound.play("rip"); setTimeout(() => Sound.play("rip"), 160); }
+    }, 1000);
+    await wait(2600);
+    el.classList.add("out"); setTimeout(() => el.remove(), 600);
+    await wait(380);
   }
   async function playCard(A, key, opts) {
     actionCharge = 0; atkId++;
