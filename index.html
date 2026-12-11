@@ -3227,6 +3227,67 @@
     body.touch #home .lb-tab { padding: 0 7px 0 9px !important; border-image-width: 0 8px !important; font-size: .56rem !important; }
     body.touch #home .lb-play { padding: 0 16px !important; }
   }
+
+  /* ---- v133: MAIN MENU TABS IN A COLUMN ON THE LEFT ---- */
+  #home .lobbybar .lb-nav { position: absolute; left: 22px; top: calc(100% + 22px); height: auto; width: 248px; flex-direction: column; align-items: stretch; gap: 6px;
+    padding: 20px 18px 22px; box-sizing: border-box; z-index: 6;
+    border-style: solid; border-width: 0; border-color: transparent; border-image: url(assets/ui/menu_bot_play_panel.webp) 60 60 60 60 fill / 30px 30px 30px 30px stretch; }
+  #home.show .lobbybar .lb-nav { animation: navIn .6s cubic-bezier(.2, .9, .3, 1) .25s both; }
+  @keyframes navIn { from { opacity: 0; transform: translateX(-40px); } }
+  #home .lobbybar .lb-nav .lb-play { height: 64px !important; width: 100%; font-size: 1.35rem !important; letter-spacing: 6px !important; margin-bottom: 8px; flex: none; }
+  #home .lobbybar .lb-nav .lb-tab { height: 46px !important; width: 100%; align-self: stretch; flex: none; text-align: center; justify-content: center;
+    padding: 0 30px !important; font-size: .9rem !important; letter-spacing: 3px !important; border-image-width: 0 14px !important; }
+  #home .lobbybar .lb-nav .lb-tab:hover { letter-spacing: 3px !important; transform: translateX(4px); }
+  #home .lobbybar .lb-nav .lb-tab::after { left: 8px !important; right: auto !important; top: 12px !important; bottom: 12px !important; width: 3px !important; height: auto !important; transform: scaleY(0); }
+  #home .lobbybar .lb-nav .lb-tab.on::after, #home .lobbybar .lb-nav .lb-tab:hover::after { transform: scaleY(1); }
+  #home .lobbybar .lb-nav .lb-tab.on { transform: translateX(6px); }
+  #home .lobbybar .lb-nav .lb-tab.dot::before { top: 50% !important; right: 14px !important; margin-top: -5px; }
+  #home .lobbybar .playdrop { top: calc(100% + 22px) !important; left: 284px !important; }
+  #home .home-inner { padding-left: 270px; box-sizing: border-box; }
+  @media (max-height: 820px) { #home .lobbybar .lb-nav { gap: 4px; padding: 16px 16px 18px; } #home .lobbybar .lb-nav .lb-tab { height: 40px !important; } #home .lobbybar .lb-nav .lb-play { height: 56px !important; } }
+  @media (max-height: 680px) { #home .lobbybar .lb-nav .lb-tab { height: 34px !important; font-size: .8rem !important; } #home .lobbybar .lb-nav .lb-play { height: 48px !important; margin-bottom: 4px; } }
+  /* card catalog */
+  #menuCatalog { width: 960px !important; }
+  .cat-sub { text-align: center; color: #9fb4c8; font-size: .9rem; margin: -4px 0 4px; }
+  #catTabs { flex-wrap: wrap; justify-content: center; }
+  #home #catTabs { flex-wrap: wrap; width: 100%; box-sizing: border-box; }
+  #home #catTabs button { white-space: nowrap; flex: 1 1 auto; padding: 9px 8px; letter-spacing: 1.5px; font-size: .8rem; }
+  #catTabs small { opacity: .6; font-size: .72em; margin-left: 2px; }
+  .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, 160px); justify-content: center; gap: 18px 16px; max-height: 56vh; overflow-y: auto; padding: 10px 6px 14px; width: 100%; box-sizing: border-box; }
+  .cat-item { display: flex; flex-direction: column; align-items: center; gap: 6px; transition: transform .15s; }
+  .cat-item:hover { transform: translateY(-5px); }
+  .cardpreview.incat { z-index: 70; transition: opacity .15s; }
+  .cat-item > .gcard { width: 160px; height: 228px; }
+  .cat-item > .ptile, .cat-item > .pcardbig, .cat-item > div:first-child:not(.gcard) { max-width: 160px; }
+  .cat-note { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: center; font-size: .72rem; color: #c9d6e2; max-width: 160px; }
+  .cat-note span { font-family: "Black Ops One", "Segoe UI", sans-serif; letter-spacing: 1px; color: #f0c66a; font-size: .66rem; width: 100%; text-align: center; }
+  .cat-note i .ai { width: 22px; height: 22px; }
+  .cat-note b { color: #fff; font-weight: 600; }
+  /* match history */
+  #menuHistory { width: 940px !important; }
+  .hs-sum { display: flex; justify-content: center; gap: 12px; margin: 2px 0 6px; }
+  .hs-sum div { min-width: 110px; padding: 8px 12px; border-radius: 8px; background: #06121fb3; border: 1px solid #8fa8bf33; text-align: center; }
+  .hs-sum b { display: block; font: 400 1.4rem "Black Ops One", "Segoe UI", sans-serif; color: #fff; }
+  .hs-sum b.g { color: #7dffa8; } .hs-sum b.r { color: #ff8a7a; }
+  .hs-sum small { font-size: .66rem; letter-spacing: 2px; color: #9fb4c8; }
+  .hs-list { width: 100%; max-height: 52vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 4px 6px 10px; box-sizing: border-box; }
+  .hs-empty { text-align: center; color: #9fb4c8; padding: 40px 0; }
+  .hs-row { display: grid; grid-template-columns: 74px 44px 1fr 74px 64px 92px 84px 96px 20px; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; cursor: pointer;
+    background: linear-gradient(90deg, #0c2236e6, #081625e6); border: 1px solid #8fa8bf2e; border-left: 5px solid #8fa8bf; transition: background .15s; }
+  .hs-row:hover { background: linear-gradient(90deg, #12304ae6, #0b1d30e6); }
+  .hs-row.win { border-left-color: #4fe08a; } .hs-row.loss { border-left-color: #ff6a5c; } .hs-row.left { border-left-color: #8a96a3; }
+  .hs-res { font: 400 1rem "Black Ops One", "Segoe UI", sans-serif; letter-spacing: 2px; }
+  .hs-row.win .hs-res { color: #7dffa8; } .hs-row.loss .hs-res { color: #ff8a7a; } .hs-row.left .hs-res { color: #a8b4c0; }
+  .hs-ic { width: 40px; height: 40px; border-radius: 50%; box-shadow: 0 3px 8px #000a; }
+  .hs-who { min-width: 0; } .hs-who b { display: block; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hs-who small { color: #9fb4c8; font-size: .76rem; }
+  .hs-st { text-align: center; } .hs-st b { display: block; color: #fff; font-size: 1rem; } .hs-st small { font-size: .6rem; letter-spacing: 1px; color: #8ea3b8; }
+  .hs-cards { display: flex; gap: 3px; justify-content: center; } .hs-cards .ai { width: 28px; height: 28px; } .hs-cards small { color: #6f8499; font-size: .7rem; }
+  .hs-more { color: #8ea3b8; transition: transform .2s; } .hs-row.open .hs-more { transform: rotate(180deg); }
+  .hs-detail { grid-column: 1 / -1; display: none; padding: 8px 40px 4px; }
+  .hs-row.open .hs-detail { display: block; }
+  .hs-detail .sr { display: grid; grid-template-columns: 1fr 200px 1fr; text-align: center; padding: 3px 0; border-top: 1px solid #8fa8bf1f; font-size: .9rem; }
+  .hs-detail .sr b { color: #9fb4c8; font-weight: 500; } .hs-detail .sr.head { border-top: 0; font-family: "Black Ops One", "Segoe UI", sans-serif; letter-spacing: 2px; color: #f0c66a; }
 </style>
 </head>
 <body>
@@ -3297,7 +3358,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 132</div>
+  <div class="buildtag">build 133</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -3488,9 +3549,11 @@
         <button class="lb-tab" data-go="host" data-view="menuHost">HOST</button>
         <button class="lb-tab" data-go="shop" data-view="menuShop">SHOP</button>
         <button class="lb-tab" data-go="inventory" data-view="menuInventory">INVENTORY</button>
+        <button class="lb-tab" data-go="catalog" data-view="menuCatalog">CATALOG</button>
         <button class="lb-tab" data-go="levels" data-view="menuLevels">LEVELS</button>
         <button class="lb-tab" data-go="missions" data-view="menuMissions">MISSIONS</button>
         <button class="lb-tab" data-go="ranks" data-view="menuRanks">RANKS</button>
+        <button class="lb-tab" data-go="history" data-view="menuHistory">HISTORY</button>
       </nav>
       <div class="lb-right">
         <div class="wallet show" id="wallet" title="Coins from multiplayer games"><span class="w-coins">🪙 <b id="wCoins">0</b></span><span class="w-rec" id="wRec"></span><span class="w-rank" id="wRank"></span></div>
@@ -3566,6 +3629,21 @@
         <div class="ms-reset" id="msReset"></div>
         <div class="ms-list" id="msList"></div>
         <div class="m-status" id="msStatus"></div>
+        <button class="mbtn small" data-back="1">BACK</button>
+      </div>
+
+      <div class="menu" id="menuCatalog">
+        <div class="m-title">CARD CATALOG</div>
+        <div class="cat-sub">Every card in the game · hover a card to see it bigger</div>
+        <div class="lk-tabs" id="catTabs"></div>
+        <div class="cat-grid" id="catGrid"></div>
+        <button class="mbtn small" data-back="1">BACK</button>
+      </div>
+
+      <div class="menu" id="menuHistory">
+        <div class="m-title">MATCH HISTORY</div>
+        <div class="hs-sum" id="hsSum"></div>
+        <div class="hs-list" id="hsList"></div>
         <button class="mbtn small" data-back="1">BACK</button>
       </div>
 
@@ -4659,6 +4737,24 @@
   window.addEventListener("resize", () => setTimeout(layoutRight, 50));
 
   const stats = { me: { fired: 0, hits: 0, sunk: 0, gold: 0, cards: 0 }, bot: { fired: 0, hits: 0, sunk: 0, gold: 0, cards: 0 } };
+  // v133: MATCH HISTORY — the last 50 games, kept on this computer
+  const HIST_KEY = "bs-history", HIST_MAX = 50;
+  let histT0 = 0, histCards = {}, histDone = true;
+  const loadHistory = () => { try { const h = JSON.parse(localStorage.getItem(HIST_KEY) || "[]"); return Array.isArray(h) ? h : []; } catch (e) { return []; } };
+  function saveHistory(result) {
+    if (histDone || !histT0) return;
+    histDone = true;
+    try {
+      const kind = TUT ? "tutorial" : mode !== "mp" ? "bot" : rankedGame ? "ranked" : vsKind === "quick" ? "normal" : "private";
+      const icon = mode === "mp" && Look.opp ? `icons/${lookOf("icon", Look.opp.icon).id}.webp` : "icons/skull.webp";
+      const pick = o => ({ fired: o.fired, hits: o.hits, sunk: o.sunk, gold: o.gold, cards: o.cards });
+      const top = Object.keys(histCards).sort((a, b) => histCards[b] - histCards[a]).slice(0, 3);
+      const h = loadHistory();
+      h.unshift({ t: Date.now(), r: result, kind, lvl: mode === "mp" || TUT ? null : botLevel, opp: mode === "mp" ? (oppName || "Opponent") : TUT ? "Training" : "Bot", icon,
+                  turns: sides.me.turns || 0, secs: Math.round((performance.now() - histT0) / 1000), me: pick(stats.me), foe: pick(stats.bot), top });
+      localStorage.setItem(HIST_KEY, JSON.stringify(h.slice(0, HIST_MAX)));
+    } catch (e) {}
+  }
   // +1 charge for every hit on an enemy ship
   function gainCharge(A) {
     if (A.charge >= CHARGE_CAP || actionCharge >= HIT_CHARGE_MAX) return;
@@ -4936,6 +5032,7 @@
   async function playCard(A, key, opts) {
     actionCharge = 0; atkId++;
     Tele.card(A === sides.me, key);
+    if (A === sides.me) histCards[key] = (histCards[key] || 0) + 1;
     const T = other(A), who = A === sides.me ? "You" : mode === "mp" && oppName ? oppName : "Enemy", name = CARDS[key].name;
     if (isUlt(key)) await ultCinema(A, key);
     if (key === "aoe") {
@@ -6079,6 +6176,7 @@
       }
     });
     phase = "battle"; shopQueue = []; seedMatch(); Tele.start();
+    histT0 = performance.now(); histCards = {}; histDone = false;
     if (mode === "bot" && !TUT) Acct.botBegin();                       // v118: bot games give (half) XP
     document.body.classList.add("battle-in");
     starterDue = true; setTimeout(starterPack, BANNER_MS + 200);
@@ -6232,6 +6330,7 @@
     if (mode === "mp") Acct.finish(win, false);
     else if (!TUT) Acct.botEnd(win);
     Tele.match(win ? "win" : "loss");
+    saveHistory(win ? "win" : "loss");
   }
 
   // my actions --------------------------------------------------------
@@ -8245,6 +8344,7 @@
     home.dataset.view = id;
     document.querySelectorAll(".lobbybar [data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === id));
     const pd = document.getElementById("playDrop"); if (pd) pd.classList.remove("open");
+    if (typeof catPreviewOff === "function") catPreviewOff();
     if (id === "menuMain" && typeof renderLobby === "function") renderLobby();
   }
   function enterMenu() {
@@ -9688,6 +9788,82 @@
     if (!st.dataset.keep) st.textContent = invTab === "frame" ? "A new board frame unlocks every 5 levels — see LEVELS" : online ? "" : Acct.on ? "Connecting…" : "Changing your look needs an internet connection";
   }
   document.querySelector('[data-go="inventory"]').onclick = () => { showMenu("menuInventory"); renderInventory(); };
+  // ---- v133: CARD CATALOG ----
+  const CAT_TABS = [["all", "ALL"], ["common", "COMMON"], ["rare", "RARE"], ["epic", "EPIC"], ["legendary", "LEGENDARY"], ["ultimate", "ULTIMATE"], ["passive", "PASSIVES"], ["pirate", "PIRATE"]];
+  let catTab = "all";
+  function catItems(tab) {
+    const out = [];
+    const add = (r, keys) => keys.forEach(k => out.push({ r, k }));
+    ["common", "rare", "epic", "legendary"].forEach(r => { if (tab === "all" || tab === r) add(r, [...RARITY[r].cards].sort((a, b) => CARDS[a].name.localeCompare(CARDS[b].name))); });
+    if (tab === "all" || tab === "ultimate") add("ultimate", Object.keys(ULT));
+    if (tab === "all" || tab === "passive") add("passive", Object.keys(PASSIVES));
+    if (tab === "all" || tab === "pirate") add("pirate", Object.keys(PIRATE));
+    return out;
+  }
+  function catPreviewOff() { const pv = document.getElementById("cardPreview"); if (pv && pv.classList.contains("incat")) { hidePreview(); pv.classList.remove("incat"); pv.style.left = pv.style.top = ""; } }
+  function renderCatalog() {
+    catPreviewOff();
+    const tabs = document.getElementById("catTabs");
+    tabs.innerHTML = CAT_TABS.map(([t, l]) => `<button data-tab="${t}" class="${t === catTab ? "on" : ""}">${l} <small>${catItems(t).length}</small></button>`).join("");
+    tabs.querySelectorAll("button").forEach(b => b.onclick = () => { catTab = b.dataset.tab; Sound.play("select"); renderCatalog(); });
+    const grid = document.getElementById("catGrid");
+    grid.innerHTML = catItems(catTab).map(({ r, k }) => {
+      const face = r === "passive" ? passiveHTML(k, sides.me) : r === "pirate" ? pirateCardHTML(k) : cardHTML(k, sides.me);
+      const note = r === "ultimate" ? `<div class="cat-note"><span>FORGED FROM</span>${ULT[k].recipe.map(c => `<i title="${CARDS[c].name}">${CARDS[c].icon}</i>`).join("")}</div>`
+                 : r === "pirate" ? `<div class="cat-note"><span>WIN</span><b>${GAMES[PIRATE[k].game].title}</b></div>`
+                 : "";
+      return `<div class="cat-item" data-r="${r}" data-k="${k}">${face}${note}</div>`;
+    }).join("");
+    grid.querySelectorAll(".cat-item").forEach(el => {
+      const { r, k } = el.dataset;
+      if (r === "pirate") return;
+      el.onmouseenter = () => {                                // the big view opens beside the card, on whichever side has room
+        showPreview(k, sides.me);
+        const pv = document.getElementById("cardPreview"), c = pv.querySelector(".gcard, .ptile, .pcardbig") || pv.firstElementChild;
+        const sc = parseFloat(pv.style.getPropertyValue("--pv")) || 1.6, w = (c ? c.offsetWidth : 150) * sc, h = (c ? c.offsetHeight : 214) * sc;
+        const r = el.getBoundingClientRect(), right = r.right + 24 + w / 2, left = r.left - 24 - w / 2;
+        pv.classList.add("incat");
+        pv.style.left = (right + w / 2 < innerWidth - 8 ? right : left) + "px";
+        pv.style.top = Math.max(h / 2 + 8, Math.min(innerHeight - h / 2 - 8, r.top + r.height / 2)) + "px";
+      };
+      el.onmouseleave = catPreviewOff;
+    });
+    grid.scrollTop = 0;
+  }
+  document.querySelector('[data-go="catalog"]').onclick = () => { showMenu("menuCatalog"); renderCatalog(); };
+  // ---- v133: MATCH HISTORY ----
+  const KIND_LABEL = { ranked: "Ranked", normal: "Online", private: "Private game", bot: "Bot", tutorial: "Basic training" };
+  const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  const agoText = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : m < 2880 ? "yesterday" : new Date(t).toLocaleDateString(); };
+  const accOf = s => s && s.fired ? Math.round(s.hits / s.fired * 100) + "%" : "—";
+  function renderHistory() {
+    const h = loadHistory(), wins = h.filter(m => m.r === "win").length, losses = h.length - wins;
+    const avg = h.length ? Math.round(h.reduce((a, m) => a + (m.secs || 0), 0) / h.length) : 0;
+    document.getElementById("hsSum").innerHTML = h.length
+      ? [["GAMES", h.length], ["WINS", wins, "g"], ["LOSSES", losses, "r"], ["WIN RATE", Math.round(wins / h.length * 100) + "%"], ["AVG TIME", mmss(avg)]]
+          .map(([l, v, c]) => `<div><b class="${c || ""}">${v}</b><small>${l}</small></div>`).join("")
+      : "";
+    const list = document.getElementById("hsList");
+    if (!h.length) { list.innerHTML = `<div class="hs-empty">No matches yet — play a game and it shows up here.</div>`; return; }
+    const row = (label, a, b) => `<div class="sr"><span>${a}</span><b>${label}</b><span>${b}</span></div>`;
+    list.innerHTML = h.map((m, n) => {
+      const res = m.r === "win" ? "WIN" : m.r === "left" ? "LEFT" : "LOSS";
+      const mode = (KIND_LABEL[m.kind] || "Match") + (m.lvl ? " · " + m.lvl[0].toUpperCase() + m.lvl.slice(1) : "");
+      const cards = (m.top || []).filter(k => CARDS[k]).map(k => `<i title="${CARDS[k].name}">${CARDS[k].icon}</i>`).join("");
+      return `<div class="hs-row ${m.r}" data-n="${n}">` +
+        `<div class="hs-res">${res}</div><img class="hs-ic" src="${ART}${m.icon}" alt="">` +
+        `<div class="hs-who"><b>vs ${escapeHTML(m.opp || "")}</b><small>${mode} · ${agoText(m.t)}</small></div>` +
+        `<div class="hs-st"><b>${mmss(m.secs || 0)}</b><small>TIME</small></div><div class="hs-st"><b>${m.turns}</b><small>TURNS</small></div>` +
+        `<div class="hs-st"><b>${m.me.sunk}–${m.foe.sunk}</b><small>SHIPS SUNK</small></div><div class="hs-st"><b>${accOf(m.me)}</b><small>ACCURACY</small></div>` +
+        `<div class="hs-cards">${cards || "<small>no cards</small>"}</div><div class="hs-more">▾</div>` +
+        `<div class="hs-detail"><div class="sr head"><span>YOU</span><b></b><span>${escapeHTML((m.opp || "").toUpperCase())}</span></div>` +
+          row("Squares fired at", m.me.fired, m.foe.fired) + row("Hits", m.me.hits, m.foe.hits) + row("Accuracy", accOf(m.me), accOf(m.foe)) +
+          row("Ships sunk", m.me.sunk, m.foe.sunk) + row("Gold earned", m.me.gold, m.foe.gold) + row("Cards played", m.me.cards, m.foe.cards) + `</div></div>`;
+    }).join("");
+    list.querySelectorAll(".hs-row").forEach(r => r.onclick = () => { r.classList.toggle("open"); Sound.play("select"); });
+    list.scrollTop = 0;
+  }
+  document.querySelector('[data-go="history"]').onclick = () => { showMenu("menuHistory"); renderHistory(); };
   document.getElementById("invTabs").onclick = e => {
     const b = e.target.closest("button[data-tab]"); if (!b) return;
     invTab = b.dataset.tab; delete document.getElementById("invStatus").dataset.keep; Sound.play("select"); renderInventory();
@@ -9840,7 +10016,7 @@
   document.getElementById("leaveYes").onclick = () => leaveGame();
   document.getElementById("leaveNo").onclick = () => document.getElementById("leaveBox").classList.remove("show");
   function leaveGame() {
-    if (phase === "battle") Tele.match("left");
+    if (phase === "battle") { Tele.match("left"); saveHistory("left"); }
     if (mode === "mp") Net.send({ t: "bye" });
     setTimeout(reloadGame, 250);
   }
