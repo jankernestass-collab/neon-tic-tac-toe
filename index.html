@@ -3288,6 +3288,50 @@
   .hs-row.open .hs-detail { display: block; }
   .hs-detail .sr { display: grid; grid-template-columns: 1fr 200px 1fr; text-align: center; padding: 3px 0; border-top: 1px solid #8fa8bf1f; font-size: .9rem; }
   .hs-detail .sr b { color: #9fb4c8; font-weight: 500; } .hs-detail .sr.head { border-top: 0; font-family: "Black Ops One", "Segoe UI", sans-serif; letter-spacing: 2px; color: #f0c66a; }
+
+  /* ---- v135: MENU SHOP + INVENTORY: cleaner display-case tiles ---- */
+  #menuShop, #menuInventory { width: 900px !important; }
+  #home :is(#menuShop, #menuInventory) .lk-coins { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px 6px 10px; border-radius: 999px; font-size: 1.15rem; letter-spacing: 1px;
+    background: linear-gradient(180deg, #2a1d06, #140d02); border: 1px solid #d6a24a99; box-shadow: inset 0 1px 0 #ffe9a833, 0 4px 12px #0008; }
+  #home :is(#menuShop, #menuInventory) .lk-coins small { font-family: var(--lb-ui); font-size: .62rem; letter-spacing: 2px; color: #c9a868; }
+  #home :is(#menuShop, #menuInventory) .lk-tabs { width: 100%; box-sizing: border-box; padding: 5px; gap: 4px; border-radius: 10px; background: #030912; border: 1px solid #8fa8bf22; }
+  #home :is(#menuShop, #menuInventory) .lk-tabs button { border-radius: 7px; padding: 11px 0; font-size: .82rem; letter-spacing: 2px; transition: color .15s, background .15s; }
+  #home :is(#menuShop, #menuInventory) .lk-tabs button small { font-family: var(--lb-ui); font-size: .68rem; letter-spacing: 0; opacity: .55; margin-left: 3px; }
+  #home :is(#menuShop, #menuInventory) .lk-grid { width: 100%; box-sizing: border-box; grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); gap: 14px; max-height: 470px; padding: 10px 8px 26px;
+    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 28px), transparent); }
+  #home :is(#menuShop, #menuInventory) .lk-item { --tc: #8fa8bf; position: relative; gap: 0; padding: 0 0 12px; border-radius: 12px; overflow: hidden;
+    background: linear-gradient(180deg, #102638, #0a1826 60%, #08131f); border: 1px solid #8fa8bf2a; box-shadow: 0 6px 16px #0007, inset 0 1px 0 #ffffff12;
+    transition: transform .18s, border-color .18s, box-shadow .18s; }
+  #home :is(#menuShop, #menuInventory) .lk-item.t2 { --tc: #4fb4ff; } #home :is(#menuShop, #menuInventory) .lk-item.t3 { --tc: #b57aff; } #home :is(#menuShop, #menuInventory) .lk-item.t4 { --tc: #ffc845; }
+  #home :is(#menuShop, #menuInventory) .lk-item::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--tc); box-shadow: 0 0 12px var(--tc); opacity: .9; }
+  #home :is(#menuShop, #menuInventory) .lk-item:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--tc) 60%, transparent); box-shadow: 0 12px 24px #000a, 0 0 18px color-mix(in srgb, var(--tc) 25%, transparent); }
+  #home :is(#menuShop, #menuInventory) .lk-stage { width: 100%; height: 112px; display: grid; place-items: center; margin-bottom: 10px; box-sizing: border-box; padding: 12px 10px;
+    background: radial-gradient(ellipse at 50% 70%, color-mix(in srgb, var(--tc) 22%, transparent), transparent 70%),
+      repeating-linear-gradient(0deg, #ffffff05 0 1px, transparent 1px 14px), repeating-linear-gradient(90deg, #ffffff05 0 1px, transparent 1px 14px), #06111c;
+    border-bottom: 1px solid #8fa8bf1f; }
+  #home :is(#menuShop, #menuInventory) .lk-stage > * { max-width: 100%; }
+  #home :is(#menuShop, #menuInventory) .lk-stage .lk-iconprev { height: auto; } #home :is(#menuShop, #menuInventory) .lk-stage .picon { transform: scale(1.15); filter: drop-shadow(0 6px 10px #000a); }
+  #home :is(#menuShop, #menuInventory) .lk-stage .lk-tagprev { height: auto; }
+  #home :is(#menuShop, #menuInventory) .lk-stage .lk-board { width: 78px; height: 78px; }
+  #home :is(#menuShop, #menuInventory) .lk-stage :is(.lk-sea, .lk-ship) { height: 84px; border-radius: 8px; box-shadow: inset 0 0 0 1px #ffffff1a, 0 4px 10px #0008; }
+  #home :is(#menuShop, #menuInventory) .lk-name { padding: 0 10px; margin-bottom: 10px; font-size: .86rem; font-weight: 700; color: #eef4fa; text-align: center; }
+  #home :is(#menuShop, #menuInventory) .lk-btn { width: calc(100% - 24px); display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 0; border-radius: 999px;
+    font-size: .85rem; font-weight: 700; letter-spacing: .5px; transition: filter .15s, transform .1s; }
+  #home :is(#menuShop, #menuInventory) .lk-btn.buy { color: #2a1903; border: 1px solid #fff0b8; background: linear-gradient(180deg, #ffe9a8, #e8b44e 55%, #b47a1e); box-shadow: 0 3px 0 #6e4508, 0 6px 12px #0007; }
+  #home :is(#menuShop, #menuInventory) .lk-btn.buy:hover { filter: brightness(1.08); } #home :is(#menuShop, #menuInventory) .lk-btn.buy:active { transform: translateY(2px); box-shadow: 0 1px 0 #6e4508; }
+  #home :is(#menuShop, #menuInventory) .lk-btn.buy.poor { opacity: 1; color: #9aa9b8; border-color: #8fa8bf44; background: #142334; box-shadow: none; }
+  #home :is(#menuShop, #menuInventory) .lk-btn.buy.poor .lk-coin { filter: grayscale(1) brightness(.8); }
+  #home :is(#menuShop, #menuInventory) .lk-btn.confirm { color: #2a1903; border: 1px solid #fff; background: linear-gradient(180deg, #fff6d0, #ffd45a); }
+  #home :is(#menuShop, #menuInventory) .lk-btn.worn { color: #7dffb6; border: 1px solid #4fe08a66; background: #0a2a1c; }
+  #home :is(#menuShop, #menuInventory) .lk-btn.equip { color: #e6f2fb; border: 1px solid #8fc3eb77; background: linear-gradient(180deg, #1d4d78, #12304d); }
+  #home :is(#menuShop, #menuInventory) .lk-btn.equip:hover:not(:disabled) { filter: brightness(1.15); }
+  #home :is(#menuShop, #menuInventory) .lk-item.worn { border-color: #4fe08a88; box-shadow: 0 6px 16px #0007, 0 0 0 1px #4fe08a44; }
+  #home :is(#menuShop, #menuInventory) .lk-item.worn::after { content: "✓"; position: absolute; top: 10px; right: 10px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+    background: #1fa35a; color: #fff; font-size: .75rem; font-weight: 800; box-shadow: 0 2px 6px #000a; }
+  #home :is(#menuShop, #menuInventory) .m-status { min-height: 1.2em; font-size: .85rem; color: #9fb4c8; }
+  .lk-coin { display: inline-block; width: 15px; height: 15px; border-radius: 50%; flex: none; vertical-align: -2px;
+    background: radial-gradient(circle at 35% 30%, #fff6c8, #ffd45a 40%, #b97c14 75%, #6e4508); box-shadow: inset 0 0 0 1.5px #8a5a12; }
+  #home #invGrid .boost-item .lk-stage { height: 130px; }
 </style>
 </head>
 <body>
@@ -3358,7 +3402,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 134</div>
+  <div class="buildtag">build 135</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -9708,10 +9752,13 @@
     const sea = it.sea || "#0a5288", hi = it.hi || "#2aa6d877", lo = it.lo || "#021a33aa";
     return `<div class="lk-sea" style="--s:${sea};--hi:${hi};--lo:${lo}"></div>`;
   }
+  const lookTier = price => price >= 700 ? "t4" : price >= 400 ? "t3" : price >= 200 ? "t2" : "t1";       // v135: accent colour by price
+  const coinI = '<i class="lk-coin"></i>';
   function renderLookShop() {
     const grid = document.getElementById("lkGrid");
     if (!grid) return;
     document.getElementById("lkCoins").textContent = Acct.coins();
+    document.getElementById("lkTabs").querySelectorAll("button").forEach(b => { const L = LOOKS[b.dataset.tab]; if (L && !b.querySelector("small")) b.insertAdjacentHTML("beforeend", ` <small>${L.length}</small>`); });
     document.querySelectorAll("#lkTabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === lookTab));
     const online = Acct.online();
     grid.innerHTML = LOOKS[lookTab].map(it => {
@@ -9719,9 +9766,9 @@
       const key = lookTab + "." + it.id, poor = !owned && Acct.coins() < it.price;
       let btn;
       if (owned) btn = `<button class="lk-btn worn" disabled>✓ OWNED</button>`;          // v118: putting things on happens in INVENTORY
-      else if (lookConfirm === key) btn = `<button class="lk-btn confirm" data-act="buy" data-id="${it.id}">CONFIRM 🪙 ${it.price}</button>`;
-      else btn = `<button class="lk-btn buy${poor ? " poor" : ""}" data-act="ask" data-id="${it.id}"${online ? "" : " disabled"}>🪙 ${it.price}</button>`;
-      return `<div class="lk-item${worn ? " worn" : ""}${owned ? " owned" : ""}">${lookPreview(lookTab, it)}<div class="lk-name">${it.name}</div>${btn}</div>`;
+      else if (lookConfirm === key) btn = `<button class="lk-btn confirm" data-act="buy" data-id="${it.id}">BUY FOR ${coinI}${it.price}?</button>`;
+      else btn = `<button class="lk-btn buy${poor ? " poor" : ""}" data-act="ask" data-id="${it.id}"${online ? "" : " disabled"}>${coinI}${it.price}</button>`;
+      return `<div class="lk-item ${lookTier(it.price)}${worn ? " worn" : ""}${owned ? " owned" : ""}"><div class="lk-stage">${lookPreview(lookTab, it)}</div><div class="lk-name">${it.name}</div>${btn}</div>`;
     }).join("");
     if (!online) document.getElementById("lkStatus").textContent = Acct.on ? "Connecting to the shop…" : "The shop needs an internet connection";
   }
@@ -9771,7 +9818,7 @@
     if (invTab === "boost") {
       grid.innerHTML = Object.keys(BOOSTS).map(k => {
         const B = BOOSTS[k], n = pr ? pr[B.have] | 0 : 0, l = pr ? pr[B.left] | 0 : 0;
-        return `<div class="lk-item boost-item">${boostCard(k)}<div class="lk-name">${B.desc}</div>` +
+        return `<div class="lk-item boost-item t3"><div class="lk-stage">${boostCard(k)}</div><div class="lk-name">${B.desc}</div>` +
                `<div class="bst-own">You have <b>${n}</b></div>${l ? `<div class="bst-on">⚡ Active — ${l} match${l > 1 ? "es" : ""} left</div>` : ""}` +
                `<button class="lk-btn equip" data-act="use" data-id="${k}"${n > 0 && online ? "" : " disabled"}>${n > 0 ? "USE" : "NONE YET"}</button></div>`;
       }).join("");
@@ -9783,7 +9830,7 @@
       const worn = Look.me[invTab] === it.id;
       const btn = worn ? `<button class="lk-btn worn" disabled>✓ EQUIPPED</button>`
                        : `<button class="lk-btn equip" data-act="equip" data-id="${it.id}"${online ? "" : " disabled"}>EQUIP</button>`;
-      return `<div class="lk-item owned${worn ? " worn" : ""}">${invTab === "frame" ? framePrev(it.id) : lookPreview(invTab, it)}<div class="lk-name">${it.name}</div>${btn}</div>`;
+      return `<div class="lk-item owned ${lookTier(it.price || 0)}${worn ? " worn" : ""}"><div class="lk-stage">${invTab === "frame" ? framePrev(it.id) : lookPreview(invTab, it)}</div><div class="lk-name">${it.name}</div>${btn}</div>`;
     }).join("");
     if (!st.dataset.keep) st.textContent = invTab === "frame" ? "A new board frame unlocks every 5 levels — see LEVELS" : online ? "" : Acct.on ? "Connecting…" : "Changing your look needs an internet connection";
   }
