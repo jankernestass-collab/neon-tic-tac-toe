@@ -743,16 +743,58 @@
   .ev-line { margin-top: 4px; font: 600 .85rem "Segoe UI", sans-serif; color: #cfe3f7; }
   .ev-line b { color: #fff; } .ev-line.good b { color: #8dffb0; } .ev-line.bad b { color: #ff8a7a; }
   .ev-wait { font: 600 .85rem "Segoe UI", sans-serif; color: #9fc6e8; animation: lockPulse 1s infinite alternate; }
-  /* v125: Coin Grab */
-  .cg-field { position: relative; height: 270px; border-radius: 12px; overflow: hidden; cursor: crosshair; user-select: none;
+  /* v125/v126: pirate mini-games */
+  .mg-field { position: relative; height: 270px; border-radius: 12px; overflow: hidden; user-select: none;
     background: radial-gradient(ellipse at 50% 120%, #2a6aa8, #0f3159 70%); box-shadow: inset 0 0 0 2px #c9962e66, inset 0 8px 24px #0008; }
-  .cg-score { position: absolute; right: 12px; top: 8px; z-index: 3; display: flex; flex-direction: column; align-items: flex-end; pointer-events: none; }
-  .cg-score small { font: 800 .6rem "Segoe UI", sans-serif; letter-spacing: 2px; color: #9fc6e8; }
-  .cg-score b { font: 400 2rem/1 "Black Ops One", "Segoe UI", sans-serif; color: #ffe45c; text-shadow: 0 3px 0 #000; }
-  .cg-score b.bump { animation: evPop .25s; }
-  .cg-count { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; pointer-events: none; transition: opacity .3s;
+  .mg-grab, .mg-shot { cursor: crosshair; }
+  .mg-score { position: absolute; right: 12px; top: 8px; z-index: 5; display: flex; flex-direction: column; align-items: flex-end; pointer-events: none; }
+  .mg-score small { font: 800 .6rem "Segoe UI", sans-serif; letter-spacing: 2px; color: #9fc6e8; }
+  .mg-score b { font: 400 2rem/1 "Black Ops One", "Segoe UI", sans-serif; color: #ffe45c; text-shadow: 0 3px 0 #000; }
+  .mg-score b.bump { animation: mgBump .25s; }
+  @keyframes mgBump { 50% { transform: scale(1.25); } }
+  .mg-count { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; pointer-events: none; transition: opacity .3s;
     font: 400 3.2rem "Black Ops One", "Segoe UI", sans-serif; letter-spacing: 6px; color: #fff; text-shadow: 0 0 24px #ffe45c88, 0 4px 0 #000; }
-  .cg-count.pop { animation: evPop .4s cubic-bezier(.2, 1.6, .4, 1); } .cg-count.go { color: #ffe45c; } .cg-count.gone { opacity: 0; }
+  .mg-count.pop { animation: evPop .4s cubic-bezier(.2, 1.6, .4, 1); } .mg-count.go { color: #ffe45c; } .mg-count.gone { opacity: 0; }
+  /* Quick Keys */
+  .qk-tile { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 140px; height: 140px; border-radius: 22px; display: grid; place-items: center;
+    background: linear-gradient(180deg, #17497c, #0a2240); border: 3px solid #c9962e; box-shadow: 0 10px 24px #000a; }
+  .qk-tile b { position: relative; font: 400 4.6rem/1 "Black Ops One", "Segoe UI", sans-serif; color: #fff; text-shadow: 0 4px 0 #000; }
+  .qk-ring { position: absolute; inset: -9px; border-radius: 28px; border: 4px solid #ffe45c; clip-path: inset(0 0 0 0); }
+  @keyframes qkRing { from { opacity: 1; transform: scale(1); } to { opacity: .15; transform: scale(.86); border-color: #ff6a4a; } }
+  .qk-tile.ok { border-color: #8dffb0; box-shadow: 0 0 24px #8dffb0aa; } .qk-tile.bad { border-color: #ff6a4a; animation: evShake .3s; }
+  @keyframes evShake { 25%, 75% { translate: calc(-50% - 6px) -50%; } 50% { translate: calc(-50% + 6px) -50%; } }
+  /* Cannon Shot */
+  .mg-shot { background: repeating-linear-gradient(180deg, transparent 0 22px, #ffffff0c 22px 24px), radial-gradient(ellipse at 50% 120%, #2a6aa8, #0f3159 70%); }
+  .cs-ship { position: absolute; left: 0; translate: -110% -50%; z-index: 1; animation: csSail var(--d) linear forwards; filter: drop-shadow(0 4px 4px #0008); }
+  .cs-ship.rtl { left: 100%; translate: 10% -50%; animation-name: csSailBack; } .cs-ship.rtl img { transform: scaleX(-1); }
+  .cs-ship img { width: 100%; display: block; pointer-events: none; }
+  @keyframes csSail { to { left: 100%; translate: 10% -50%; } }
+  @keyframes csSailBack { to { left: 0; translate: -110% -50%; } }
+  .cs-ship.sunk { animation-play-state: paused; } .cs-ship.sunk img { animation: csSink .5s forwards; }
+  @keyframes csSink { to { transform: translateY(14px) rotate(14deg); opacity: 0; filter: brightness(.4); } }
+  .cs-splash { position: absolute; z-index: 3; width: 44px; height: 44px; translate: -50% -50%; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, #ffffffcc, #9fdcff66 45%, transparent 70%); animation: csSplash .6s ease-out forwards; }
+  .cs-splash.hit { background: radial-gradient(circle, #fff6c8, #ffb02e 40%, #ff6a1f00 70%); width: 70px; height: 70px; }
+  @keyframes csSplash { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+  .mg-shot.reload::after { content: ""; position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: #ffe45c; transform-origin: left; animation: csReload .35s linear forwards; }
+  @keyframes csReload { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+  /* Quick Draw */
+  .mg-draw { cursor: pointer; transition: background .1s; } .mg-draw.fire { background: radial-gradient(ellipse at 50% 50%, #ff9a2e, #7a1e0a 75%); }
+  .qd-sign { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none;
+    font: 400 3rem "Black Ops One", "Segoe UI", sans-serif; letter-spacing: 6px; color: #9fc6e8; text-shadow: 0 4px 0 #000; }
+  .qd-sign small { display: block; font: 800 .75rem "Segoe UI", sans-serif; letter-spacing: 3px; color: #9fc6e8; margin-bottom: 6px; }
+  .qd-sign.fire { color: #fff; font-size: 4.4rem; animation: evPop .2s; } .qd-sign.result { color: #ffe45c; } .qd-sign.foul { color: #ff8a7a; }
+  /* Signal Flags */
+  .sf-flags { position: absolute; left: 0; right: 0; bottom: 34px; display: flex; justify-content: center; gap: 18px; }
+  .sf-flag { position: relative; width: 96px; height: 118px; padding: 0; border: 0; background: none; cursor: pointer; }
+  .sf-flag::before { content: ""; position: absolute; left: 10px; top: 4px; bottom: 0; width: 6px; border-radius: 3px; background: #c9962e; box-shadow: 0 0 0 2px #0d1b2e; }
+  .sf-flag i { position: absolute; left: 16px; top: 8px; width: 70px; height: 52px; border-radius: 4px 10px 10px 4px; background: var(--c); border: 3px solid #0d1b2e;
+    filter: brightness(.55) saturate(.7); transition: filter .1s, transform .1s; transform-origin: left center; }
+  .sf-flag span { position: absolute; left: 16px; right: 10px; bottom: 6px; font: 800 .8rem "Segoe UI", sans-serif; color: #9fc6e8; }
+  .sf-flag:hover i { filter: brightness(.8); }
+  .sf-flag.lit i { filter: brightness(1.25) saturate(1.2); transform: scale(1.12) skewY(-4deg); box-shadow: 0 0 26px var(--c); }
+  .mg-flags.watch .sf-flag { pointer-events: none; }
+  .sf-msg { position: absolute; left: 0; right: 0; top: 30px; text-align: center; font: 400 1.4rem "Black Ops One", "Segoe UI", sans-serif; letter-spacing: 4px; color: #ffe08a; text-shadow: 0 3px 0 #000; }
   .cg-coin { position: absolute; width: 58px; height: 58px; padding: 0; border: 0; background: none; cursor: pointer; translate: -50% -50%; z-index: 1;
     animation: cgIn .18s cubic-bezier(.2, 1.6, .4, 1), cgFade var(--life) linear forwards; }
   .cg-coin img { width: 100%; height: 100%; display: block; pointer-events: none; filter: drop-shadow(0 4px 6px #000a); }
@@ -3197,7 +3239,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 125</div>
+  <div class="buildtag">build 126</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -5513,9 +5555,9 @@
   //  online, each player's score is sent to the other before the result is shown.
   // =====================================================================
   const escapeHTML = v => String(v).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
-  const EVENT_KINDS = ["grab"];                          // v125: skill mini-games (Coin Grab)
+  const EVENT_KINDS = ["grab", "keys", "shot", "draw", "flags"];   // v126: five skill mini-games
   const EVENT_FIRST = 15, EVENT_LAST = 20, EVENT_GAP = [6, 8];
-  const GRAB_MS = 12000, GRAB_GOLD = 120;
+  const GAME_GOLD = 120;
   let evForce = null;                                   // tests: { kind, round }
   const evInbox = {};                                    // the opponent's score for each event round
   let evSched = null, evSchedSeed = null;
@@ -5574,7 +5616,7 @@
     setLog("🏴‍☠️ A pirate ship appears!");
     await wait(1100);
     try {
-      await evCoinGrab(round, R);
+      await runGame(round, R, plan.kind);
     } finally {
       evClose();
       renderUpgrades(true); renderFleet(); renderPanel();
@@ -5582,79 +5624,249 @@
     }
   }
 
-  // ---- COIN GRAB (v125): coins spill out of the pirate ship — click as many as you can. Most coins wins. ----
-  // Both players get the very same coins (same spots, same moments), so it's pure speed and aim.
-  async function evCoinGrab(round, R) {
-    const me = sides.me, op = sides.bot;
-    // the coin pattern: faster and faster, shorter and shorter
-    const coins = []; let t = 0;
-    while (t < GRAB_MS - 500) {
-      const f = t / GRAB_MS;
-      coins.push({ t, x: 6 + R() * 88, y: 10 + R() * 78, life: 1250 - f * 450, tails: R() < .5 });
-      t += 520 - f * 290;
-    }
+  // ---- v126: FIVE PIRATE MINI-GAMES — both players play the same game at the same time; the better score wins ----
+  // Every game gets the very same content on both screens (coins, letters, ships, delays, flags), so it's pure skill.
+  const GAMES = {
+    grab:  { title: "COIN GRAB",     sub: `Click as many coins as you can before they vanish!`,                              setup: gameGrab },
+    keys:  { title: "QUICK KEYS",    sub: `Press the letter on screen — faster and faster! A wrong key costs a point.`,      setup: gameKeys },
+    shot:  { title: "CANNON SHOT",   sub: `Click the ships sailing past to sink them. Your cannon needs a moment to reload.`, setup: gameShot },
+    draw:  { title: "QUICK DRAW",    sub: `Wait for FIRE! — then click as fast as you can. 3 rounds, fastest total wins. Too early costs a full second.`, setup: gameDraw, lower: true, unit: "ms" },
+    flags: { title: "SIGNAL FLAGS",  sub: `Watch the flags light up, then repeat the signal. It grows by one flag each time. One mistake and you're out!`, setup: gameFlags },
+  };
+  const evKeys = new Set();                                   // keys the current mini-game listens to
+  function evKeyGrab(on) {                                    // while a mini-game runs, its keys don't reach the battle (R, Esc…)
+    if (on && !evKeyGrab.h) { evKeyGrab.h = e => { if (document.getElementById("evModal")) { e.stopImmediatePropagation(); if (e.key.length === 1 || e.key === " ") e.preventDefault(); evKeys.forEach(f => f(e)); } }; addEventListener("keydown", evKeyGrab.h, true); }
+    if (!on && evKeyGrab.h) { removeEventListener("keydown", evKeyGrab.h, true); evKeyGrab.h = null; evKeys.clear(); }
+  }
+  function evTimerBar(ms) {
+    const bar = evQ(".ev-timer s"); if (!bar) return;
+    bar.style.transition = "none"; bar.style.width = "100%"; void bar.offsetWidth; bar.style.transition = `width ${ms}ms linear`; bar.style.width = "0%";
+  }
+  async function evCountdown(el) {
+    for (const n of ["3", "2", "1"]) { el.textContent = n; el.className = "mg-count"; void el.offsetWidth; el.classList.add("pop"); Sound.play("tick", 10); await wait(650); }
+    el.textContent = "GO!"; el.className = "mg-count pop go"; Sound.play("turn");
+    setTimeout(() => el.classList.add("gone"), 450);
+  }
+  async function runGame(round, R, kind) {
+    const G = GAMES[kind] || GAMES.grab, me = sides.me, op = sides.bot;
     const prizeKey = (() => {                                       // the winner's card — the same on both screens
       const rars = ["common", "rare", "epic", "legendary"], wts = rars.map(r => RARITY[r].weight), tot = wts.reduce((a, b) => a + b, 0);
       let x = R() * tot, r = 0; while (x >= wts[r]) { x -= wts[r]; r++; }
       const pool = RARITY[rars[r]].cards; return pool[Math.floor(R() * pool.length)];
     })();
-    evOpen("grab", "COIN GRAB", `The pirates spill their gold! Click as many coins as you can in ${GRAB_MS / 1000} seconds. Most coins wins <b>${GRAB_GOLD} gold and a random card</b>.`, "");
+    evOpen(kind, G.title, `${G.sub} Winner gets <b>${GAME_GOLD} gold and a random card</b>.`, "");
     const body = evQ(".ev-body");
-    body.innerHTML = `<div class="cg-field"><div class="cg-score"><small>YOUR COINS</small><b>0</b></div><div class="cg-count">GET READY…</div></div>`;
-    const field = body.querySelector(".cg-field"), scoreEl = body.querySelector(".cg-score b"), countEl = body.querySelector(".cg-count");
-    let score = 0, live = false;
-    await wait(2200);
-    for (const n of ["3", "2", "1"]) { countEl.textContent = n; countEl.classList.remove("pop"); void countEl.offsetWidth; countEl.classList.add("pop"); Sound.play("tick", 10); await wait(650); }
-    countEl.textContent = "GRAB!"; countEl.classList.add("go"); Sound.play("turn");
-    setTimeout(() => countEl.classList.add("gone"), 500);
-    // the round
-    live = true;
-    const bar = evQ(".ev-timer s");
-    if (bar) { bar.style.transition = "none"; bar.style.width = "100%"; void bar.offsetWidth; bar.style.transition = `width ${GRAB_MS}ms linear`; bar.style.width = "0%"; }
-    const timers = coins.map(c => setTimeout(() => {
-      if (!live) return;
-      const el = document.createElement("button"); el.className = "cg-coin";
-      el.style.left = c.x + "%"; el.style.top = c.y + "%"; el.style.setProperty("--life", c.life + "ms");
-      el.innerHTML = `<img src="assets/events/coin_${c.tails ? "tails" : "heads"}.svg" alt="" draggable="false">`;
-      el.onpointerdown = e => {
-        e.preventDefault(); e.stopPropagation();
-        if (!live || el.classList.contains("got")) return;
-        el.classList.add("got"); score++; scoreEl.textContent = score;
-        scoreEl.classList.remove("bump"); void scoreEl.offsetWidth; scoreEl.classList.add("bump");
-        Sound.play("coin");
-        setTimeout(() => el.remove(), 260);
-      };
-      field.appendChild(el);
-      setTimeout(() => { if (!el.classList.contains("got")) { el.classList.add("lost"); setTimeout(() => el.remove(), 200); } }, c.life);
-    }, c.t));
-    await wait(GRAB_MS);
-    live = false; timers.forEach(clearTimeout);
-    field.querySelectorAll(".cg-coin:not(.got)").forEach(el => el.remove());
-    countEl.className = "cg-count pop"; countEl.textContent = "TIME!";
+    body.innerHTML = `<div class="mg-field mg-${kind}"><div class="mg-score"><small>${G.lower ? "YOUR TIME" : "YOUR SCORE"}</small><b>${G.lower ? "—" : 0}</b></div><div class="mg-count">GET READY…</div></div>`;
+    const field = body.querySelector(".mg-field"), scoreEl = body.querySelector(".mg-score b"), countEl = body.querySelector(".mg-count");
+    const setScore = v => { scoreEl.textContent = v; scoreEl.classList.remove("bump"); void scoreEl.offsetWidth; scoreEl.classList.add("bump"); };
+    const game = G.setup(field, R, setScore, countEl);
+    evKeyGrab(true);
+    let score;
+    try {
+      await wait(2300);
+      score = await game.play();
+    } finally { evKeyGrab(false); }
     // the opponent's score
     let opp;
-    if (mode !== "mp") {
-      const f = botLevel === "hard" ? [.66, .86] : botLevel === "easy" ? [.32, .52] : [.5, .7];
-      opp = Math.round(coins.length * (f[0] + Math.random() * (f[1] - f[0])));
-      await wait(800);
-    } else {
+    if (mode !== "mp") { opp = game.bot(botLevel); await wait(700); }
+    else {
       Net.send({ t: "ev", r: round, c: score });
       const res = evQ(".ev-result"); if (res) res.innerHTML = `<span class="ev-wait">Waiting for ${escapeHTML(evOppName())}…</span>`;
       const t1 = performance.now();
-      while (evInbox[round] === undefined && performance.now() - t1 < 30000 && phase === "battle") await wait(100);
+      while (evInbox[round] === undefined && performance.now() - t1 < 40000 && phase === "battle") await wait(100);
       const v = evInbox[round];
-      opp = Number.isInteger(v) && v >= 0 && v <= coins.length ? v : 0;
+      opp = Number.isInteger(v) && v >= 0 && v <= game.max ? v : (G.lower ? game.max : 0);
     }
     // the prize
-    const win = score > opp ? me : opp > score ? op : null;
-    if (win) { evGold(win, GRAB_GOLD); win.inv.push(prizeKey); if (win === me) newCard = true; }
-    else { evGold(me, GRAB_GOLD / 2); evGold(op, GRAB_GOLD / 2); }
+    const better = (a, b) => G.lower ? a < b : a > b;
+    const win = better(score, opp) ? me : better(opp, score) ? op : null;
+    if (win) { evGold(win, GAME_GOLD); win.inv.push(prizeKey); if (win === me) newCard = true; }
+    else { evGold(me, GAME_GOLD / 2); evGold(op, GAME_GOLD / 2); }
     renderUpgrades(true);
     Sound.play(win === me ? "reveal" : win ? "deny" : "coin", 1);
+    const show = v => G.lower ? `${(v / 1000).toFixed(2)}s` : v;
     await evResult(`<b class="ev-big">${win === me ? "YOU WIN!" : win ? `${escapeHTML(evOppName()).toUpperCase()} WINS` : "IT'S A TIE!"}</b>` +
-      `<div class="ev-line">You grabbed <b>${score}</b> · ${escapeHTML(evOpp())} grabbed <b>${opp}</b></div>` +
-      `<div class="ev-line ${win === me ? "good" : ""}">${win === me ? `<b>+${GRAB_GOLD} gold</b> and <b>${escapeHTML(CARDS[prizeKey].name)}</b>` : win ? `${escapeHTML(evOpp())} gets ${GRAB_GOLD} gold and ${escapeHTML(CARDS[prizeKey].name)}` : `<b>+${GRAB_GOLD / 2} gold</b> each`}</div>`, 3800);
-    setLog(`🪙 Coin Grab: you ${score} – ${opp} ${evOppName()}${win === me ? ` — you won ${GRAB_GOLD} gold and ${CARDS[prizeKey].name}!` : win ? "" : " — a tie"}`);
+      `<div class="ev-line">You: <b>${show(score)}</b> · ${escapeHTML(evOpp())}: <b>${show(opp)}</b></div>` +
+      `<div class="ev-line ${win === me ? "good" : ""}">${win === me ? `<b>+${GAME_GOLD} gold</b> and <b>${escapeHTML(CARDS[prizeKey].name)}</b>` : win ? `${escapeHTML(evOpp())} gets ${GAME_GOLD} gold and ${escapeHTML(CARDS[prizeKey].name)}` : `<b>+${GAME_GOLD / 2} gold</b> each`}</div>`, 3800);
+    setLog(`🏴‍☠️ ${G.title}: you ${show(score)} – ${show(opp)} ${evOppName()}${win === me ? ` — you won ${GAME_GOLD} gold and ${CARDS[prizeKey].name}!` : win ? "" : " — a tie"}`);
+  }
+  const botRange = (lvl, e, m, h) => { const [a, b] = lvl === "hard" ? h : lvl === "easy" ? e : m; return a + Math.random() * (b - a); };
+
+  // 1. COIN GRAB: coins pop up faster and faster — click them before they vanish
+  function gameGrab(field, R, setScore, countEl) {
+    const MS = 12000, coins = []; let t = 0;
+    while (t < MS - 500) { const f = t / MS; coins.push({ t, x: 6 + R() * 88, y: 12 + R() * 76, life: 1250 - f * 450, tails: R() < .5 }); t += 520 - f * 290; }
+    return {
+      max: coins.length,
+      bot: lvl => Math.round(coins.length * botRange(lvl, [.32, .52], [.5, .7], [.66, .86])),
+      async play() {
+        await evCountdown(countEl); evTimerBar(MS);
+        let score = 0, live = true;
+        const timers = coins.map(c => setTimeout(() => {
+          if (!live) return;
+          const el = document.createElement("button"); el.className = "cg-coin";
+          el.style.left = c.x + "%"; el.style.top = c.y + "%"; el.style.setProperty("--life", c.life + "ms");
+          el.innerHTML = `<img src="assets/events/coin_${c.tails ? "tails" : "heads"}.svg" alt="" draggable="false">`;
+          el.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); if (!live || el.classList.contains("got")) return; el.classList.add("got"); setScore(++score); Sound.play("coin"); setTimeout(() => el.remove(), 260); };
+          field.appendChild(el);
+          setTimeout(() => { if (!el.classList.contains("got")) { el.classList.add("lost"); setTimeout(() => el.remove(), 200); } }, c.life);
+        }, c.t));
+        await wait(MS); live = false; timers.forEach(clearTimeout);
+        field.querySelectorAll(".cg-coin:not(.got)").forEach(el => el.remove());
+        countEl.className = "mg-count pop"; countEl.textContent = "TIME!";
+        return score;
+      },
+    };
+  }
+
+  // 2. QUICK KEYS: a letter shows up — press it before it runs out; each one gets a little less time
+  function gameKeys(field, R, setScore, countEl) {
+    const MS = 12000, ABC = "ASDFGHJKLQWERTYUIOPZXCVBNM", seq = Array.from({ length: 150 }, () => ABC[Math.floor(R() * ABC.length)]);
+    return {
+      max: seq.length,
+      bot: lvl => Math.round(botRange(lvl, [7, 11], [11, 15], [15, 20])),
+      async play() {
+        await evCountdown(countEl); evTimerBar(MS);
+        const tile = document.createElement("div"); tile.className = "qk-tile"; field.appendChild(tile);
+        const ring = document.createElement("div"); ring.className = "qk-ring"; tile.appendChild(ring);
+        const letter = document.createElement("b"); tile.appendChild(letter);
+        let score = 0, i = 0, live = true, deadline = 0, t0 = performance.now();
+        const next = () => {
+          if (!live) return;
+          const f = Math.min(1, (performance.now() - t0) / MS), limit = 1500 - f * 850;
+          letter.textContent = seq[i % seq.length]; deadline = performance.now() + limit;
+          tile.classList.remove("ok", "bad"); ring.style.animation = "none"; void ring.offsetWidth; ring.style.animation = `qkRing ${limit}ms linear forwards`;
+        };
+        const onKey = e => {
+          if (!live || e.repeat || e.key.length !== 1) return;
+          if (e.key.toUpperCase() === seq[i % seq.length]) { setScore(++score); tile.classList.add("ok"); Sound.play("tick", 14); i++; setTimeout(next, 60); }
+          else { score = Math.max(0, score - 1); setScore(score); tile.classList.add("bad"); Sound.play("deny"); }
+        };
+        evKeys.add(onKey); next();
+        const iv = setInterval(() => { if (live && performance.now() > deadline) { i++; tile.classList.add("bad"); setTimeout(next, 60); deadline = Infinity; } }, 30);
+        await wait(MS); live = false; clearInterval(iv); evKeys.delete(onKey);
+        tile.remove(); countEl.className = "mg-count pop"; countEl.textContent = "TIME!";
+        return score;
+      },
+    };
+  }
+
+  // 3. CANNON SHOT: ships cross the sea — click them to sink them (the cannon reloads for a moment after each shot)
+  function gameShot(field, R, setScore, countEl) {
+    const MS = 13000, ships = []; let t = 0;
+    const looks = ["crimson", "navy", "desert", "stealth", "gold"];
+    while (t < MS - 1200) {
+      const f = t / MS;
+      ships.push({ t, y: 14 + R() * 70, dur: 2700 - f * 1200 + R() * 500, size: 2 + Math.floor(R() * 3), ltr: R() < .5, look: looks[Math.floor(R() * looks.length)] });
+      t += 820 - f * 380;
+    }
+    return {
+      max: ships.length,
+      bot: lvl => Math.round(ships.length * botRange(lvl, [.3, .48], [.46, .64], [.62, .82])),
+      async play() {
+        await evCountdown(countEl); evTimerBar(MS);
+        let score = 0, live = true, readyAt = 0;
+        const shoot = (x, y, hitEl) => {
+          if (performance.now() < readyAt) return;
+          readyAt = performance.now() + 350;
+          const b = field.getBoundingClientRect(), s = document.createElement("i"); s.className = "cs-splash" + (hitEl ? " hit" : "");
+          s.style.left = (x - b.left) + "px"; s.style.top = (y - b.top) + "px"; field.appendChild(s); setTimeout(() => s.remove(), 600);
+          field.classList.remove("reload"); void field.offsetWidth; field.classList.add("reload");
+          if (hitEl && !hitEl.classList.contains("sunk")) { hitEl.classList.add("sunk"); setScore(++score); Sound.play("boom", false); setTimeout(() => hitEl.remove(), 500); }
+          else Sound.play("splash");
+        };
+        field.onpointerdown = e => { if (!live) return; e.preventDefault(); shoot(e.clientX, e.clientY, e.target.closest(".cs-ship")); };
+        const timers = ships.map(s => setTimeout(() => {
+          if (!live) return;
+          const el = document.createElement("div"); el.className = "cs-ship" + (s.ltr ? "" : " rtl");
+          el.style.top = s.y + "%"; el.style.setProperty("--d", s.dur + "ms"); el.style.width = (34 + s.size * 22) + "px";
+          el.innerHTML = `<img src="assets/ships/ship_${s.look}_${s.size}.svg" alt="" draggable="false">`;
+          field.appendChild(el);
+          setTimeout(() => { if (!el.classList.contains("sunk")) el.remove(); }, s.dur + 50);
+        }, s.t));
+        await wait(MS); live = false; timers.forEach(clearTimeout); field.onpointerdown = null;
+        field.querySelectorAll(".cs-ship").forEach(el => el.remove());
+        countEl.className = "mg-count pop"; countEl.textContent = "CEASE FIRE!";
+        return score;
+      },
+    };
+  }
+
+  // 4. QUICK DRAW: wait for FIRE!, then click as fast as you can — 3 rounds, the lowest total time wins
+  function gameDraw(field, R, setScore, countEl) {
+    const delays = [0, 1, 2].map(() => 1400 + R() * 2600), FOUL = 1000;
+    return {
+      max: 3 * 3000, lower: true,
+      bot: lvl => Math.round([0, 1, 2].reduce(a => a + botRange(lvl, [430, 620], [320, 450], [230, 330]), 0)),
+      async play() {
+        let total = 0;
+        const sign = document.createElement("div"); sign.className = "qd-sign"; field.appendChild(sign);
+        countEl.classList.add("gone");
+        for (let k = 0; k < 3; k++) {
+          sign.className = "qd-sign wait"; sign.innerHTML = `<small>ROUND ${k + 1} OF 3</small>WAIT…`;
+          field.classList.remove("fire");
+          let fireAt = 0, done, early = false;
+          const clicked = new Promise(r => { done = r; });
+          const press = () => { if (!fireAt) { early = true; done(); } else done(); };
+          field.onpointerdown = e => { e.preventDefault(); press(); };
+          const onKey = e => { if (e.key === " " || e.key === "Enter") press(); }; evKeys.add(onKey);
+          const go = setTimeout(() => { fireAt = performance.now(); field.classList.add("fire"); sign.className = "qd-sign fire"; sign.innerHTML = "FIRE!"; Sound.play("boom", false); }, delays[k]);
+          const cap = setTimeout(() => done(), delays[k] + 3000);
+          await clicked; clearTimeout(go); clearTimeout(cap); evKeys.delete(onKey); field.onpointerdown = null; field.classList.remove("fire");
+          const ms = early ? FOUL : fireAt ? Math.min(3000, Math.round(performance.now() - fireAt)) : 3000;
+          total += ms; setScore(`${(total / 1000).toFixed(2)}s`);
+          sign.className = "qd-sign result" + (early ? " foul" : "");
+          sign.innerHTML = early ? `<small>TOO EARLY!</small>+1.00s` : `<small>REACTION</small>${(ms / 1000).toFixed(3)}s`;
+          Sound.play(early ? "deny" : "tick", 16);
+          await wait(1100);
+        }
+        sign.remove(); field.classList.remove("fire");
+        return total;
+      },
+    };
+  }
+
+  // 5. SIGNAL FLAGS: watch the signal, repeat it — it grows by one flag every time; one mistake ends your run
+  function gameFlags(field, R, setScore, countEl) {
+    const MS = 22000, seq = Array.from({ length: 30 }, () => Math.floor(R() * 4));
+    const FLAGS = [["red", "#e8453c", "1"], ["yellow", "#f5c04a", "2"], ["green", "#3fbf6a", "3"], ["blue", "#3d8bff", "4"]];
+    return {
+      max: 30 * 31 / 2,
+      bot: lvl => { const lvlN = Math.round(botRange(lvl, [3, 5], [5, 7], [7, 10])); return Array.from({ length: lvlN - 2 }, (_, k) => k + 3).reduce((a, b) => a + b, 0); },
+      async play() {
+        field.insertAdjacentHTML("beforeend", `<div class="sf-flags">${FLAGS.map(([n, c, k], i) => `<button class="sf-flag" data-i="${i}" style="--c:${c}"><i></i><span>${k}</span></button>`).join("")}</div><div class="sf-msg"></div>`);
+        const btns = [...field.querySelectorAll(".sf-flag")], msg = field.querySelector(".sf-msg");
+        await evCountdown(countEl); evTimerBar(MS);
+        const end = performance.now() + MS;
+        let score = 0, len = 3, out = false;
+        const light = async i => { btns[i].classList.add("lit"); Sound.play("tick", 6 + i * 3); await wait(380); btns[i].classList.remove("lit"); await wait(140); };
+        while (!out && performance.now() < end && len <= seq.length) {
+          msg.textContent = "WATCH…"; field.classList.add("watch");
+          await wait(400);
+          for (let k = 0; k < len; k++) await light(seq[k]);
+          field.classList.remove("watch"); msg.textContent = "YOUR TURN!";
+          let pos = 0;
+          const ok = await new Promise(res => {
+            const pick = i => {
+              if (out) return;
+              btns[i].classList.add("lit"); setTimeout(() => btns[i].classList.remove("lit"), 160);
+              if (i !== seq[pos]) { out = true; cleanup(); res(false); return; }
+              pos++; Sound.play("tick", 6 + i * 3);
+              if (pos === len) { cleanup(); res(true); }
+            };
+            const onKey = e => { const n = "1234".indexOf(e.key); if (n >= 0) pick(n); };
+            btns.forEach((b, i) => b.onpointerdown = e => { e.preventDefault(); pick(i); });
+            evKeys.add(onKey);
+            const left = end - performance.now(), to = setTimeout(() => { out = true; cleanup(); res(false); }, Math.max(0, left));
+            function cleanup() { clearTimeout(to); evKeys.delete(onKey); btns.forEach(b => b.onpointerdown = null); }
+          });
+          if (ok) { score += len; setScore(score); msg.textContent = "CORRECT!"; Sound.play("reveal", 1); len++; await wait(500); }
+        }
+        msg.textContent = out && performance.now() < end ? "WRONG FLAG!" : "TIME!"; if (out) Sound.play("deny");
+        countEl.className = "mg-count gone";
+        return score;
+      },
+    };
   }
 
 
