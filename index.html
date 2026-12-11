@@ -3493,6 +3493,12 @@
   .lb-msg { text-align: center; color: #9fb4c8; padding: 40px 10px; }
   .lb-note { text-align: center; color: #c9d6e2; padding: 0 0 8px; min-height: 0; } .lb-note:empty { display: none; } .lb-note b { color: #ffd45a; }
   .lb-rank .rankchip { white-space: nowrap; }
+
+  /* ---- v143: phones — menus and windows fit the screen and scroll ---- */
+  body.touch #home .home-inner, body.touch #home .lobbybar { zoom: var(--mz, 1); }
+  body.touch .shop, body.touch .bpov, body.touch .evmodal, body.touch #overlay, body.touch .popup { zoom: var(--gz, 1); }
+  body.touch .shop .shop-box, body.touch .bpov .bp-box { max-height: calc(100vh / var(--gz, 1) - 20px); overflow-y: auto; }
+  body.touch #home .menu { max-height: calc(100vh / var(--mz, 1) - 120px); overflow-y: auto; }
 </style>
 </head>
 <body>
@@ -3665,13 +3671,13 @@ else
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 142</div>
+  <div class="buildtag">build 143</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
     <button id="tbRotate" class="tb">⟳ ROTATE</button>
     <button id="tbAct" class="tb main">🔥 FIRE</button>
-    <div class="tb-hint">tap to aim · tap again to fire<br>drag a card onto the board<br>pinch to zoom</div>
+    <div class="tb-hint">tap to aim · tap again to fire<br>drag a card onto the board</div>
   </div>
   <button class="tb viewreset" id="tbView" title="Reset view">⤢</button>
   <div class="turnphone" id="turnphone"><div class="tp-ic">📱</div><div class="tp-t">TURN YOUR PHONE SIDEWAYS</div><div class="tp-s">Battleships plays in landscape</div></div>
@@ -4006,7 +4012,7 @@ else
         <label class="set"><span>🔊 Effects</span><input type="range" id="setSfx" min="0" max="100"></label>
         <label class="set"><span>🐋 Sea life &amp; planes</span><input type="checkbox" id="setAmbient"></label>
         <label class="set"><span>📳 Screen shake</span><input type="checkbox" id="setShake"></label>
-        <label class="set pc-only"><span>📐 Flat view <small>(no 3D tilt — try this if the screen flickers)</small></span><input type="checkbox" id="setFlat"></label>
+        <label class="set"><span>📐 Flat view <small>(no 3D tilt — try this if the screen flickers)</small></span><input type="checkbox" id="setFlat"></label>
         <label class="set"><span>🖥️ Graphics</span><select id="setGfx"><option value="auto">Auto</option><option value="high">High</option><option value="low">Low (smoother)</option></select></label>
         <div class="m-status small" id="gfxNote"></div>
         <button class="mbtn" data-feedback="1"><span>💬</span>SEND FEEDBACK</button>
@@ -4050,7 +4056,7 @@ else
   // phones get a flat top-down view: tilted 3D boards make phone browsers (iPhone Safari) run out of memory
   const PHONE = matchMedia("(pointer: coarse)").matches;
   let flatView = false;                         // Settings → Flat view
-  const tiltDeg = () => PHONE || flatView ? 0 : 34;   // camera tilt in degrees (0 = flat view)
+  const tiltDeg = () => flatView ? 0 : 34;           // camera tilt in degrees (0 = flat view) — v143: phones are tilted like the PC
   const world = document.getElementById("world");
 
   // ---- Build the two separate zones ----
@@ -4075,7 +4081,42 @@ else
     contains(c) { return !!this.el && this.el.classList.contains(c); }
   }
   // which square of which board is under a screen point (phones: boards are flat, so plain maths)
+  // the screen → board mapping of a tilted board: solve the perspective from 4 corner points, then invert it
+  function invHomography(src, dst) {
+    const A = [], b = [];
+    for (let k = 0; k < 4; k++) { const [x, y] = src[k], [X, Y] = dst[k];
+      A.push([x, y, 1, 0, 0, 0, -x * X, -y * X]); b.push(X); A.push([0, 0, 0, x, y, 1, -x * Y, -y * Y]); b.push(Y); }
+    for (let c = 0; c < 8; c++) {                        // Gaussian elimination
+      let p = c; for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+      if (Math.abs(A[p][c]) < 1e-12) return null;
+      [A[c], A[p]] = [A[p], A[c]]; [b[c], b[p]] = [b[p], b[c]];
+      for (let r = 0; r < 8; r++) if (r !== c) { const f = A[r][c] / A[c][c]; for (let k = c; k < 8; k++) A[r][k] -= f * A[c][k]; b[r] -= f * b[c]; }
+    }
+    const h = b.map((v, k) => v / A[k][k]), m = [h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7], 1];
+    const det = m[0] * (m[4] * m[8] - m[5] * m[7]) - m[1] * (m[3] * m[8] - m[5] * m[6]) + m[2] * (m[3] * m[7] - m[4] * m[6]);
+    if (Math.abs(det) < 1e-12) return null;
+    return [ (m[4] * m[8] - m[5] * m[7]) / det, (m[2] * m[7] - m[1] * m[8]) / det, (m[1] * m[5] - m[2] * m[4]) / det,
+             (m[5] * m[6] - m[3] * m[8]) / det, (m[0] * m[8] - m[2] * m[6]) / det, (m[2] * m[3] - m[0] * m[5]) / det,
+             (m[3] * m[7] - m[4] * m[6]) / det, (m[1] * m[6] - m[0] * m[7]) / det, (m[0] * m[4] - m[1] * m[3]) / det ];
+  }
   function cellAtPoint(x, y) {
+    if (tiltDeg()) {                                    // tilted boards: undo the perspective using where the board's 4 corners are on screen
+      const key = (document.getElementById("world").style.transform || "") + innerWidth + "x" + innerHeight;
+      if (cellAtPoint.key !== key) { cellAtPoint.key = key; cellAtPoint.inv = {}; }
+      for (const id of ["zone1", "zone2"]) {
+        let H = cellAtPoint.inv[id];
+        if (!H) {
+          const T = id === "zone1" ? sides.me : sides.bot, E = 10 + N * 39, src = [[10, 10], [E, 10], [E, E], [10, E]];
+          H = cellAtPoint.inv[id] = invHomography(src, src.map(([bx, by]) => boardPt(T, bx, by)));
+        }
+        if (!H) continue;
+        const w = H[6] * x + H[7] * y + H[8], u = (H[0] * x + H[1] * y + H[2]) / w, v = (H[3] * x + H[4] * y + H[5]) / w;
+        const c = Math.floor((u - 10) / 39), row = Math.floor((v - 10) / 39);
+        if (c < 0 || row < 0 || c >= N || row >= N) continue;
+        return { zone: id, i: TUT ? Tut.snap(id, row * N + c) : row * N + c };
+      }
+      return null;
+    }
     for (const id of ["zone1", "zone2"]) {
       const z = document.getElementById(id), r = z.getBoundingClientRect();
       if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
@@ -4119,7 +4160,7 @@ else
       if (!worldW) { worldW = world.offsetWidth; worldH = world.offsetHeight; }
       const limX = worldW / 2 + 3500, limY = worldH / 2 + 3000;
       cam.x = Math.max(-limX, Math.min(limX, cam.x)); cam.y = Math.max(-limY, Math.min(limY, cam.y));
-      world.style.transform = `translate(-50%, -50%) scale(${zoom}) translate(${-cam.x}px, ${-cam.y}px)`;
+      world.style.transform = `translate(-50%, -50%) rotateX(${tiltDeg()}deg) scale(${zoom}) translate(${-cam.x}px, ${-cam.y}px)`;
       return;
     }
     if (!fixedCam) zoom = Math.max(minZoom(), Math.min(3, zoom));
@@ -7887,7 +7928,7 @@ else
       const c = e.target.closest(".cell"); if (!c) return;
       hover = { zone: z, i: TUT ? Tut.snap(z, +c.dataset.i) : +c.dataset.i }; refreshHover();
     });
-    el.addEventListener("mouseleave", () => { hover = { zone: null, i: -1 }; clearAim(); clearPick(); });
+    el.addEventListener("mouseleave", () => { if (document.body.classList.contains("touch")) return; hover = { zone: null, i: -1 }; clearAim(); clearPick(); });
   });
   window.addEventListener("mousemove", () => { if (drag && moved > 5) { clearAim(); clearPick(); } });
 
@@ -10630,7 +10671,13 @@ else
   try { if (localStorage.getItem("bs-touchgfx") !== "1") { localStorage.setItem("bs-autolow", "1"); localStorage.setItem("bs-touchgfx", "1"); } } catch (x) {}
   autoLow = true; applySettings();
   // stop pull-to-refresh / overscroll from reloading the game
-  document.addEventListener("touchmove", e => { if (!e.target.closest("input, .shop-grid, .lk-grid, .scroll")) e.preventDefault(); }, { passive: false });
+  const canScroll = el => { for (; el && el !== document.body; el = el.parentElement) { const cs = getComputedStyle(el);
+    if ((/auto|scroll/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 1) || (/auto|scroll/.test(cs.overflowX) && el.scrollWidth > el.clientWidth + 1)) return true; } return false; };
+  document.addEventListener("touchmove", e => { if (!e.target.closest("input, textarea") && !canScroll(e.target)) e.preventDefault(); }, { passive: false });
+  // v143: menus and windows are shrunk to fit the phone's screen
+  const fitUi = () => { const z = Math.max(.42, Math.min(1, innerHeight / 860, innerWidth / 1500)), g = Math.max(.55, Math.min(1, innerHeight / 540, innerWidth / 1100));
+    document.documentElement.style.setProperty("--mz", z.toFixed(3)); document.documentElement.style.setProperty("--gz", g.toFixed(3)); };
+  fitUi(); addEventListener("resize", fitUi);
 
   // remember the "fit both boards" zoom so pinch can't go further out than that
   let baseZoom = 1;
@@ -10678,20 +10725,8 @@ else
   }
   window.addEventListener("touchstart", e => {
     if (!inGame() || blocked(e.target)) return;
-    if (e.touches.length === 2) {
-      const [a, b] = e.touches;
-      pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), mx: (a.clientX + b.clientX) / 2, my: (a.clientY + b.clientY) / 2, z: zoom, cx: cam.x, cy: cam.y };
-      document.body.classList.add("pinching");
-      aimTouch = false; e.preventDefault(); return;
-    }
-    glideId++;
-    if (e.touches.length === 1) {                // one finger: drag = move the view · tap = aim · tap again = fire
-      e.preventDefault();
-      const t = e.touches[0];
-      pan = { x: t.clientX, y: t.clientY, cx: cam.x, cy: cam.y, moving: false, onZone: !!e.target.closest("#zone1, #zone2"), time: performance.now(), prevI: hover.i, prevZone: hover.zone };
-      return;
-    }
-    if (e.touches.length === 1 && e.target.closest("#zone1, #zone2")) {
+    if (e.touches.length >= 2) { aimTouch = false; e.preventDefault(); return; }   // v143: the camera is fixed on phones — no pinch, no sliding
+    if (e.touches.length === 1) {               // one finger: touch = aim (slide to adjust) · tap the aimed square again = fire
       e.preventDefault();                       // no fake mouse clicks: aiming and firing are separate on touch
       const t = e.touches[0];
       aimedBefore = hover.i; const prevZone = hover.zone;
@@ -10746,6 +10781,7 @@ else
   const bar = document.getElementById("touchbar"), bAct = document.getElementById("tbAct"),
         bRot = document.getElementById("tbRotate"), bCan = document.getElementById("tbCancel"), bView = document.getElementById("tbView");
   bAct.onclick = () => { if (hover.i >= 0) act(hover.zone, hover.i); };
+  bAct.addEventListener("touchend", e => { e.preventDefault(); if (!bAct.disabled && hover.i >= 0) act(hover.zone, hover.i); }, { passive: false });
   bRot.onclick = () => { horizontal = !horizontal; Sound.play("select"); refreshHover(); };
   bCan.onclick = () => { if (active >= 0 && !busy) { active = -1; moving = null; renderPanel(); refreshHover(); } };
   bView.onclick = () => fitCamera();
