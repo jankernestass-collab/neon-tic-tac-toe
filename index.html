@@ -3346,9 +3346,117 @@
   .tab-ic .ti-ship { width: 74px; height: 20px; object-fit: fill; }
   .tab-ic .ti-frame { width: 30px; height: 30px; box-sizing: border-box; border-style: solid; border-width: 8px; border-image-slice: 100; border-image-repeat: round; background: url(assets/boards/classic.webp) center / cover; background-clip: padding-box; }
   .tab-ic .ti-boost { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; font-size: 18px; background: linear-gradient(180deg, #8a5cff, #4a2aa8); box-shadow: inset 0 0 0 2px #c9b3ff; }
+
+  /* ---- v138: Ern Games studio splash ---- */
+  #ernSplash { position: fixed; inset: 0; z-index: 2147483000; background: #000; cursor: default; transition: opacity .4s ease; }
+  #ernSplash svg { width: 100%; height: 100%; display: block; }
+  #ernSplash.out { opacity: 0; pointer-events: none; }
+  html.no-splash #ernSplash { display: none; }
 </style>
 </head>
 <body>
+<!-- v138: Ern Games studio splash — once per launch (reloads after matches skip it); it always plays to the end -->
+<script>try { if (sessionStorage.getItem("bs-splash") === "1") document.documentElement.classList.add("no-splash"); } catch (e) {}</script>
+<div id="ernSplash"><svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet">
+<defs>
+ <linearGradient id="es-cos" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#ece9ff"/><stop offset="1" stop-color="#b9c6ff"/></linearGradient>
+ <radialGradient id="es-glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff2c8" stop-opacity=".9"/><stop offset=".4" stop-color="#ffd27a" stop-opacity=".35"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+ <linearGradient id="es-trail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff6dc" stop-opacity="0"/><stop offset="1" stop-color="#fff6dc" stop-opacity=".95"/></linearGradient>
+</defs>
+<g id="es-all">
+ <g id="es-stars"></g>
+ <g transform="translate(351 190) scale(3)" fill="none" stroke="url(#es-cos)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+  <path id="es-e" d="M12 45 H54 A21 21 0 1 0 47 61"/>
+  <path id="es-r" d="M74 27 V65 M74 45 C74 33 82 27 94 27"/>
+  <path id="es-n" d="M110 27 V65 M110 45 C110 33 118 27 128 27 C140 27 144 35 144 45 V65"/>
+ </g>
+ <line id="es-tail" x1="0" y1="0" x2="0" y2="0" stroke="url(#es-trail)" stroke-width="5" stroke-linecap="round"/>
+ <circle id="es-head" r="5" fill="#fff"/>
+ <circle id="es-ring" cx="855" cy="388" r="10" fill="none" stroke="#fff2c8" stroke-width="3"/>
+ <g id="es-sparks"></g>
+ <circle id="es-halo" cx="855" cy="388" r="60" fill="url(#es-glow)"/>
+ <g id="es-star" transform="translate(855 388)">
+  <path d="M0 -42 C4.5 -12 9 -4.5 42 0 C9 4.5 4.5 12 0 42 C-4.5 12 -9 4.5 -42 0 C-9 -4.5 -4.5 -12 0 -42 Z" fill="#fff6dc"/>
+  <circle r="9.6" fill="#fff"/>
+ </g>
+ <path id="es-games" fill="#9aa3ad" transform="translate(525.0 548) scale(0.3387)" d="M37.6953125 1.171875C57.177734375 1.171875 70.60546875 -11.279296875 70.60546875 -29.736328125V-39.599609375H38.8671875V-26.708984375H53.41796875C53.271484375 -19.189453125 47.4609375 -14.16015625 38.232421875 -14.16015625C26.7578125 -14.16015625 20.21484375 -22.36328125 20.21484375 -36.328125C20.21484375 -50.341796875 26.708984375 -58.59375 38.037109375 -58.59375C45.8984375 -58.59375 50.87890625 -54.4921875 52.197265625 -48.046875H70.068359375C68.45703125 -63.525390625 54.541015625 -73.92578125 37.40234375 -73.92578125C17.626953125 -73.92578125 2.5390625 -60.107421875 2.5390625 -36.328125C2.5390625 -13.623046875 16.552734375 1.171875 37.6953125 1.171875Z M152.0234375 0.0H171.115234375L175.55859375 -14.013671875H201.388671875L205.685546875 0.0H225.314453125L200.16796875 -72.75390625H177.0234375ZM179.953125 -27.734375 181.271484375 -31.982421875C183.810546875 -40.087890625 186.154296875 -48.046875 188.64453125 -56.982421875C191.0859375 -48.046875 193.4296875 -40.087890625 195.822265625 -31.982421875L197.140625 -27.734375Z M308.24609375 0.0H325.482421875V-31.494140625C325.482421875 -36.279296875 325.140625 -45.01953125 324.9453125 -53.369140625C327.337890625 -44.873046875 329.779296875 -36.181640625 331.29296875 -31.494140625L341.9375 0.0H356.146484375L366.595703125 -31.494140625C368.158203125 -36.376953125 370.6484375 -45.5078125 373.08984375 -54.345703125C372.89453125 -45.703125 372.50390625 -36.474609375 372.50390625 -31.494140625V0.0H389.740234375V-72.75390625H363.71484375L354.4375 -44.189453125C353.0703125 -39.55078125 350.873046875 -31.54296875 349.06640625 -24.658203125C347.259765625 -31.54296875 345.013671875 -39.55078125 343.59765625 -44.189453125L334.22265625 -72.75390625H308.24609375Z M477.115234375 0.0H531.314453125V-14.94140625H494.693359375V-29.296875H528.53125V-43.798828125H494.693359375V-57.8125H531.314453125V-72.75390625H477.115234375Z M645.984375 1.171875C664.734375 1.171875 675.8671875 -7.470703125 675.8671875 -22.119140625C675.8671875 -33.349609375 668.884765625 -39.74609375 652.771484375 -42.96875L646.375 -44.23828125C638.07421875 -45.947265625 634.607421875 -48.14453125 634.607421875 -52.099609375C634.607421875 -56.640625 639.24609375 -59.814453125 645.88671875 -59.814453125C652.8203125 -59.814453125 657.458984375 -56.103515625 657.947265625 -50.09765625H674.20703125C673.767578125 -64.990234375 663.07421875 -73.92578125 645.642578125 -73.92578125C628.552734375 -73.92578125 617.029296875 -64.794921875 617.029296875 -51.26953125C617.029296875 -40.673828125 624.3046875 -33.642578125 638.513671875 -30.712890625L645.984375 -29.19921875C654.724609375 -27.392578125 658.484375 -25.0 658.484375 -20.849609375C658.484375 -16.064453125 653.552734375 -12.939453125 646.130859375 -12.939453125C637.732421875 -12.939453125 632.60546875 -17.041015625 632.361328125 -24.0234375H615.61328125C615.61328125 -7.958984375 626.599609375 1.171875 645.984375 1.171875Z"/>
+</g>
+</svg></div>
+<script>
+if (document.documentElement.classList.contains("no-splash")) { const s = document.getElementById("ernSplash"); if (s) s.remove(); }
+else 
+(() => {
+  const $ = id => document.getElementById(id);
+  const ease = t => 1 - Math.pow(1 - t, 3), easeIn = t => t * t, clamp = t => Math.max(0, Math.min(1, t));
+  const seg = (t, a, b) => clamp((t - a) / (b - a));
+  // faint background stars (fixed layout so every play looks the same)
+  const STARS = [[180,140,1.6,.15],[310,560,1.2,.35],[460,110,1.4,.55],[640,90,1.1,.25],[760,600,1.5,.7],[930,150,1.2,.45],[1080,230,1.6,.2],
+                 [1150,520,1.3,.6],[230,380,1,.8],[1010,640,1.1,.9],[560,640,1.2,.4],[1210,110,1,.75],[90,600,1.3,.5],[400,250,.9,1]];
+  $("es-stars").innerHTML = STARS.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#cfd6ff"/>`).join("");
+  const stars = [...$("es-stars").children];
+  const SPARKS = [[-1,-.4],[.9,-.7],[1,.3],[-.7,.8],[.2,1],[-.2,-1],[.6,.9],[-1,.1]];
+  $("es-sparks").innerHTML = SPARKS.map(() => `<circle r="2.6" fill="#fff2c8"/>`).join("");
+  const sparks = [...$("es-sparks").children];
+  const L = ["es-e", "es-r", "es-n"].map(id => { const p = $(id), n = p.getTotalLength(); p.style.strokeDasharray = n + " " + (n + 2); p.style.visibility = "hidden"; p.style.strokeDashoffset = n; return [p, n]; });
+  const SX = 855, SY = 388, P0 = [1190, 70], P1 = [1060, 120];          // shooting star: a gentle curve into the dot
+  const bez = (u) => [ (1-u)*(1-u)*P0[0] + 2*(1-u)*u*P1[0] + u*u*SX, (1-u)*(1-u)*P0[1] + 2*(1-u)*u*P1[1] + u*u*SY ];
+  const T_LAND = 1.7, T_END = 4.2;
+  function draw(t) {
+    stars.forEach((s, i) => { const d = STARS[i][3]; s.setAttribute("opacity", (seg(t, .1 + d * .9, .5 + d * .9) * (.45 + .3 * Math.sin(t * 3 + i))).toFixed(3)); });
+    [[0, .35, 1.0], [1, .62, 1.12], [2, .82, 1.42]].forEach(([k, a, b]) => { const [p, n] = L[k], q = ease(seg(t, a, b)); p.style.strokeDashoffset = (n * (1 - q)).toFixed(2); p.style.visibility = q > 0 ? "visible" : "hidden"; });
+    // shooting star
+    const u = easeIn(seg(t, 1.25, T_LAND)), fly = t >= 1.25 && t < T_LAND;
+    const [hx, hy] = bez(u), [bx, by] = bez(Math.max(0, u - .22));
+    $("es-head").setAttribute("cx", hx); $("es-head").setAttribute("cy", hy); $("es-head").setAttribute("opacity", fly ? 1 : 0);
+    const tl = $("es-tail"); tl.setAttribute("x1", bx); tl.setAttribute("y1", by); tl.setAttribute("x2", hx); tl.setAttribute("y2", hy); tl.setAttribute("opacity", fly ? 1 : 0);
+    // landing: flash, ring, sparks, star pops in
+    const k = seg(t, T_LAND, T_LAND + .55);
+    const pop = t < T_LAND ? 0 : k < .45 ? ease(k / .45) * 1.3 : 1.3 - .3 * ease((k - .45) / .55);
+    const tw = seg(t, 2.75, 3.15), twinkle = 1 + .14 * Math.sin(tw * Math.PI);
+    $("es-star").setAttribute("transform", `translate(${SX} ${SY}) rotate(${(1 - ease(k)) * 45 + tw * 45}) scale(${(pop * twinkle * .72).toFixed(3)})`);
+    const hk = seg(t, T_LAND, T_LAND + .9);
+    $("es-halo").setAttribute("r", (t < T_LAND ? 0 : 40 + 110 * (1 - ease(hk)) + 8 * Math.sin(tw * Math.PI)).toFixed(1));
+    $("es-halo").setAttribute("opacity", t < T_LAND ? 0 : (.75 + .25 * (1 - hk)).toFixed(3));
+    const rk = seg(t, T_LAND, T_LAND + .7);
+    $("es-ring").setAttribute("r", (10 + 90 * ease(rk)).toFixed(1)); $("es-ring").setAttribute("opacity", t < T_LAND ? 0 : ((1 - rk) * .8).toFixed(3));
+    $("es-ring").setAttribute("stroke-width", (3 * (1 - rk) + .5).toFixed(2));
+    const sk = seg(t, T_LAND, T_LAND + .8);
+    sparks.forEach((s, i) => { const [dx, dy] = SPARKS[i], dist = 30 + 70 * ease(sk) * (.7 + (i % 3) * .2);
+      s.setAttribute("cx", SX + dx * dist); s.setAttribute("cy", SY + dy * dist); s.setAttribute("opacity", t < T_LAND ? 0 : (1 - sk).toFixed(3)); });
+    // GAMES: fades in while its letters close up
+    const g = ease(seg(t, 2.0, 2.6));
+    $("es-games").setAttribute("opacity", g.toFixed(3));
+    $("es-games").setAttribute("transform", `translate(${(640 - GW * GS * (1.25 - .25 * g) / 2).toFixed(1)} ${(548 + 8 * (1 - g)).toFixed(1)}) scale(${(GS * (1.25 - .25 * g)).toFixed(4)} ${GS})`);
+    // everything fades out at the end
+    $("es-all").setAttribute("opacity", (1 - ease(seg(t, 3.55, 4.1))).toFixed(3));
+  }
+  const GW = 679.1, GS = 0.3387;
+  const el = document.getElementById("ernSplash");
+  let done = false, t0 = 0, snd = null;
+  function finish() {
+    if (done) return; done = true;
+    try { sessionStorage.setItem("bs-splash", "1"); } catch (e) {}
+    if (snd) { try { const a = snd, v0 = a.volume; let k = 0; const f = setInterval(() => { k++; a.volume = Math.max(0, v0 * (1 - k / 8)); if (k >= 8) { clearInterval(f); a.pause(); } }, 30); } catch (e) {} }
+    removeEventListener("keydown", onKey, true);
+    el.classList.add("out");
+    setTimeout(() => {
+      el.remove();
+      const home = document.getElementById("home");               // let the menu make its entrance now
+      if (home && home.classList.contains("show")) { home.classList.remove("show"); void home.offsetWidth; home.classList.add("show"); }
+    }, 420);
+  }
+  function onKey(e) { e.preventDefault(); e.stopPropagation(); }              // it can't be skipped: input waits until it's over
+  el.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); });
+  addEventListener("keydown", onKey, true);
+  draw(0);
+  try {
+    const st = JSON.parse(localStorage.getItem("bs-settings") || "{}"), vol = st.sfx === undefined ? 0.8 : +st.sfx;
+    if (vol > 0) { snd = new Audio("assets/fx/ern_splash.mp3"); snd.volume = Math.min(1, vol * 0.9); const p = snd.play(); if (p && p.catch) p.catch(() => {}); }
+  } catch (e) {}
+  const tick = now => { if (done) return; if (!t0) t0 = now; const t = (now - t0) / 1000; draw(Math.min(t, T_END)); if (t >= T_END) finish(); else requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+})();
+</script>
   <div class="ocean">
     <div class="rays"></div>
     <div class="wave w2"></div>
@@ -3416,7 +3524,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 137</div>
+  <div class="buildtag">build 138</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
