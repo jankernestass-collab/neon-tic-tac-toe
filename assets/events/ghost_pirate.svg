@@ -1,43 +1,132 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
   <defs>
-    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+    <radialGradient id="glow" cx="50%" cy="52%" r="50%">
       <stop offset="0" stop-color="#7fffe8" stop-opacity=".55"/>
+      <stop offset=".6" stop-color="#3fd9c4" stop-opacity=".18"/>
       <stop offset="1" stop-color="#7fffe8" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#e8fffb"/>
-      <stop offset=".55" stop-color="#9ff3e2"/>
-      <stop offset="1" stop-color="#3fbfae" stop-opacity=".35"/>
+      <stop offset="0" stop-color="#f2fffd"/>
+      <stop offset=".5" stop-color="#a6f5e6"/>
+      <stop offset="1" stop-color="#3fbfae" stop-opacity=".3"/>
+    </linearGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2a8f86" stop-opacity="0"/>
+      <stop offset=".7" stop-color="#2a8f86" stop-opacity="0"/>
+      <stop offset="1" stop-color="#2a8f86" stop-opacity=".45"/>
     </linearGradient>
     <linearGradient id="hat" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#2a3442"/>
-      <stop offset="1" stop-color="#121821"/>
+      <stop offset="0" stop-color="#34404f"/>
+      <stop offset="1" stop-color="#11161e"/>
     </linearGradient>
+    <linearGradient id="blade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".5" stop-color="#bff7ee"/>
+      <stop offset="1" stop-color="#6fd8c8"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff0b0"/>
+      <stop offset=".5" stop-color="#e0aa3e"/>
+      <stop offset="1" stop-color="#8a5a12"/>
+    </linearGradient>
+    <clipPath id="bodyClip">
+      <path d="M120 44 C164 44 186 76 186 118 L186 172 C186 186 178 200 168 214 C160 202 152 196 144 214 C136 200 126 196 120 218 C112 196 102 200 96 214 C88 196 80 202 72 214 C62 200 54 186 54 172 L54 118 C54 76 76 44 120 44 Z"/>
+    </clipPath>
   </defs>
-  <ellipse cx="120" cy="128" rx="112" ry="108" fill="url(#glow)"/>
-  <!-- wispy arms -->
-  <path d="M62 120 C34 116 22 98 18 80 C30 92 44 98 60 98 Z" fill="url(#body)" stroke="#0d1b2e" stroke-width="5" stroke-linejoin="round"/>
+
+  <!-- aura -->
+  <ellipse cx="120" cy="130" rx="116" ry="110" fill="url(#glow)"/>
+  <!-- trailing wisps -->
+  <path d="M70 206 C58 218 46 222 32 220 C44 214 52 206 58 196" fill="none" stroke="#9ff3e2" stroke-width="4" stroke-linecap="round" opacity=".6"/>
+  <path d="M172 206 C184 220 198 224 212 220 C200 214 192 206 186 194" fill="none" stroke="#9ff3e2" stroke-width="4" stroke-linecap="round" opacity=".6"/>
+  <path d="M120 222 C118 230 112 234 104 236" fill="none" stroke="#9ff3e2" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+
+  <!-- left arm holding a ghostly cutlass -->
+  <g transform="rotate(-28 40 92)">
+    <path d="M38 96 L38 18 C38 10 44 6 50 4 C46 14 46 30 48 96 Z" fill="url(#blade)" stroke="#0d1b2e" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M42 90 L42 22" stroke="#ffffff" stroke-width="2" opacity=".8"/>
+    <rect x="28" y="94" width="30" height="7" rx="3.5" fill="url(#gold)" stroke="#0d1b2e" stroke-width="3"/>
+    <path d="M30 98 C22 104 22 116 32 120" fill="none" stroke="#0d1b2e" stroke-width="7" stroke-linecap="round"/>
+    <path d="M30 98 C22 104 22 116 32 120" fill="none" stroke="url(#gold)" stroke-width="3.5" stroke-linecap="round"/>
+    <rect x="38" y="100" width="9" height="20" rx="3" fill="#5a3a1a" stroke="#0d1b2e" stroke-width="3"/>
+  </g>
+  <path d="M64 124 C40 122 28 112 24 100 C34 104 44 106 60 102 Z" fill="url(#body)" stroke="#0d1b2e" stroke-width="5" stroke-linejoin="round"/>
+
+  <!-- right arm with a broken shackle and chain -->
   <path d="M178 118 C206 112 220 94 224 74 C212 88 198 94 180 96 Z" fill="url(#body)" stroke="#0d1b2e" stroke-width="5" stroke-linejoin="round"/>
-  <!-- body with a wavy tail -->
+  <rect x="198" y="88" width="16" height="12" rx="3" transform="rotate(-35 206 94)" fill="#5d6b78" stroke="#0d1b2e" stroke-width="3"/>
+  <g fill="none" stroke="#0d1b2e" stroke-width="6">
+    <ellipse cx="216" cy="112" rx="5" ry="7"/><ellipse cx="220" cy="126" rx="7" ry="5"/><ellipse cx="218" cy="140" rx="5" ry="7"/>
+  </g>
+  <g fill="none" stroke="#8d9aa6" stroke-width="3">
+    <ellipse cx="216" cy="112" rx="5" ry="7"/><ellipse cx="220" cy="126" rx="7" ry="5"/><ellipse cx="218" cy="140" rx="5" ry="7"/>
+  </g>
+
+  <!-- body with a tattered tail -->
   <path d="M120 44 C164 44 186 76 186 118 L186 172 C186 186 178 200 168 214 C160 202 152 196 144 214 C136 200 126 196 120 218 C112 196 102 200 96 214 C88 196 80 202 72 214 C62 200 54 186 54 172 L54 118 C54 76 76 44 120 44 Z"
-        fill="url(#body)" stroke="#0d1b2e" stroke-width="6" stroke-linejoin="round"/>
+        fill="url(#body)"/>
+  <g clip-path="url(#bodyClip)">
+    <rect x="54" y="40" width="132" height="180" fill="url(#shade)"/>
+    <!-- inner ghostly folds -->
+    <path d="M84 150 C86 176 82 192 76 208" fill="none" stroke="#5fcfbf" stroke-width="3" opacity=".55"/>
+    <path d="M120 170 C122 188 120 200 120 214" fill="none" stroke="#5fcfbf" stroke-width="3" opacity=".55"/>
+    <path d="M158 148 C158 174 162 192 166 208" fill="none" stroke="#5fcfbf" stroke-width="3" opacity=".55"/>
+    <!-- rips in the sheet -->
+    <path d="M150 186 l6 -4 l2 8 l-6 4 Z" fill="#1f5a56" opacity=".55"/>
+    <path d="M86 180 l5 3 l-3 7 l-5 -3 Z" fill="#1f5a56" opacity=".5"/>
+    <!-- highlight -->
+    <path d="M74 120 C74 92 86 70 106 60" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".7"/>
+  </g>
+  <path d="M120 44 C164 44 186 76 186 118 L186 172 C186 186 178 200 168 214 C160 202 152 196 144 214 C136 200 126 196 120 218 C112 196 102 200 96 214 C88 196 80 202 72 214 C62 200 54 186 54 172 L54 118 C54 76 76 44 120 44 Z"
+        fill="none" stroke="#0d1b2e" stroke-width="6" stroke-linejoin="round"/>
+  <!-- torn notches on the tail tips -->
+  <path d="M100 207 l4 -6 l3 5" fill="none" stroke="#0d1b2e" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M146 207 l4 -6 l3 5" fill="none" stroke="#0d1b2e" stroke-width="3" stroke-linejoin="round"/>
+
   <!-- face -->
-  <ellipse cx="98" cy="112" rx="11" ry="15" fill="#0d1b2e"/>
-  <ellipse cx="95" cy="106" rx="3.5" ry="4.5" fill="#7fffe8"/>
-  <!-- eye patch -->
-  <path d="M60 86 L178 120" stroke="#0d1b2e" stroke-width="5" stroke-linecap="round"/>
-  <ellipse cx="142" cy="112" rx="15" ry="13" fill="#121821" stroke="#0d1b2e" stroke-width="4"/>
-  <!-- mouth -->
-  <ellipse cx="120" cy="150" rx="12" ry="16" fill="#0d1b2e"/>
-  <ellipse cx="120" cy="156" rx="7" ry="8" fill="#1f5a56"/>
+  <path d="M84 98 C90 92 104 92 110 98" fill="none" stroke="#0d1b2e" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="98" cy="114" rx="11" ry="15" fill="#0d1b2e"/>
+  <ellipse cx="98" cy="114" rx="7" ry="10" fill="#164c48"/>
+  <ellipse cx="95" cy="108" rx="3.5" ry="4.5" fill="#bffff4"/>
+  <circle cx="101" cy="120" r="1.6" fill="#7fffe8"/>
+  <!-- eye patch with a stitched strap -->
+  <path d="M60 86 L178 120" stroke="#0d1b2e" stroke-width="6" stroke-linecap="round"/>
+  <path d="M66 88 L172 118" stroke="#3a2a1a" stroke-width="2.5" stroke-dasharray="4 4"/>
+  <ellipse cx="142" cy="113" rx="16" ry="14" fill="#121821" stroke="#0d1b2e" stroke-width="4"/>
+  <ellipse cx="142" cy="113" rx="10" ry="8" fill="none" stroke="#3a4656" stroke-width="2"/>
+  <path d="M134 107 C138 104 144 104 148 106" fill="none" stroke="#5a6878" stroke-width="2" stroke-linecap="round"/>
+  <!-- scar across the cheek -->
+  <path d="M152 134 L164 146 M155 141 l4 -4 M159 145 l4 -4" stroke="#2a8f86" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- wailing mouth with a gold tooth -->
+  <ellipse cx="120" cy="152" rx="13" ry="17" fill="#0d1b2e"/>
+  <ellipse cx="120" cy="159" rx="8" ry="8" fill="#1f5a56"/>
+  <rect x="122" y="136" width="6" height="7" rx="1.5" fill="url(#gold)" stroke="#0d1b2e" stroke-width="1.5"/>
+  <!-- gold hoop earring -->
+  <circle cx="60" cy="130" r="7" fill="none" stroke="#0d1b2e" stroke-width="6"/>
+  <circle cx="60" cy="130" r="7" fill="none" stroke="url(#gold)" stroke-width="3"/>
+
   <!-- tricorn hat -->
   <path d="M44 70 C62 56 78 28 120 26 C162 28 178 56 196 70 C176 80 150 72 120 76 C90 72 64 80 44 70 Z"
         fill="url(#hat)" stroke="#0d1b2e" stroke-width="6" stroke-linejoin="round"/>
-  <path d="M56 68 C80 74 100 68 120 70 C140 68 160 74 184 68" fill="none" stroke="#d9a53b" stroke-width="4" stroke-linecap="round"/>
-  <!-- skull badge on the hat -->
-  <circle cx="120" cy="46" r="11" fill="#f0e6c8" stroke="#0d1b2e" stroke-width="3"/>
-  <circle cx="116" cy="45" r="2.6" fill="#0d1b2e"/><circle cx="124" cy="45" r="2.6" fill="#0d1b2e"/>
-  <path d="M117 52 L123 52" stroke="#0d1b2e" stroke-width="2"/>
-  <!-- sparkles -->
-  <path d="M30 150 l4 -10 l4 10 l-4 10 Z M204 160 l3 -8 l3 8 l-3 8 Z M196 40 l3 -8 l3 8 l-3 8 Z" fill="#cffff6"/>
+  <path d="M82 40 C96 32 110 30 122 30" fill="none" stroke="#56647a" stroke-width="3" stroke-linecap="round"/>
+  <path d="M56 68 C80 74 100 68 120 70 C140 68 160 74 184 68" fill="none" stroke="#0d1b2e" stroke-width="7" stroke-linecap="round"/>
+  <path d="M56 68 C80 74 100 68 120 70 C140 68 160 74 184 68" fill="none" stroke="url(#gold)" stroke-width="4" stroke-linecap="round"/>
+  <!-- hole in the hat -->
+  <ellipse cx="160" cy="54" rx="4" ry="3" fill="#0a0e14"/>
+  <!-- ghostly feather -->
+  <path d="M150 34 C170 14 196 10 214 16 C198 22 184 30 170 44 C164 44 156 40 150 34 Z" fill="#c9fff5" stroke="#0d1b2e" stroke-width="4" stroke-linejoin="round" opacity=".95"/>
+  <path d="M154 36 C172 24 192 18 208 18" fill="none" stroke="#5fcfbf" stroke-width="2.5"/>
+  <path d="M170 30 l-2 -8 M182 25 l-2 -8 M194 21 l-1 -7" stroke="#5fcfbf" stroke-width="2" stroke-linecap="round"/>
+  <!-- skull and crossbones badge -->
+  <path d="M106 54 L134 38 M106 38 L134 54" stroke="#0d1b2e" stroke-width="7" stroke-linecap="round"/>
+  <path d="M106 54 L134 38 M106 38 L134 54" stroke="#f0e6c8" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="120" cy="45" r="10" fill="#f0e6c8" stroke="#0d1b2e" stroke-width="3"/>
+  <circle cx="116.5" cy="44" r="2.6" fill="#0d1b2e"/><circle cx="123.5" cy="44" r="2.6" fill="#0d1b2e"/>
+  <path d="M117 51 L123 51 M119 49 v4 M121 49 v4" stroke="#0d1b2e" stroke-width="1.6"/>
+
+  <!-- sparkles and spirit bubbles -->
+  <path d="M28 160 l4 -10 l4 10 l-4 10 Z M206 166 l3 -8 l3 8 l-3 8 Z M30 46 l3 -8 l3 8 l-3 8 Z" fill="#e6fffb"/>
+  <g fill="none" stroke="#bffff4" stroke-width="2" opacity=".8">
+    <circle cx="44" cy="186" r="4"/><circle cx="52" cy="174" r="2.5"/><circle cx="196" cy="186" r="3.5"/><circle cx="206" cy="200" r="2"/>
+  </g>
 </svg>
