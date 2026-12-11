@@ -3525,6 +3525,7 @@
     body.touch .panel.handmode .slot.ready > .gcard { box-shadow: 0 8px 16px #000c, 0 0 0 2px #0a1425, 0 0 14px #ffd45a55; }
     body.touch .panel.handmode .slot.sel { transform: translateY(-18px) rotate(0) scale(1.08) !important; z-index: 6; }
     body.touch.card-armed .panel.handmode .handtop { top: -76px; }
+    body.touch .panel.handmode .handtop { pointer-events: none; } body.touch .panel.handmode .handtop button { pointer-events: auto; }   /* taps go through to the board */
     body.touch .panel.handmode .slot.sel > .gcard { box-shadow: 0 0 0 5px #ffe45c, 0 0 36px #ffb347, 0 18px 28px #000c; }
     body.touch.card-armed .panel.handmode .slot:not(.sel) > .gcard { filter: brightness(.6) saturate(.7); }
     body.touch .panel.handmode .slot.off > .gcard { filter: grayscale(.55) brightness(.7); }
@@ -3706,7 +3707,7 @@ else
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 144</div>
+  <div class="buildtag">build 145</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -4284,7 +4285,7 @@ else
     // fit above whichever bottom panels are on screen
     let bottom = window.innerHeight - 12;
     const phoneHand = window.innerHeight <= 520 && document.body.classList.contains("touch");
-    if (phoneHand) bottom = window.innerHeight - (phase === "place" ? 96 : 104);   // same board size whether you hold 0 or 7 cards
+    if (phoneHand) bottom = window.innerHeight - (phase === "place" ? 96 : 120);   // v144: room for the bigger card tray   // same board size whether you hold 0 or 7 cards
     [phoneHand ? null : ".panel", phoneHand ? null : ".panel .handtop", ".upgrades", ".charges", ".passives", ".mini-pcards"].forEach(sel => {
       if (!sel) return;
       const el = document.querySelector(sel);
