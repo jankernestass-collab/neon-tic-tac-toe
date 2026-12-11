@@ -3334,9 +3334,10 @@
   #home #invGrid .boost-item .lk-stage { height: 130px; }
 
   /* ---- v136: shop / inventory tabs as picture tiles ---- */
-  #home :is(#menuShop, #menuInventory) .lk-tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; padding: 10px 4px 9px; min-height: 78px; }
-  #home :is(#menuShop, #menuInventory) .tab-ic { height: 34px; display: grid; place-items: center; transition: transform .18s; filter: drop-shadow(0 3px 5px #000a); }
-  #home :is(#menuShop, #menuInventory) .lk-tabs button:not(.on) .tab-ic { filter: drop-shadow(0 3px 5px #000a) saturate(.55) brightness(.8); }
+  #home :is(#menuShop, #menuInventory) .lk-tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; padding: 8px 4px 9px; min-height: 98px; gap: 5px; }
+  #home :is(#menuShop, #menuInventory) .tab-ic { height: 58px; display: grid; place-items: center; transition: transform .18s; filter: drop-shadow(0 3px 5px #000a); }
+  #home :is(#menuShop, #menuInventory) .tab-ic img { width: 58px; height: 58px; display: block; }
+  #home :is(#menuShop, #menuInventory) .lk-tabs button:not(.on) .tab-ic { filter: drop-shadow(0 3px 5px #000a) saturate(.85) brightness(.88); }
   #home :is(#menuShop, #menuInventory) .lk-tabs button:hover .tab-ic, #home :is(#menuShop, #menuInventory) .lk-tabs button.on .tab-ic { transform: translateY(-2px) scale(1.08); filter: drop-shadow(0 4px 6px #000b); }
   #home :is(#menuShop, #menuInventory) .tab-lb { font-size: .74rem; letter-spacing: 2px; line-height: 1; white-space: nowrap; }
   .tab-ic .ti-round { width: 34px; height: 34px; border-radius: 50%; }
@@ -3415,7 +3416,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 136</div>
+  <div class="buildtag">build 137</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -9766,10 +9767,7 @@
     return `<div class="lk-sea" style="--s:${sea};--hi:${hi};--lo:${lo}"></div>`;
   }
   // v136: each SHOP / INVENTORY tab gets a little picture of what's inside
-  const TAB_ART = { icon: `<img src="${ART}icons/anchor.webp" class="ti-round" alt="">`, tag: `<img src="${ART}tags/gold.webp" class="ti-tag" alt="">`,
-    board: `<img src="${ART}boards/classic.webp" class="ti-sq" alt="">`, sea: `<img src="${ART}boards/sea_tropical.webp" class="ti-sq" alt="">`,
-    ship: `<img src="${ART}ships/ship_steel_3.svg" class="ti-ship" alt="">`, frame: `<i class="ti-frame" style="border-image-source:url(${ART}frames/frame_rope.svg)"></i>`,
-    boost: `<span class="ti-boost">✨</span>` };
+  const TAB_ART = Object.fromEntries(["icon", "tag", "board", "sea", "ship", "frame", "boost"].map(k => [k, `<img src="${ART}ui/tabs/${k}.webp" alt="" draggable="false">`]));
   ["lkTabs", "invTabs"].forEach(id => document.querySelectorAll(`#${id} button[data-tab]`).forEach(b => {
     if (TAB_ART[b.dataset.tab] && !b.querySelector(".tab-ic")) b.innerHTML = `<span class="tab-ic">${TAB_ART[b.dataset.tab]}</span><span class="tab-lb">${b.textContent}</span>`;
   }));
