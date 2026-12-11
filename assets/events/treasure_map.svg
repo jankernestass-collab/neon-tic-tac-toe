@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="220" viewBox="0 0 300 220">
+  <defs><linearGradient id="tm_g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e4b6"/><stop offset="1" stop-color="#d9b97a"/></linearGradient></defs>
+  <path d="M20 26 Q60 14 100 26 Q150 40 200 24 Q250 10 282 24 L280 194 Q240 210 196 196 Q150 182 102 198 Q60 212 22 198 Z" fill="url(#tm_g)" stroke="#0d1b2e" stroke-width="7" stroke-linejoin="round"/>
+  <g stroke="#a8864a" stroke-width="3" fill="none" opacity=".55"><path d="M40 60 Q90 50 120 80 T200 90 T260 70"/><path d="M50 150 Q100 130 140 160 T240 150"/></g>
+  <path d="M60 170 Q90 120 140 130 Q190 140 200 96 Q206 72 232 64" stroke="#c8323c" stroke-width="5" stroke-dasharray="10 9" fill="none" stroke-linecap="round"/>
+  <g stroke="#c8323c" stroke-width="8" stroke-linecap="round"><line x1="222" y1="50" x2="246" y2="76"/><line x1="246" y1="50" x2="222" y2="76"/></g>
+  <circle cx="60" cy="170" r="7" fill="#0d1b2e"/>
+  <g transform="translate(66 64)"><circle r="22" fill="none" stroke="#0d1b2e" stroke-width="3"/><path d="M0 -28 L5 0 L0 28 L-5 0 Z" fill="#0d1b2e"/><path d="M-28 0 L0 -4 L28 0 L0 4 Z" fill="#7a5a2a"/></g>
+</svg>

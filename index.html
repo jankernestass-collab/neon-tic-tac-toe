@@ -743,6 +743,53 @@
   .ev-line { margin-top: 4px; font: 600 .85rem "Segoe UI", sans-serif; color: #cfe3f7; }
   .ev-line b { color: #fff; } .ev-line.good b { color: #8dffb0; } .ev-line.bad b { color: #ff8a7a; }
   .ev-wait { font: 600 .85rem "Segoe UI", sans-serif; color: #9fc6e8; animation: lockPulse 1s infinite alternate; }
+  /* v128: pirate cards */
+  .ev-pcard { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 12px 6px; border-radius: 10px; width: 118px;
+    background: linear-gradient(180deg, #1c1408, #0a0704); border: 3px solid #d9a53b; box-shadow: 0 0 18px #ffd45a88, 0 8px 16px #000a; }
+  .ev-pcard img { width: 92px; height: 62px; object-fit: contain; filter: drop-shadow(0 3px 4px #000a); }
+  .ev-pcard img.ghost, .pc-art.ghost img { filter: drop-shadow(0 0 10px #7fffe8) saturate(0) brightness(1.6) sepia(1) hue-rotate(130deg); opacity: .85; }
+  .ev-pcard b { font: 400 .7rem "Black Ops One", "Segoe UI", sans-serif; letter-spacing: 1px; color: #ffe08a; text-align: center; line-height: 1.1; }
+  .pircine { position: fixed; inset: 0; z-index: 60; pointer-events: none; display: grid; place-items: center; overflow: hidden;
+    background: radial-gradient(ellipse at center, #2a1c04e6 0%, #000000f2 72%); animation: ucIn .35s ease-out; }
+  .pircine.foe { background: radial-gradient(ellipse at center, #3a0a06e6 0%, #000000f2 72%); }
+  .pircine.out { animation: ucOut .5s ease-in forwards; }
+  .pc-rays { position: absolute; left: 50%; top: 50%; width: 150vmax; height: 150vmax; margin: -75vmax 0 0 -75vmax;
+    background: repeating-conic-gradient(from 0deg, #ffd45a22 0 6deg, transparent 6deg 18deg); animation: ucSpin 9s linear infinite; }
+  .pircine.foe .pc-rays { background: repeating-conic-gradient(from 0deg, #ff5a3c22 0 6deg, transparent 6deg 18deg); }
+  .pc-card { position: relative; width: 440px; padding: 22px 26px 26px; border-radius: 18px; text-align: center; animation: pcFlip 1.1s cubic-bezier(.2, 1.3, .4, 1);
+    background: linear-gradient(180deg, #241a0a, #0c0905 70%); border: 4px solid #d9a53b; box-shadow: 0 0 0 3px #0a0704, 0 0 60px #ffd45a88, 0 20px 50px #000; }
+  .pircine.foe .pc-card { border-color: #e2563c; box-shadow: 0 0 0 3px #0a0704, 0 0 60px #ff5a3c88, 0 20px 50px #000; }
+  .pc-card::before, .pc-card::after { content: "☠"; position: absolute; top: 8px; font-size: 1.1rem; color: #d9a53b; } .pc-card::before { left: 12px; } .pc-card::after { right: 12px; }
+  @keyframes pcFlip { 0% { transform: perspective(800px) rotateY(180deg) scale(.4); opacity: 0; } 60% { transform: perspective(800px) rotateY(-12deg) scale(1.08); opacity: 1; } }
+  .pc-tag { font: 400 1rem "Black Ops One", "Segoe UI", sans-serif; letter-spacing: 6px; color: #ffd45a; text-shadow: 0 0 12px #ffb800; }
+  .pircine.foe .pc-tag { color: #ff9a7a; text-shadow: 0 0 12px #ff3a1a; }
+  .pc-art { height: 210px; margin: 10px 0 6px; display: grid; place-items: center; border-radius: 12px; background: radial-gradient(circle, #ffd45a33, transparent 70%); }
+  .pc-art img { max-width: 330px; max-height: 200px; filter: drop-shadow(0 6px 10px #000c); animation: pcArt 2.2s ease-in-out infinite alternate; }
+  @keyframes pcArt { to { transform: translateY(-6px) rotate(-2deg) scale(1.03); } }
+  .pc-name { font: 400 2.3rem/1.05 "Black Ops One", "Segoe UI", sans-serif; letter-spacing: 3px;
+    background: linear-gradient(180deg, #fff8d8, #ffd45a 45%, #c98a00); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 #3a2600); }
+  .pircine.foe .pc-name { background: linear-gradient(180deg, #ffe6de, #ff7a5c 45%, #b0200c); -webkit-background-clip: text; background-clip: text; }
+  .pc-desc { margin-top: 10px; font: 600 1.1rem/1.4 "Segoe UI", sans-serif; color: #f2e6c8; }
+  /* the effects on the board (board squares are 39px) */
+  .fx.pmap { width: 1500px; animation: pmapIn 2.6s ease-out forwards; } .fx.pmap img { width: 100%; display: block; filter: drop-shadow(0 20px 30px #000c); }
+  @keyframes pmapIn { 0% { transform: translate(-50%, -50%) scaleX(0) rotate(-6deg); opacity: 0; } 18% { transform: translate(-50%, -50%) scaleX(1) rotate(-3deg); opacity: 1; } 70% { opacity: .95; } 100% { transform: translate(-50%, -50%) scale(1.1) rotate(-3deg); opacity: 0; } }
+  .fx.pmark { font: 400 120px/1 "Black Ops One", sans-serif; color: #e8453c; text-shadow: 0 0 10px #ffd45a, 0 3px 0 #000; animation: pmark 2.2s ease-out forwards; }
+  @keyframes pmark { 0% { transform: translate(-50%, -50%) scale(3); opacity: 0; } 20% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+  .fx.ghostship { width: 720px; animation: ghostIn 1.5s ease-in-out forwards; }
+  .fx.ghostship img { width: 100%; display: block; filter: drop-shadow(0 0 16px #7fffe8) saturate(0) brightness(1.7) sepia(1) hue-rotate(130deg); }
+  @keyframes ghostIn { 0% { transform: translate(-150%, -90%); opacity: 0; } 35% { transform: translate(-90%, -90%); opacity: .8; } 70% { transform: translate(-80%, -90%); opacity: .8; } 100% { transform: translate(-60%, -90%); opacity: 0; } }
+  .fx.broadship { width: 560px; transform: translate(-100%, -78%); animation: broadSail var(--d) linear forwards; z-index: 8; }
+  .fx.broadship img { width: 100%; display: block; filter: drop-shadow(0 10px 12px #000b); }
+  @keyframes broadSail { to { transform: translate(calc(var(--to) - 100%), -78%); } }
+  .fx.deadeye { width: 620px; height: 620px; border-radius: 50%; border: 16px solid #ff3a2a; box-shadow: 0 0 50px #ff3a2a, inset 0 0 50px #ff3a2a88;
+    background: linear-gradient(#ff3a2a, #ff3a2a) center / 14px 100% no-repeat, linear-gradient(#ff3a2a, #ff3a2a) center / 100% 14px no-repeat; animation: deadeye 1.5s ease-in forwards; }
+  @keyframes deadeye { 0% { transform: translate(-50%, -50%) scale(3) rotate(40deg); opacity: 0; } 30% { opacity: 1; } 80% { transform: translate(-50%, -50%) scale(.5) rotate(0); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(.3); opacity: 0; } }
+  .fx.deadskull { width: 460px; animation: deadskull 1.6s ease-out forwards; z-index: 9; } .fx.deadskull img { width: 100%; display: block; filter: drop-shadow(0 0 20px #ff3a2a); }
+  @keyframes deadskull { 0% { transform: translate(-50%, -50%) scale(0); } 25% { transform: translate(-50%, -50%) scale(1.3); } 40% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -80%) scale(1); opacity: 0; } }
+  .fx.tentacle { width: 210px; transform-origin: 50% 100%; transform: translate(-50%, -100%) rotate(var(--rot)) scaleY(0); animation: tentUp 2.4s var(--dl) cubic-bezier(.3, 1.4, .5, 1) forwards; z-index: 8; }
+  .fx.tentacle img { width: 100%; display: block; filter: drop-shadow(0 6px 8px #000b); }
+  @keyframes tentUp { 0% { transform: translate(-50%, -100%) rotate(var(--rot)) scaleY(0); } 30% { transform: translate(-50%, -100%) rotate(var(--rot)) scaleY(1.1); }
+    45% { transform: translate(-50%, -100%) rotate(calc(var(--rot) * -1)) scaleY(1); } 75% { transform: translate(-50%, -100%) rotate(var(--rot)) scaleY(1); opacity: 1; } 100% { transform: translate(-50%, -100%) rotate(var(--rot)) scaleY(0); opacity: .6; } }
   /* v125/v126: pirate mini-games */
   .mg-field { position: relative; height: 270px; border-radius: 12px; overflow: hidden; user-select: none;
     background: radial-gradient(ellipse at 50% 120%, #2a6aa8, #0f3159 70%); box-shadow: inset 0 0 0 2px #c9962e66, inset 0 8px 24px #0008; }
@@ -3239,7 +3286,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 127</div>
+  <div class="buildtag">build 128</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -4654,7 +4701,7 @@
   function strike(T, j) {
     const st = stats[other(T).name];
     st.fired++;
-    if (shielded(T, j)) { const [x, y] = center(j); fx(T, "ring blocked", x, y, 700); if (T === sides.me) botMem.shot.delete(j); return "blocked"; }
+    if (!pierce && shielded(T, j)) { const [x, y] = center(j); fx(T, "ring blocked", x, y, 700); if (T === sides.me) botMem.shot.delete(j); return "blocked"; }
     const ship = shipAt(T, j);
     (T.firedAt || (T.firedAt = new Set())).add(j);
     if (T === sides.me) { botMem.shot.add(j); botMem.detected.delete(j); }
@@ -4672,12 +4719,12 @@
     }
     const seg = ship.cells.indexOf(j);
     const dv = ship.def || {};
-    if (atkId && dv.guardAtk === atkId && !ship.hits.has(seg)) {   // v121: this attack was already stopped by the ship's guard: every square of it is safe
+    if (!pierce && atkId && dv.guardAtk === atkId && !ship.hits.has(seg)) {   // v121: this attack was already stopped by the ship's guard: every square of it is safe
       const [x, y] = center(j); fx(T, "ring blocked", x, y, 700);
       if (T === sides.me) botMem.shot.delete(j);
       return "blocked";
     }
-    if ((dv.sandbags > 0 || dv.armor > 0) && !ship.hits.has(seg)) {   // Sandbags, then Armor Plating, soak the whole attack
+    if (!pierce && (dv.sandbags > 0 || dv.armor > 0) && !ship.hits.has(seg)) {   // Sandbags, then Armor Plating, soak the whole attack
       if (dv.sandbags > 0) dv.sandbags--; else dv.armor--;
       dv.guardAtk = atkId;
       if (!dv.sandbags && !dv.armor && ship.model) ship.model.classList.remove("armored");
@@ -4685,7 +4732,7 @@
       if (T === sides.me) botMem.shot.delete(j);
       return "blocked";
     }
-    if (smoked(ship) && !ship.decoy) {
+    if (!pierce && smoked(ship) && !ship.decoy) {
       const looking = T === sides.bot;                         // on this screen we are the attacker: it looks like a miss
       if (ship.hits.has(seg)) return looking ? "miss" : "already";
       ship.hits.add(seg); st.hits++;
@@ -5557,7 +5604,7 @@
   const escapeHTML = v => String(v).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
   const EVENT_KINDS = ["grab", "keys", "shot", "draw", "flags"];   // v126: five skill mini-games
   const EVENT_FIRST = 15, EVENT_LAST = 20, EVENT_GAP = [6, 8];
-  const GAME_GOLD = 120;
+
   let evForce = null;                                   // tests: { kind, round }
   const evInbox = {};                                    // the opponent's score for each event round
   let evSched = null, evSchedSeed = null;
@@ -5616,7 +5663,9 @@
     setLog("🏴‍☠️ A pirate ship appears!");
     await wait(1100);
     try {
-      await runGame(round, R, plan.kind);
+      const res = await runGame(round, R, plan.kind);
+      evClose();
+      if (res && phase === "battle") await playPirate(res.win, res.key, R);   // v128: the winner's pirate card fires itself
     } finally {
       evClose();
       renderUpgrades(true); renderFleet(); renderPanel();
@@ -5649,12 +5698,9 @@
   }
   async function runGame(round, R, kind) {
     const G = GAMES[kind] || GAMES.grab, me = sides.me, op = sides.bot;
-    const prizeKey = (() => {                                       // the winner's card — the same on both screens
-      const rars = ["common", "rare", "epic", "legendary"], wts = rars.map(r => RARITY[r].weight), tot = wts.reduce((a, b) => a + b, 0);
-      let x = R() * tot, r = 0; while (x >= wts[r]) { x -= wts[r]; r++; }
-      const pool = RARITY[rars[r]].cards; return pool[Math.floor(R() * pool.length)];
-    })();
-    evOpen(kind, G.title, `${G.sub} Winner gets <b>${GAME_GOLD} gold and a random card</b>.`, "");
+    const prize = pirateOf(kind), P = PIRATE[prize];
+    evOpen(kind, G.title, `${G.sub} The winner fires the pirate card <b>${P.name}</b>.`,
+           `<div class="ev-pcard"><img src="${P.art}" alt="" class="${P.cls || ""}"><b>${P.name}</b></div>`);
     const body = evQ(".ev-body");
     body.innerHTML = `<div class="mg-field mg-${kind}"><div class="mg-score"><small>${G.lower ? "YOUR TIME" : "YOUR SCORE"}</small><b>${G.lower ? "—" : 0}</b></div><div class="mg-count">GET READY…</div></div>`;
     const field = body.querySelector(".mg-field"), scoreEl = body.querySelector(".mg-score b"), countEl = body.querySelector(".mg-count");
@@ -5684,15 +5730,13 @@
     const better = (a, b) => G.lower ? a < b : a > b;
     let win = better(score, opp) ? me : better(opp, score) ? op : null, byTime = false;
     if (!win && !G.lower && score > 0 && myAt !== oppAt) { win = myAt < oppAt ? me : op; byTime = true; }
-    if (win) { evGold(win, GAME_GOLD); win.inv.push(prizeKey); if (win === me) newCard = true; }
-    else { evGold(me, GAME_GOLD / 2); evGold(op, GAME_GOLD / 2); }
-    renderUpgrades(true);
-    Sound.play(win === me ? "reveal" : win ? "deny" : "coin", 1);
+    Sound.play(win === me ? "reveal" : win ? "deny" : "splash", 1);
     const show = v => G.lower ? `${(v / 1000).toFixed(2)}s` : v;
     await evResult(`<b class="ev-big">${win === me ? "YOU WIN!" : win ? `${escapeHTML(evOppName()).toUpperCase()} WINS` : "IT'S A TIE!"}</b>` +
       `<div class="ev-line">You: <b>${show(score)}</b> · ${escapeHTML(evOpp())}: <b>${show(opp)}</b>${byTime ? ` — same score, ${win === me ? "you" : escapeHTML(evOppName())} got there first` : ""}</div>` +
-      `<div class="ev-line ${win === me ? "good" : ""}">${win === me ? `<b>+${GAME_GOLD} gold</b> and <b>${escapeHTML(CARDS[prizeKey].name)}</b>` : win ? `${escapeHTML(evOpp())} gets ${GAME_GOLD} gold and ${escapeHTML(CARDS[prizeKey].name)}` : `<b>+${GAME_GOLD / 2} gold</b> each`}</div>`, 3800);
-    setLog(`🏴‍☠️ ${G.title}: you ${show(score)} – ${show(opp)} ${evOppName()}${win === me ? ` — you won ${GAME_GOLD} gold and ${CARDS[prizeKey].name}!` : win ? "" : " — a tie"}`);
+      `<div class="ev-line ${win === me ? "good" : win ? "bad" : ""}">${win === me ? `You fire <b>${P.name}</b>!` : win ? `${escapeHTML(evOpp())} fires <b>${P.name}</b> at you!` : "Nobody gets the pirate card"}</div>`, 3400);
+    setLog(`🏴‍☠️ ${G.title}: you ${show(score)} – ${show(opp)} ${evOppName()}${win === me ? ` — you fire ${P.name}!` : win ? ` — ${evOppName()} fires ${P.name}` : " — a tie"}`);
+    return win ? { win, key: prize } : null;
   }
   const botRange = (lvl, e, m, h) => { const [a, b] = lvl === "hard" ? h : lvl === "easy" ? e : m; return a + Math.random() * (b - a); };
 
@@ -5873,6 +5917,119 @@
     };
   }
 
+
+  // =====================================================================
+  //  v128: PIRATE CARDS — the mini-game winner's prize. Each game has its own card; it plays itself right away,
+  //  goes through every defence (Shield, Sandbags, Armor, Iron Dome, Smoke) and pays no gold. Strong, but below an Ultimate.
+  // =====================================================================
+  const PIRATE = {
+    map:      { game: "grab",  name: "Treasure Map",          art: "assets/events/treasure_map.svg", desc: "Reveals the 2 smallest enemy ships still hidden" },
+    ghost:    { game: "keys",  name: "Ghost Fleet",            art: "assets/events/pirate_ship.svg",  desc: "Phantom ships land 3 sure hits, each on a different enemy ship", cls: "ghost" },
+    broad:    { game: "shot",  name: "Blackbeard's Broadside", art: "assets/events/pirate_ship.svg",  desc: "Sails down the enemy row with the most ship squares and hits up to 4 of them" },
+    deadman:  { game: "draw",  name: "Dead Man's Shot",        art: "assets/icons/skull.webp",        desc: "Sinks the enemy's smallest ship still afloat" },
+    kraken:   { game: "flags", name: "Kraken Rising",          art: "assets/events/tentacle.svg",     desc: "Drags down the most damaged enemy ship — up to 3 more hits on it" },
+  };
+  const pirateOf = game => Object.keys(PIRATE).find(k => PIRATE[k].game === game) || "map";
+  let pierce = false;                                       // a pirate card is striking: no defence stops it
+  const pirShips = T => T.ships.filter(s => !s.decoy && !s.sunk && s.hits.size < s.size);
+  const unhitCells = s => s.cells.filter((j, seg) => !s.hits.has(seg));
+  function pirStrike(T, j) {
+    friendlyFire = true; pierce = true;
+    let res; try { res = strike(T, j); } finally { friendlyFire = false; pierce = false; }
+    if (res === "hit" || res === "sunk") fxBoom(T, j, res === "sunk"); else fxSplash(T, j);
+    return res;
+  }
+  async function pirateCinema(A, key) {
+    const c = PIRATE[key], mine = A === sides.me;
+    const el = document.createElement("div"); el.className = "pircine" + (mine ? "" : " foe");
+    el.innerHTML = `<div class="pc-rays"></div><div class="pc-card"><div class="pc-tag">${mine ? "PIRATE CARD" : escapeHTML(evOppName()).toUpperCase() + " · PIRATE CARD"}</div>` +
+      `<div class="pc-art ${c.cls || ""}"><img src="${c.art}" alt=""></div><div class="pc-name">${c.name.toUpperCase()}</div><div class="pc-desc">${c.desc}</div></div>`;
+    document.body.appendChild(el);
+    Sound.play("riser", 1.1, 3); setTimeout(() => { Sound.play("reveal", 3); Sound.play("farboom"); }, 900);
+    await wait(2300);
+    el.classList.add("out"); setTimeout(() => el.remove(), 550);
+    await wait(300);
+  }
+  async function playPirate(A, key, R) {
+    const T = other(A), who = A === sides.me ? "You" : evOpp();
+    await pirateCinema(A, key);
+    const ships = pirShips(T);
+    let text = "";
+    if (!ships.length) text = "nothing left to hit";
+    else if (key === "map") {
+      // the 2 smallest ships the attacker hasn't found yet (untouched first)
+      const pick = ships.slice().sort((a, b) => (a.hits.size ? 1 : 0) - (b.hits.size ? 1 : 0) || a.size - b.size || a.id - b.id).slice(0, 2);
+      const fxm = fx(T, "pmap", ...center(clampCenter(pick[0].cells[0], 9)), 2600); fxm.innerHTML = `<img src="assets/events/treasure_map.svg" alt="">`;
+      Sound.play("rip"); await wait(900);
+      pick.forEach((s, n) => setTimeout(() => {
+        unhitCells(s).forEach(j => { if (A === sides.me) setMark(T, j, "detect"); else botMem.detected.add(j); });
+        flash(T, s.cells, "flash-scan", 1400); s.cells.forEach(j => { const x = fx(T, "pmark", ...center(j), 2200); x.textContent = "✕"; });
+        Sound.play("ping"); Sound.play("reveal", 1 + n);
+      }, n * 500));
+      await wait(1600);
+      text = `revealed ${pick.length} ship${pick.length > 1 ? "s" : ""}`;
+    }
+    else if (key === "ghost") {
+      const pool = ships.slice().sort((a, b) => a.id - b.id), targets = [];
+      while (targets.length < 3 && pool.length) targets.push(pool.splice(Math.floor(R() * pool.length), 1)[0]);
+      let hits = 0;
+      for (const s of targets) {
+        const cells = unhitCells(s), j = cells[Math.floor(R() * cells.length)];
+        const g = fx(T, "ghostship", ...center(j), 1500); g.innerHTML = `<img src="assets/events/pirate_ship.svg" alt="">`;
+        Sound.play("whoosh"); await wait(600);
+        Sound.play("shot"); await wait(150);
+        const r = pirStrike(T, j); if (r === "hit" || r === "sunk") hits++;
+        Sound.play("boom", r === "sunk"); shake(); await wait(450);
+      }
+      text = `${hits} sure hit${hits === 1 ? "" : "s"}`;
+    }
+    else if (key === "broad") {
+      const rows = {};
+      ships.forEach(s => unhitCells(s).forEach(j => { const r = rc(j)[0]; (rows[r] = rows[r] || []).push(j); }));
+      const best = Object.keys(rows).map(Number).sort((a, b) => rows[b].length - rows[a].length || a - b)[0];
+      const list = rows[best].sort((a, b) => a - b).slice(0, 4);
+      const [, y] = center(best * N), dur = 2200;
+      const sh = fx(T, "broadship", 0, y, dur + 200, { "--to": (10 + N * 39 + 60) + "px", "--d": dur + "ms" }); sh.innerHTML = `<img src="assets/events/pirate_ship.svg" alt="">`;
+      flash(T, rect(best, best, 0, N - 1), "flash-trail", dur);
+      Sound.play("whoosh");
+      let hits = 0, tPrev = 0;
+      for (const j of list) {
+        const tHit = Math.round(dur * (rc(j)[1] + 1) / (N + 2));
+        await wait(Math.max(0, tHit - tPrev)); tPrev = tHit;
+        const r = pirStrike(T, j); if (r === "hit" || r === "sunk") hits++;
+        Sound.play("boom", r === "sunk"); shake();
+      }
+      await wait(Math.max(300, dur - tPrev));
+      text = `${hits} hit${hits === 1 ? "" : "s"} in one broadside`;
+    }
+    else if (key === "deadman") {
+      const s = ships.slice().sort((a, b) => a.size - b.size || (a.size - a.hits.size) - (b.size - b.hits.size) || a.id - b.id)[0];
+      const mid = s.cells[Math.floor(s.cells.length / 2)];
+      fx(T, "deadeye", ...center(mid), 1500);
+      Sound.play("tick", 2); await wait(700); Sound.play("tick", 4); await wait(500);
+      Sound.play("shot"); Sound.play("rocketboom"); shake();
+      unhitCells(s).forEach(j => pirStrike(T, j));
+      const sk = fx(T, "deadskull", ...center(mid), 1600); sk.innerHTML = `<img src="assets/icons/skull.webp" alt="">`;
+      await wait(1100);
+      text = `sank a ${s.size}-square ship`;
+    }
+    else if (key === "kraken") {
+      const damaged = ships.filter(s => s.hits.size);
+      const s = (damaged.length ? damaged.sort((a, b) => b.hits.size - a.hits.size || (a.size - a.hits.size) - (b.size - b.hits.size) || a.id - b.id)
+                                : ships.slice().sort((a, b) => a.size - b.size || a.id - b.id))[0];
+      Sound.play("kraken");
+      const cells = unhitCells(s).slice(0, 3);
+      s.cells.filter((j, n) => s.cells.length < 4 || n % Math.ceil(s.cells.length / 3) === 0).forEach((j, n) => { const t = fx(T, "tentacle", ...center(j), 2400, { "--dl": (n * 90) + "ms", "--rot": ((n % 2 ? 1 : -1) * (10 + n * 6)) + "deg" }); t.innerHTML = `<img src="assets/events/tentacle.svg" alt="">`; });
+      await wait(900);
+      let hits = 0;
+      for (const j of cells) { const r = pirStrike(T, j); if (r === "hit" || r === "sunk") hits++; Sound.play("boom", r === "sunk"); shake(); await wait(320); }
+      await wait(700);
+      text = s.hits.size >= s.size ? `dragged a ${s.size}-square ship to the bottom` : `${hits} hits on one ship`;
+    }
+    renderFleet(); renderShipBadges();
+    setLog(`🏴‍☠️ ${who}: ${PIRATE[key].name} — ${text}`);
+    checkOver();
+  }
 
   function startBattle(oppFleet) {
     if (phase !== "place") return;                 // the battle starts once, whatever order the "ready" messages arrive in
