@@ -3499,6 +3499,41 @@
   body.touch .shop, body.touch .bpov, body.touch .evmodal, body.touch #overlay, body.touch .popup { zoom: var(--gz, 1); }
   body.touch .shop .shop-box, body.touch .bpov .bp-box { max-height: calc(100vh / var(--gz, 1) - 20px); overflow-y: auto; }
   body.touch #home .menu { max-height: calc(100vh / var(--mz, 1) - 120px); overflow-y: auto; }
+
+  /* ---- v144: phone magnifier ---- */
+  #loupe { position: fixed; left: 0; top: 0; z-index: 60; width: 158px; height: 158px; pointer-events: none; opacity: 0; transition: opacity .12s; }
+  #loupe.show { opacity: 1; }
+  #loupe canvas { position: absolute; left: 4px; top: 4px; width: 150px; height: 150px; border-radius: 50%; }
+  #loupe::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(180deg, #ffe9a8, #c98a1e); box-shadow: 0 8px 22px #000c, 0 0 0 2px #0a1425; }
+  #loupe::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; box-shadow: inset 0 0 18px #000a, inset 0 2px 0 #ffffff33; }
+  #loupe .lp-x { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px; z-index: 2;
+    background: linear-gradient(#fff, #fff) center / 2px 100% no-repeat, linear-gradient(#fff, #fff) center / 100% 2px no-repeat; filter: drop-shadow(0 0 2px #000); opacity: .85; }
+  #loupe .lp-t { position: absolute; left: 50%; bottom: -16px; transform: translateX(-50%); white-space: nowrap; z-index: 2; padding: 2px 9px; border-radius: 999px;
+    font: 400 .62rem "Black Ops One", "Segoe UI", sans-serif; letter-spacing: 1.5px; color: #ffe9a8; background: #0a1425; border: 1px solid #c98a1e; }
+
+  /* ---- v144: phone card hand — bigger cards on a framed tray ---- */
+  @media (max-height: 520px) {
+    body.touch .panel.handmode { transform: translateX(-50%) scale(var(--hs, .6)) !important; transform-origin: 50% 100%; bottom: 8px !important; }
+    body.touch .panel.handmode .hand { position: relative; padding: 34px 26px 10px !important; gap: 10px; }
+    body.touch .panel.handmode .hand::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 62%; z-index: 0; border-radius: 22px;
+      background: linear-gradient(180deg, #0f2a44f0, #07172af0); border: 3px solid #c99a4acc;
+      box-shadow: inset 0 2px 0 #ffffff22, inset 0 -10px 24px #0008, 0 10px 24px #000b; }
+    body.touch .panel.handmode .hand::after { content: ""; position: absolute; left: 22px; right: 22px; bottom: 9px; height: 3px; z-index: 0; border-radius: 3px;
+      background: linear-gradient(90deg, transparent, #ffd45a88, transparent); }
+    body.touch .panel.handmode .slot { z-index: 1; transform: translateY(var(--lift)) rotate(calc(var(--rot) * .5)); }
+    body.touch .panel.handmode .slot > .gcard { box-shadow: 0 8px 16px #000c, 0 0 0 2px #0a1425; }
+    body.touch .panel.handmode .slot.ready > .gcard { box-shadow: 0 8px 16px #000c, 0 0 0 2px #0a1425, 0 0 14px #ffd45a55; }
+    body.touch .panel.handmode .slot.sel { transform: translateY(-18px) rotate(0) scale(1.08) !important; z-index: 6; }
+    body.touch.card-armed .panel.handmode .handtop { top: -76px; }
+    body.touch .panel.handmode .slot.sel > .gcard { box-shadow: 0 0 0 5px #ffe45c, 0 0 36px #ffb347, 0 18px 28px #000c; }
+    body.touch.card-armed .panel.handmode .slot:not(.sel) > .gcard { filter: brightness(.6) saturate(.7); }
+    body.touch .panel.handmode .slot.off > .gcard { filter: grayscale(.55) brightness(.7); }
+    body.touch .sellbtn { left: auto !important; right: -10px; top: -12px; bottom: auto !important; transform: none !important; padding: 2px 8px !important; font-size: .85rem !important;
+      border-radius: 999px !important; box-shadow: 0 4px 10px #000c, 0 0 0 2px #0a1425; }
+    body.touch .panel.handmode .handtop .hcount.ph { font-size: 1.7rem; padding: 6px 20px; border: 2px solid #c99a4a99; }
+  }
+  @media (max-height: 520px) and (max-width: 780px) { body.touch .panel.handmode { --hs: .5; } }
+  @media (max-height: 520px) and (max-width: 620px) { body.touch .panel.handmode { --hs: .42; } }
 </style>
 </head>
 <body>
@@ -3671,7 +3706,7 @@ else
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 143</div>
+  <div class="buildtag">build 144</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -10716,7 +10751,53 @@ else
     cam.x = Math.max(home.x - ex, Math.min(home.x + ex, cam.x));
     cam.y = Math.max(home.y - ey, Math.min(home.y + ey, cam.y));
   }
-  function aimSoon(x, y) { const first = !aimQ; aimQ = [x, y]; if (first) requestAnimationFrame(() => { const q = aimQ; aimQ = null; if (q) aimAt(q[0], q[1]); }); }
+  // ---- v144: magnifier — while a finger is on a board, a round zoom shows the squares around the aim ----
+  const loupe = document.createElement("div"); loupe.id = "loupe"; loupe.innerHTML = `<canvas></canvas><i class="lp-x"></i><span class="lp-t"></span>`;
+  document.body.appendChild(loupe);
+  const lpc = loupe.querySelector("canvas"), lpt = loupe.querySelector(".lp-t"), LP = 150, LR = 4;   // 9 × 9 squares
+  let lpQ = null;
+  function cellCls(sd, j) { const c = sd.cells[j]; if (!c) return null; const el = c.el !== undefined ? c.el : c; return el && el.classList ? el.classList : null; }
+  function drawLoupe() {
+    const q = lpQ; lpQ = null; if (!q || hover.i < 0 || !hover.zone) { loupe.classList.remove("show"); return; }
+    const sd = hover.zone === "zone1" ? sides.me : sides.bot, mine = sd === sides.me, i = hover.i, [r0, c0] = rc(i);
+    const dpr = Math.min(3, devicePixelRatio || 1), S = LP / (2 * LR + 1);
+    if (lpc.width !== LP * dpr || lpc.height !== LP * dpr) { lpc.width = lpc.height = LP * dpr; }
+    const g = lpc.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = "#0b4a78"; g.fillRect(0, 0, LP, LP);
+    for (let dr = -LR; dr <= LR; dr++) for (let dc = -LR; dc <= LR; dc++) {
+      const r = r0 + dr, c = c0 + dc, x = (dc + LR) * S, y = (dr + LR) * S;
+      if (r < 0 || c < 0 || r >= N || c >= N) { g.fillStyle = "#04121f"; g.fillRect(x, y, S, S); continue; }
+      const j = r * N + c, m = sd.marks[j], cl = cellCls(sd, j);
+      g.fillStyle = (r + c) % 2 ? "#0f5a8e" : "#0d5385"; g.fillRect(x, y, S, S);
+      if (mine && sd.grid[j] >= 0) { const sh = sd.ships[sd.grid[j]]; g.fillStyle = sh && sh.sunk ? "#5a2a2a" : "#9aa8b6"; g.fillRect(x + 1.5, y + 1.5, S - 3, S - 3); }
+      if (cl) {
+        if (cl.contains("bad")) { g.fillStyle = "rgba(255,70,60,.55)"; g.fillRect(x, y, S, S); }
+        else if (cl.contains("ok")) { g.fillStyle = "rgba(80,230,120,.55)"; g.fillRect(x, y, S, S); }
+        else if (cl.contains("aim-scan")) { g.fillStyle = "rgba(80,220,255,.4)"; g.fillRect(x, y, S, S); }
+        else if (cl.contains("aim") || cl.contains("aim-c")) { g.fillStyle = "rgba(255,212,90,.5)"; g.fillRect(x, y, S, S); }
+      }
+      if (m) {
+        const k = m.kind, cx = x + S / 2, cy = y + S / 2;
+        if (k === "miss") { g.fillStyle = "#e8f6ff"; g.beginPath(); g.arc(cx, cy, S * .16, 0, 7); g.fill(); }
+        else if (k === "detect") { g.strokeStyle = "#ffd45a"; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, S * .3, 0, 7); g.stroke(); }
+        else { g.strokeStyle = k === "sunk" ? "#ff8a7a" : "#ff4a3c"; g.lineWidth = 2.6; g.beginPath();
+          g.moveTo(x + S * .25, y + S * .25); g.lineTo(x + S * .75, y + S * .75); g.moveTo(x + S * .75, y + S * .25); g.lineTo(x + S * .25, y + S * .75); g.stroke(); }
+      }
+    }
+    g.strokeStyle = "rgba(190,235,255,.22)"; g.lineWidth = 1;
+    for (let k = 1; k <= 2 * LR; k++) { g.beginPath(); g.moveTo(k * S, 0); g.lineTo(k * S, LP); g.moveTo(0, k * S); g.lineTo(LP, k * S); g.stroke(); }
+    g.strokeStyle = "#fff"; g.lineWidth = 2; g.strokeRect(LR * S + 1, LR * S + 1, S - 2, S - 2);
+    lpt.textContent = `${mine ? "YOUR FLEET" : "ENEMY"} · ${String.fromCharCode(65 + (c0 % 26))}${c0 >= 26 ? "'" : ""}${r0 + 1}`;
+    // float it above the finger, or beside it near the top of the screen
+    const D = LP + 8; let lx = q[0] - D / 2, ly = q[1] - D - 70;
+    if (ly < 6) { ly = Math.max(6, q[1] - D / 2); lx = q[0] + (q[0] > innerWidth / 2 ? -D - 60 : 60); }
+    lx = Math.max(6, Math.min(innerWidth - D - 6, lx));
+    loupe.style.transform = `translate(${lx.toFixed(0)}px, ${ly.toFixed(0)}px)`;
+    loupe.classList.add("show");
+  }
+  function showLoupe(x, y) { const first = !lpQ; lpQ = [x, y]; if (first) requestAnimationFrame(drawLoupe); }
+  function hideLoupe() { lpQ = null; loupe.classList.remove("show"); }
+  function aimSoon(x, y) { const first = !aimQ; aimQ = [x, y]; if (first) requestAnimationFrame(() => { const q = aimQ; aimQ = null; if (q) { aimAt(q[0], q[1]); if (aimTouch) showLoupe(q[0], q[1]); } }); }
   function aimAt(x, y) {
     const hit = cellAtPoint(x, y);
     if (!hit) return;
@@ -10732,6 +10813,7 @@ else
       aimedBefore = hover.i; const prevZone = hover.zone;
       aimTouch = true; tapStart = { x: t.clientX, y: t.clientY, time: performance.now(), zone: prevZone };
       aimAt(t.clientX, t.clientY);
+      const tx = t.clientX, ty = t.clientY; setTimeout(() => { if (aimTouch && tapStart && tapStart.x === tx && tapStart.y === ty) showLoupe(tx, ty); }, 140);   // held, not just tapped
     }
   }, { passive: false });
   window.addEventListener("touchmove", e => {
@@ -10769,6 +10851,7 @@ else
       if (p.prevI === hover.i && p.prevZone === hover.zone && hover.i >= 0) act(hover.zone, hover.i);
       return;
     }
+    hideLoupe();
     if (!aimTouch) return;
     aimTouch = false;
     const t = e.changedTouches[0];
@@ -10832,7 +10915,8 @@ else
       const z = hit.zone, i = hit.i;
       if (hover.zone !== z || hover.i !== i) { hover = { zone: z, i }; refreshHover(); }
       cd.ghost.classList.add("over");
-    } else if (hover.i >= 0) { hover = { zone: null, i: -1 }; clearAim(); clearPick(); cd.ghost.classList.remove("over"); }
+      showLoupe(t.clientX, t.clientY - AIM_UP);
+    } else { hideLoupe(); if (hover.i >= 0) { hover = { zone: null, i: -1 }; clearAim(); clearPick(); cd.ghost.classList.remove("over"); } }
     e.preventDefault();
   }, { passive: false });
   const dropCard = e => {
