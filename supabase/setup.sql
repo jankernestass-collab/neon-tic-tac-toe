@@ -1139,3 +1139,47 @@ revoke all on function public.record_match(jsonb)  from public, anon;
 grant execute on function public.my_missions()       to authenticated;
 grant execute on function public.claim_mission(text) to authenticated;
 grant execute on function public.record_match(jsonb) to authenticated;
+
+-- =====================================================================
+-- step 9: RANK LEADERBOARD (build 142)
+--   leaderboard(n)    -> the top n ranked players (n up to 1000)
+--   my_leaderboard()  -> your own position, with 5 players above and below you
+--   Only players who have played at least one ranked game are listed.
+-- =====================================================================
+create index if not exists profiles_rank_idx on public.profiles (rank_points desc, ranked_wins desc, created_at);
+
+create or replace function public.leaderboard(p_limit integer default 100)
+returns json language sql stable security definer set search_path = public as $$
+  select coalesce(json_agg(t order by t.pos), '[]'::json) from (
+    select (row_number() over (order by rank_points desc, ranked_wins desc, created_at))::int as pos,
+           (id = auth.uid()) as me, name, rank_points as rp, ranked_wins as w, ranked_losses as l,
+           split_part(coalesce(equipped->>'icon', 'icon.anchor'), '.', 2) as icon
+    from profiles where ranked_wins + ranked_losses > 0
+    order by rank_points desc, ranked_wins desc, created_at
+    limit least(greatest(coalesce(p_limit, 100), 1), 1000)) t;
+$$;
+
+create or replace function public.my_leaderboard()
+returns json language plpgsql stable security definer set search_path = public as $$
+declare me uuid := auth.uid(); mypos integer; total integer; rows json;
+begin
+  if me is null then raise exception 'not signed in'; end if;
+  select count(*) into total from profiles where ranked_wins + ranked_losses > 0;
+  with lb as (
+    select (row_number() over (order by rank_points desc, ranked_wins desc, created_at))::int as pos, id
+    from profiles where ranked_wins + ranked_losses > 0)
+  select pos into mypos from lb where id = me;
+  if mypos is null then return json_build_object('pos', null, 'total', total, 'rows', '[]'::json); end if;
+  with lb as (
+    select (row_number() over (order by rank_points desc, ranked_wins desc, created_at))::int as pos, id, name,
+           rank_points as rp, ranked_wins as w, ranked_losses as l, split_part(coalesce(equipped->>'icon', 'icon.anchor'), '.', 2) as icon
+    from profiles where ranked_wins + ranked_losses > 0)
+  select coalesce(json_agg(json_build_object('pos', pos, 'me', id = me, 'name', name, 'rp', rp, 'w', w, 'l', l, 'icon', icon) order by pos), '[]'::json)
+    into rows from lb where pos between mypos - 5 and mypos + 5;
+  return json_build_object('pos', mypos, 'total', total, 'rows', rows);
+end $$;
+
+revoke all on function public.leaderboard(integer) from public, anon;
+revoke all on function public.my_leaderboard()     from public, anon;
+grant execute on function public.leaderboard(integer) to authenticated;
+grant execute on function public.my_leaderboard()     to authenticated;

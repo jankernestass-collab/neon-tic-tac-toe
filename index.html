@@ -3470,6 +3470,29 @@
   #ultpanel.holding .ul-have.sel { transform: translateY(-4px) scale(1.06); filter: drop-shadow(0 0 10px #ffd45a); animation: none; }
   @keyframes ulReady { 0%, 100% { filter: drop-shadow(0 0 4px #ff5a48aa); } 50% { filter: drop-shadow(0 0 14px #ff5a48); } }
   #ultpanel.holding .ul-sub.rdy b { color: #ffd45a; }
+
+  /* ---- v142: rank leaderboard ---- */
+  #menuRanks { width: 900px !important; }
+  #home #rkTabs { width: 100%; box-sizing: border-box; }
+  #menuRanks .lb-wrap { display: none; width: 100%; }
+  #menuRanks.lbmode .lb-wrap { display: block; }
+  #menuRanks.lbmode .rk-grid, #menuRanks.lbmode .rk-rules, #menuRanks.lbmode .rk-sub { display: none; }
+  .lb-head, .lb-row { display: grid; grid-template-columns: 58px 44px 1fr 200px 70px 80px; align-items: center; gap: 10px; padding: 0 14px; }
+  .lb-head { font: 400 .7rem "Black Ops One", "Segoe UI", sans-serif; letter-spacing: 2px; color: #8ea3b8; padding-bottom: 6px; }
+  .lb-list { max-height: 54vh; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; padding: 2px 4px 10px; }
+  .lb-row { min-height: 46px; border-radius: 9px; background: linear-gradient(90deg, #0c2236e6, #081625e6); border: 1px solid #8fa8bf22; }
+  .lb-row.me { background: linear-gradient(90deg, #3a2c06e6, #1a1404e6); border-color: #ffd45a88; box-shadow: 0 0 14px #ffd45a33; }
+  .lb-row.p1 { border-color: #ffd45a66; } .lb-row.p2 { border-color: #d8e2ec66; } .lb-row.p3 { border-color: #d08a4a66; }
+  .lb-pos { font: 400 1.05rem "Black Ops One", "Segoe UI", sans-serif; color: #dfe8f1; text-align: center; }
+  .lb-row.p1 .lb-pos, .lb-row.p2 .lb-pos, .lb-row.p3 .lb-pos { font-size: 1.5rem; }
+  .lb-ic .picon { width: 36px; height: 36px; }
+  .lb-name { color: #fff; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lb-name small { margin-left: 6px; font-size: .62rem; letter-spacing: 2px; color: #ffd45a; }
+  .lb-sp { color: #fff; font-weight: 700; text-align: right; }
+  .lb-wl { text-align: right; color: #8ea3b8; } .lb-wl .g { color: #7dffa8; } .lb-wl .r { color: #ff8a7a; }
+  .lb-msg { text-align: center; color: #9fb4c8; padding: 40px 10px; }
+  .lb-note { text-align: center; color: #c9d6e2; padding: 0 0 8px; min-height: 0; } .lb-note:empty { display: none; } .lb-note b { color: #ffd45a; }
+  .lb-rank .rankchip { white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -3642,7 +3665,7 @@ else
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 141</div>
+  <div class="buildtag">build 142</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -3877,8 +3900,10 @@ else
 
       <div class="menu" id="menuRanks">
         <div class="m-title">RANKS</div>
+        <div class="lk-tabs" id="rkTabs"><button data-tab="tiers" class="on">RANKS</button><button data-tab="top100">TOP 100</button><button data-tab="top1000">TOP 1000</button><button data-tab="you">YOU</button></div>
         <div class="rk-sub">Win ranked games to earn <b>SP</b> (Ship Points) and climb from Iron to Admiral.</div>
         <div class="rk-grid" id="rkGrid"></div>
+        <div class="lb-wrap" id="lbWrap"><div class="lb-note" id="lbNote"></div><div class="lb-head"><span>#</span><span></span><span>PLAYER</span><span>RANK</span><span>SP</span><span>W–L</span></div><div class="lb-list" id="lbList"></div></div>
         <div class="rk-rules">
           <div><b class="g">+25 SP</b> for a ranked win</div><div><b class="r">−20 SP</b> for a ranked loss</div>
           <div><b>3 divisions</b> per tier, <b>100 SP</b> each</div><div>You can drop a division, <b>never a tier</b></div>
@@ -9207,6 +9232,8 @@ else
       missions: () => msState,
       refreshMissions,
       async claimMission(k) { gotMissions(await rpc("claim_mission", { p_kind: k })); },
+      leaderboard: n => on && prof ? rpc("leaderboard", { p_limit: n }) : Promise.reject(new Error("offline")),          // v142
+      myLeaderboard: () => on && prof ? rpc("my_leaderboard", {}) : Promise.reject(new Error("offline")),
       async useBoost(kind) { gotProfile(await rpc("use_boost", { p_kind: kind })); },
       showXp,
       // bot games: the server notes the start, and pays half XP if the game lasted 90 s or more
@@ -9938,7 +9965,29 @@ else
              (t === mine ? `<div class="rk-you">YOU</div>` : "") + `</div>`;
     }).join("");
   }
-  document.querySelector('[data-go="ranks"]').onclick = () => { renderRanks(); showMenu("menuRanks"); };
+  // ---- v142: RANK LEADERBOARD ----
+  let rkTab = "tiers", lbReq = 0;
+  function setRankTab(t) {
+    rkTab = t;
+    document.querySelectorAll("#rkTabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
+    const m = document.getElementById("menuRanks"); m.classList.toggle("lbmode", t !== "tiers");
+    if (t === "tiers") { renderRanks(); return; }
+    const list = document.getElementById("lbList"), req = ++lbReq;
+    list.innerHTML = `<div class="lb-msg">Loading…</div>`; document.getElementById("lbNote").innerHTML = "";
+    if (!Acct.online()) { list.innerHTML = `<div class="lb-msg">Sign in to see the leaderboard.</div>`; return; }
+    const row = r => { const k = rankOf(r.rp), pos = r.pos | 0;
+      return `<div class="lb-row${r.me ? " me" : ""}${pos <= 3 ? " p" + pos : ""}"><span class="lb-pos">${pos <= 3 ? ["", "🥇", "🥈", "🥉"][pos] : pos}</span>` +
+        `<span class="lb-ic">${iconHTML(r.icon || "anchor")}</span><span class="lb-name">${escapeHTML(r.name || "Captain")}${r.me ? " <small>YOU</small>" : ""}</span>` +
+        `<span class="lb-rank">${rankChip(r.rp)}</span><span class="lb-sp">${r.rp | 0}</span><span class="lb-wl"><b class="g">${r.w | 0}</b>–<b class="r">${r.l | 0}</b></span></div>`; };
+    const done = html => { if (req === lbReq) { list.innerHTML = html; list.scrollTop = 0; const me = list.querySelector(".lb-row.me"); if (me && t === "you") me.scrollIntoView({ block: "center" }); } };
+    const fail = e => done(`<div class="lb-msg">Couldn't load the leaderboard${/function|does not exist|schema/i.test(e && e.message || "") ? " — the server needs its step 9 update" : " — check your connection"}.</div>`);
+    if (t === "you") Acct.myLeaderboard().then(r => { if (req === lbReq && r && r.pos) document.getElementById("lbNote").innerHTML = `You are <b>#${r.pos}</b> of ${r.total} ranked players`;
+      return r; }).then(r => done(r && r.pos ? r.rows.map(row).join("")
+      : `<div class="lb-msg">Play a ranked game to get on the leaderboard.${r && r.total ? ` ${r.total} players are ranked so far.` : ""}</div>`)).catch(fail);
+    else Acct.leaderboard(t === "top100" ? 100 : 1000).then(rows => done(rows && rows.length ? rows.map(row).join("") : `<div class="lb-msg">No ranked games yet — be the first!</div>`)).catch(fail);
+  }
+  document.querySelectorAll("#rkTabs button").forEach(b => b.onclick = () => { Sound.play("select"); setRankTab(b.dataset.tab); });
+  document.querySelector('[data-go="ranks"]').onclick = () => { showMenu("menuRanks"); setRankTab(rkTab); };
   document.querySelector('[data-go="play"]').onclick = e => { e.stopPropagation(); renderLobby(); document.getElementById("playDrop").classList.toggle("open"); Sound.play("select"); };
   document.addEventListener("click", e => { if (!e.target.closest("#playDrop, [data-go='play']")) document.getElementById("playDrop").classList.remove("open"); });
   document.getElementById("pcTag").onclick = () => editName(() => showMenu("menuMain"));
