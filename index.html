@@ -743,6 +743,16 @@
   .ev-line { margin-top: 4px; font: 600 .85rem "Segoe UI", sans-serif; color: #cfe3f7; }
   .ev-line b { color: #fff; } .ev-line.good b { color: #8dffb0; } .ev-line.bad b { color: #ff8a7a; }
   .ev-wait { font: 600 .85rem "Segoe UI", sans-serif; color: #9fc6e8; animation: lockPulse 1s infinite alternate; }
+  /* v131: Fool's Gold fakes and Shop Sabotage */
+  .gcard.fakec { --frame: url(assets/cards/frame_fake.webp); }
+  .gcard.fakec .gc-name, .gcard.fakec .gc-type, .gcard.fakec .gc-text { color: #d8d2c2; }
+  .gcard.fakec .gc-art .ai { width: 52cqw; height: 52cqw; }
+  .gcard.fakec .gc-rar { color: #ff8a7a !important; }
+  .slot.fakeslot { cursor: not-allowed; }
+  .sellbadge.no { background: #5a1a1a !important; color: #ffb0a4 !important; }
+  .lostcards.fakein .lc-card { animation: fakeIn .5s cubic-bezier(.2, 1.4, .4, 1) both; }
+  @keyframes fakeIn { from { transform: translateY(-60px) rotate(-12deg) scale(.6); opacity: 0; } }
+  .shoptax { color: #ff8a7a; letter-spacing: .3px; }
   /* v128: pirate cards */
   .gcard.pirate { --frame: url(assets/cards/frame_pirate.webp); box-shadow: 0 10px 22px #000b, 0 0 22px #ffd45a55 !important; }
   .gcard.pirate .gc-rar { color: #ffd45a !important; text-shadow: 0 0 6px #ffb80088; }
@@ -3287,7 +3297,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 131</div>
+  <div class="buildtag">build 132</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -3649,7 +3659,7 @@
   const noteErr = (m, st) => onErr ? onErr(m, st) : ERRQ.length < 20 && ERRQ.push([m, st]);
   addEventListener("error", e => noteErr(String(e.message || e.error || "error"), (e.error && e.error.stack) || (e.filename ? `at ${e.filename}:${e.lineno}:${e.colno}` : "")));
   addEventListener("unhandledrejection", e => { const r = e.reason; noteErr(String((r && r.message) || r), (r && r.stack) || ""); });
-  const PROTO = N + "-r122";                     // board size + rules version: both players must match
+  const PROTO = N + "-r132";                     // board size + rules version: both players must match
   // phones get a flat top-down view: tilted 3D boards make phone browsers (iPhone Safari) run out of memory
   const PHONE = matchMedia("(pointer: coarse)").matches;
   let flatView = false;                         // Settings → Flat view
@@ -3938,12 +3948,14 @@
     mines:     { name: "Sea Mines",     icon: "💠", type: "defense", desc: "Hide mines in a 5×5 area of your zone — each enemy hit on one costs them 20 gold", target: "ownArea", area: 5 },
     plunder: { name: "Plunder",      icon: "🏴‍☠️", type: "tactic", desc: "Get 60 gold right away",                   target: "none" },
     shield:  { name: "Shield",       icon: "🛡️", type: "tactic", desc: "Protect a 5×5 area of your zone for 2 enemy turns", target: "ownArea", area: 5 },
+    foolsgold: { name: "Fool's Gold",   icon: "🃏", type: "tactic", desc: "Fill the enemy's empty card slots with fake cards for 2 of their turns", target: "none" },
+    shopsab:   { name: "Shop Sabotage", icon: "🏷️", type: "tactic", desc: "Everything in the enemy shop costs double for 2 of their turns", target: "none" },
   };
 
   // rarity of each card + how often each rarity shows up in a draw
   const RARITY = {
     common:    { label: "COMMON",    weight: 50, cards: ["satellite", "plunder", "depth", "broadside", "supply", "smoke", "gamble", "pickpocket", "volley", "net", "firecracker", "spyglass", "sandbags"] },
-    rare:      { label: "RARE",      weight: 30, cards: ["scan", "torpedo", "recon", "cluster", "repair", "shield", "airstrike", "sabotage", "decoy", "armor", "cross", "chain", "evade", "jammer", "move", "stealam", "quarter"] },
+    rare:      { label: "RARE",      weight: 30, cards: ["scan", "torpedo", "recon", "cluster", "repair", "shield", "airstrike", "sabotage", "decoy", "armor", "cross", "chain", "evade", "jammer", "move", "stealam", "quarter", "foolsgold", "shopsab"] },
     epic:      { label: "EPIC",      weight: 15, cards: ["aoe", "flare", "homing", "double", "barrage", "irondome", "mines", "rush", "cardthief", "stealpro", "overclock"] },
     legendary: { label: "LEGENDARY", weight: 5,  cards: ["nuke", "kraken", "rocket", "heist", "carpet"] },
   };
@@ -4809,6 +4821,7 @@
 
   // with Power Points, playing a card never ends your turn: END TURN (or the clock) does
   function canUse(sd, key) {
+    if (key === "fake") return false;                   // Fool's Gold fakes do nothing
     if (cardCost(key, sd) > (sd.pp || 0)) return false; // not enough Power Points
     if (ultWait(sd, key)) return false;                 // a freshly forged Ultimate is still charging up
     if (isOwnDef(key)) return alive(sd).some(sh => !hasDef(sh, key));
@@ -5116,8 +5129,8 @@
       return `${who}: ${name} — ` + summary(all);
     }
     if (key === "mutiny") {
-      const took = T.inv.filter(c => !isUlt(c)), g = T.gold;
-      T.inv = T.inv.filter(isUlt); A.inv.push(...took);
+      const took = T.inv.filter(c => !noSell(c)), g = T.gold;
+      T.inv = T.inv.filter(noSell); A.inv.push(...took);
       T.gold -= g; A.gold += g;
       Sound.play("whoosh"); for (let k = 0; k < 4; k++) setTimeout(() => Sound.play("coin"), 150 + k * 110);
       renderPanel(); renderUpgrades(true); renderFleet();
@@ -5193,7 +5206,7 @@
     if (key === "cardthief" || key === "jammer") {
       // pick from the sorted hand so both screens agree in multiplayer
       const took = [];
-      const canTake = c => key === "cardthief" || !isUlt(c);                 // Card Thief can take an Ultimate; Jammer can't destroy one
+      const canTake = c => c !== "fake" && (key === "cardthief" || !isUlt(c));                 // Card Thief can take an Ultimate; Jammer can't destroy one
       for (let k = 0; k < val(A, key) && T.inv.some(canTake); k++) {
         const pool = T.inv.map((c, n) => [c, n]).filter(([c]) => canTake(c)), [c, n] = pool[lrand(pool.length)];
         T.inv.splice(n, 1); took.push(c);
@@ -5211,6 +5224,25 @@
       const names = took.map(c => CARDS[c].name).join(" and ");
       if (key === "jammer") return `${who}: ${name} — destroyed ${A === sides.me ? "their " + names : "your " + names}`;
       return A === sides.me ? `You: ${name} — stole ${names}!` : `${who}: ${name} — stole your ${names}!`;
+    }
+    if (key === "foolsgold") {                                 // fakes fill every empty slot of the enemy hand
+      const n = Math.max(0, handMax(T) - T.inv.length);
+      for (let k = 0; k < n; k++) T.inv.push("fake");
+      if (T.inv.includes("fake")) T.fakeLeft = FAKE_TURNS;
+      Sound.play(n ? "flip" : "splash"); for (let k = 1; k < n; k++) setTimeout(() => Sound.play("flip"), k * 120);
+      if (n) setTimeout(() => Sound.play("deny"), n * 120 + 150);
+      renderPanel(); renderFleet();
+      if (n) await fakeCards(n, A === sides.me ? "THEIR HAND IS FULL OF FAKES" : "FOOL'S GOLD — YOUR HAND IS FULL OF FAKES", T);
+      await wait(300);
+      if (!n) return `${who}: ${name} — ${A === sides.me ? "their" : "your"} hand was already full`;
+      return `${who}: ${name} — ${n} fake card${n > 1 ? "s" : ""} in ${A === sides.me ? "their" : "your"} hand for ${FAKE_TURNS} turns`;
+    }
+    if (key === "shopsab") {                                   // the enemy shop costs double
+      T.shopTax = FAKE_TURNS;
+      Sound.play("shieldhit"); setTimeout(() => Sound.play("deny"), 250);
+      renderUpgrades(true);
+      await wait(500);
+      return `${who}: ${name} — ${A === sides.me ? "their" : "your"} shop costs double for 2 turns`;
     }
     if (key === "sabotage") {
       const stolen = Math.min(val(A, "sabotage"), T.gold);
@@ -6122,6 +6154,12 @@
     sd.gold += income; stats[sd.name].gold += income;   // same on both screens in multiplayer
     sd.turns = (sd.turns || 0) + 1;
     sd.disc = null;                                                      // PP discounts only last for the turn they were played
+    { const o = other(sd);                                               // the other side's turn just ended
+      if (o.shopTax > 0) o.shopTax--;
+      if (o.fakeLeft > 0 && --o.fakeLeft === 0 && o.inv.includes("fake")) {
+        const n = o.inv.filter(c => c === "fake").length; o.inv = o.inv.filter(c => c !== "fake");
+        setLog(o === sides.me ? `🃏 Your ${n} fake card${n > 1 ? "s" : ""} crumbled away` : `🃏 The enemy's fake cards crumbled away`);
+      } }
     sd.ships.forEach(sh => { if (smoked(sh) && --sh.def.smoke === 0) smokeLifts(sd, sh); });   // Smoke Screen counts down
     if (sd === firstSide() && (barrageDue(sd.turns) || eventDue(sd.turns))) {   // bombardment and/or a pirate event — on both screens
       const round = sd.turns, bomb = barrageDue(round), ev = eventDue(round);
@@ -6283,6 +6321,9 @@
   // longer descriptions get a smaller font so they always fit on the card
   const txtCls = t => { const n = String(t).replace(/<[^>]*>/g, "").length; return n > 64 ? " xlong" : n > 44 ? " long" : ""; };
   const cardHTML = (key, sd = sides.me) => {
+    if (key === "fake") { const n = sd.fakeLeft || FAKE_TURNS;
+      return `<div class="gcard tactic r-common fakec"><div class="gc-rar">FAKE</div><div class="gc-name">Fake Card</div><div class="gc-art">${CARDS.fake.icon}</div>` +
+             `<div class="gc-type">FOOL'S GOLD</div><div class="gc-text">Can't be played or sold · gone in ${n} turn${n > 1 ? "s" : ""}</div></div>`; }
     const c = CARDS[key];
     const rar = rarityOf(key);
     const bp = sd === sides.me && sides.me.bp && !isUlt(key) && bpCanAdd(sides.me, key)
@@ -6295,6 +6336,14 @@
   // ---- show the card the enemy just played ----
   const enemyPlayed = [];
   // Jammer: show which card(s) got destroyed
+  async function fakeCards(n, title, T) {
+    const el = document.createElement("div"); el.className = "lostcards fakein";
+    el.innerHTML = `<div class="lc-title">${title}</div><div class="lc-row">` +
+      Array.from({ length: n }, (_, k) => `<div class="lc-card" style="animation-delay:${k * 120}ms">${cardHTML("fake", T)}</div>`).join("") + `</div>`;
+    document.body.appendChild(el);
+    await wait(2000);
+    el.classList.add("out"); setTimeout(() => el.remove(), 500);
+  }
   async function lostCards(keys, title) {
     const el = document.createElement("div"); el.className = "lostcards";
     el.innerHTML = `<div class="lc-title">${title}</div><div class="lc-row">` +
@@ -6452,8 +6501,9 @@
   const EARLY_TURNS = 10, EARLY_BONUS = 10;                 // +10 more for each of your first 10 turns
   // legendaries get pricier every time that player buys one (+100% of the base price each time)
   const haggle = (g, sd) => sd ? Math.round(g * (1 - val(sd, "haggler") / 100)) : g;      // Haggler passive
-  const priceOf = (key, sd) => { const r = rarityOf(key); return haggle(PRICE[r] + (r === "legendary" && sd ? PRICE[r] * ((sd.bought || {})[key] || 0) : 0), sd); };
-  const packPrice = (p, sd) => haggle(p.price, sd);
+  const shopX = sd => sd && sd.shopTax > 0 ? 2 : 1;                                       // Shop Sabotage: everything costs double
+  const priceOf = (key, sd) => { const r = rarityOf(key); return haggle(PRICE[r] + (r === "legendary" && sd ? PRICE[r] * ((sd.bought || {})[key] || 0) : 0), sd) * shopX(sd); };
+  const packPrice = (p, sd) => haggle(p.price, sd) * shopX(sd);
   const noteBuy = (sd, key) => { if (rarityOf(key) === "legendary") { sd.bought = sd.bought || {}; sd.bought[key] = (sd.bought[key] || 0) + 1; } };
   // ---- rotating shop: 4 random offers from your unlocked cards, new every turn, one at half price ----
   const SHOP_SLOTS = 4, REROLL_COST = 10, RESTOCK_TURNS = 2;
@@ -6472,13 +6522,17 @@
   }
   const offerPrice = (o, sd) => o.deal ? Math.ceil(priceOf(o.key, sd) / 2) : priceOf(o.key, sd);
   const SHOP_ORDER = Object.keys(CARDS).sort((a, b) => priceOf(a) - priceOf(b) || CARDS[a].name.localeCompare(CARDS[b].name));
+  // v131: the fake card that Fool's Gold puts into the enemy's hand (added after the shop list, so it's never for sale)
+  const FAKE_TURNS = 2;
+  CARDS.fake = { name: "Fake Card", icon: artImg("cards/fake.webp"), type: "tactic", desc: "Fool's Gold! It can't be played or sold", target: "none" };
+  const noSell = k => isUlt(k) || k === "fake";
   function renderUpgrades(bump) {                          // the small SHOP panel (bottom left)
     const el = document.getElementById("upgrades"), me = sides.me;
     topUpOffers(me);
     const prices = me.offers.filter(o => !o.sold).map(o => offerPrice(o, me)), cheapest = prices.length ? Math.min(...prices) : Infinity;
     el.innerHTML = `<div class="up-head"><h3>SHOP</h3><div class="gold${bump ? " bump" : ""}">🪙 <b>${shopQueue.length ? spare() : me.gold}</b></div></div>` +
       `<button class="shopbtn" id="openShop">🛒 OPEN SHOP</button>` +
-      `<div class="shop-sub">${me.gold >= cheapest ? "You can afford a card!" :  "Earn gold: +" + GOLD_PER_HIT + " per hit · +20 per ship sunk · +" + (TURN_INCOME + val(me, "warchest")) + " per turn"}</div>`;
+      `<div class="shop-sub">${me.shopTax > 0 ? `<b class="shoptax">⚠ SABOTAGED — prices ×2 for ${me.shopTax} turn${me.shopTax > 1 ? "s" : ""}</b>` : me.gold >= cheapest ? "You can afford a card!" :  "Earn gold: +" + GOLD_PER_HIT + " per hit · +20 per ship sunk · +" + (TURN_INCOME + val(me, "warchest")) + " per turn"}</div>`;
     document.getElementById("openShop").onclick = openShop;
     if (document.getElementById("shop").classList.contains("show")) renderShop();
   }
@@ -6524,6 +6578,7 @@
     const me = sides.me, canBuy = phase === "battle" && (whose === "me" ? !busy : true), q = queuing();
     document.getElementById("shopGold").textContent = q ? spare() : me.gold;
     document.getElementById("shopNote").textContent = queueNote() || (q ? "Enemy's turn — what you buy now arrives (and is paid) at the start of your turn" : canBuy ? "Buying doesn't use your turn · bought cards go to your hand" : "Wait a moment…");
+    if (sides.me.shopTax > 0) document.getElementById("shopNote").innerHTML += ` <b class="shoptax">· ⚠ SHOP SABOTAGED — everything costs double for ${sides.me.shopTax} more turn${sides.me.shopTax > 1 ? "s" : ""}</b>`;
     document.querySelectorAll(".shop-tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === shopTab));
     const grid = document.getElementById("shopGrid");
     grid.style.display = shopTab === "cards" ? "" : "none";
@@ -6721,7 +6776,7 @@
   function sellCard(k) {
     const me = sides.me;
     if (phase !== "battle" || whose !== "me" || busy) return;          // sell any card, any time on your turn — it doesn't use the turn
-    const key = me.inv[k]; if (!key || isUlt(key)) return;
+    const key = me.inv[k]; if (!key || noSell(key)) { if (key === "fake") { Sound.play("deny"); setLog("Fake cards can't be sold — they vanish by themselves"); } return; }
     const g = sellValue(key);
     me.inv.splice(k, 1); me.gold += g;
     if (mode === "mp") Net.send({ t: "act", a: "sell", key, g });
@@ -6733,8 +6788,8 @@
   // bots (and the turn timer) sell their cheapest cards when they hold too many
   function trimHand(sd) {
     while (sd.inv.length > handMax(sd)) {
-      let k = sd.inv.findIndex(c => !isUlt(c)); if (k < 0) break;
-      sd.inv.forEach((c, j) => { if (!isUlt(c) && sellValue(c, sd) < sellValue(sd.inv[k], sd)) k = j; });
+      let k = sd.inv.findIndex(c => !noSell(c)); if (k < 0) break;
+      sd.inv.forEach((c, j) => { if (!noSell(c) && sellValue(c, sd) < sellValue(sd.inv[k], sd)) k = j; });
       const key = sd.inv[k];
       if (sd === sides.me) { const before = sd.inv.length; sellCard(k); if (sd.inv.length === before) break; }
       else { sd.inv.splice(k, 1); sd.gold += sellValue(key, sd); }
@@ -6871,6 +6926,8 @@
     else if (pick("plunder") >= 0) { idx = pick("plunder"); opts = {}; }
     else if (pick("cardthief") >= 0 && sides.me.inv.length) { idx = pick("cardthief"); opts = {}; }
     else if (pick("jammer") >= 0 && sides.me.inv.length) { idx = pick("jammer"); opts = {}; }
+    else if (pick("foolsgold") >= 0 && handMax(sides.me) - sides.me.inv.length >= 2) { idx = pick("foolsgold"); opts = {}; }
+    else if (pick("shopsab") >= 0 && sides.me.gold >= 40) { idx = pick("shopsab"); opts = {}; }
     else if (pick("heist") >= 0 && sides.me.gold >= 80) { idx = pick("heist"); opts = {}; }
     else if (pick("stealpro") >= 0 && sides.me.gold >= 30) { idx = pick("stealpro"); opts = {}; }
     else if (pick("stealam") >= 0 && sides.me.gold >= 25) { idx = pick("stealam"); opts = {}; }
@@ -7125,9 +7182,9 @@
       const ok = mine && !over && canUse(sides.me, key);
       const slot = document.createElement("div");
       slot.className = "slot" + (k === active ? " sel" : "") + (over ? " selling" : !ok ? " off" : " ready") + (newCard && k === inv.length - 1 ? " new" : "");
-      const ult = isUlt(key), forBp = mine && !ult && bpCanAdd(sides.me, key);
+      const ult = isUlt(key), fake = key === "fake", forBp = mine && !ult && !fake && bpCanAdd(sides.me, key);
       const uw = ult ? ultWait(sides.me, key) : 0;
-      slot.innerHTML = cardHTML(key) + (uw ? `<div class="ultwait">⏳ READY IN ${uw} TURN${uw > 1 ? "S" : ""}</div>` : "") + (ult ? "" : over ? `<div class="sellbadge">+${sellValue(key)} 🪙</div>`
+      slot.innerHTML = cardHTML(key) + (uw ? `<div class="ultwait">⏳ READY IN ${uw} TURN${uw > 1 ? "S" : ""}</div>` : "") + (ult ? "" : fake ? (over ? `<div class="sellbadge no">CAN'T SELL</div>` : "") : over ? `<div class="sellbadge">+${sellValue(key)} 🪙</div>`
                      : mine ? `<button class="sellbtn" title="Sell this card (doesn't use your turn)"><span class="sl-l">SELL </span>+${sellValue(key)} 🪙</button>` : "") +
                      (forBp ? `<button class="addbp" title="Put this card into your ULTIMATE blueprint (doesn't use your turn)">✨ ADD TO ${ULT[sides.me.bp.key].icon}</button>` : "");
       if (forBp) slot.classList.add("bpmatch");
@@ -7142,6 +7199,7 @@
       slot.onmouseleave = hidePreview;
       slot.title = CARDS[key].name + " — " + cardDesc(sides.me, key);
       if (over && !ult) slot.onclick = () => sellCard(k);
+      if (fake) slot.classList.add("fakeslot");
       if (!ok && !over && forBp) slot.onclick = () => myBpAdd(k);
       if (ok) slot.onclick = () => {
         if (CARDS[key].target === "none") { Sound.play("select"); myCard(k, {}); return; }
@@ -9497,7 +9555,7 @@
       if (phase !== "battle" || whose !== "me" || busy || botBusy) return;
       const pop = document.getElementById("popup");
       if (pop.classList.contains("show")) { const f = pop.querySelector(".flip"); if (f) f.click(); return; }   // charges: take a card
-      if (sides.me.inv.length > handMax(sides.me)) { sellCard(0); return; }
+      if (sides.me.inv.length > handMax(sides.me)) { sellCard(Math.max(0, sides.me.inv.findIndex(c => !noSell(c)))); return; }
       botBusy = true;
       setTimeout(() => { botBusy = false; if (phase === "battle" && whose === "me" && !busy) { if (sides.me.shotsLeft > 0) myShot(botAim()); else myEndTurn(); } }, 900 + Math.random() * 900);
     }, 400);
