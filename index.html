@@ -3229,7 +3229,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 123</div>
+  <div class="buildtag">build 124</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -4421,6 +4421,7 @@
     for (let k = lockZones.length - 1; k >= 0; k--) if (turn - lockZones[k].born >= 3) { lockZones[k].el.remove(); lockZones.splice(k, 1); }
   }
   function flash(sd, list, cls, ms = 650) {
+    list = list.filter(j => sd.cells[j]);                    // v123: never trip over a square off the board
     list.forEach(j => sd.cells[j].classList.add(cls));
     setTimeout(() => list.forEach(j => sd.cells[j].classList.remove(cls)), ms);
   }
@@ -4915,7 +4916,7 @@
     }
     if (key === "torpedo") {
       // runs along a row (or, rotated, down a column) and stops at the first ship it hits
-      const horiz = opts.horiz ?? LINE_H.torpedo, [r0, c0] = rc(opts.at), want = val(A, "torpedo"), targets = [];
+      const horiz = opts.horiz ?? LINE_H.torpedo, [r0, c0] = rc(Number.isInteger(opts.at) && opts.at >= 0 && opts.at < N * N ? opts.at : lrand(N * N)), want = val(A, "torpedo"), targets = [];
       const sq = k => horiz ? r0 * N + k : k * N + c0;
       let end = N - 1;
       for (let k = 0; k < N && targets.length < want; k++) {
@@ -6035,7 +6036,8 @@
     const seed = newSeed();
     if (mode === "mp") Net.send({ t: "act", a: "card", key, opts: serOpts(opts), seed });
     await flyCard(key, srcRect);
-    setLog(await playSeeded(sides.me, key, opts, seed));
+    try { setLog(await playSeeded(sides.me, key, opts, seed)); }
+    catch (e) { console.error(e); }          // v123: a broken card effect must never freeze your turn
     if (checkOver()) return;
     busy = false;                            // your turn keeps going: more cards, your shot, then END TURN
     renderPanel(); renderUpgrades(); refreshHover();
