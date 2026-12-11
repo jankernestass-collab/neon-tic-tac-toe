@@ -776,7 +776,7 @@
     background: radial-gradient(circle, #ffffffcc, #9fdcff66 45%, transparent 70%); animation: csSplash .6s ease-out forwards; }
   .cs-splash.hit { background: radial-gradient(circle, #fff6c8, #ffb02e 40%, #ff6a1f00 70%); width: 70px; height: 70px; }
   @keyframes csSplash { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
-  .mg-shot.reload::after { content: ""; position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: #ffe45c; transform-origin: left; animation: csReload .35s linear forwards; }
+  .mg-shot.reload::after { content: ""; position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: #ffe45c; transform-origin: left; animation: csReload .5s linear forwards; }
   @keyframes csReload { from { transform: scaleX(1); } to { transform: scaleX(0); } }
   /* Quick Draw */
   .mg-draw { cursor: pointer; transition: background .1s; } .mg-draw.fire { background: radial-gradient(ellipse at 50% 50%, #ff9a2e, #7a1e0a 75%); }
@@ -795,7 +795,7 @@
   .sf-flag.lit i { filter: brightness(1.25) saturate(1.2); transform: scale(1.12) skewY(-4deg); box-shadow: 0 0 26px var(--c); }
   .mg-flags.watch .sf-flag { pointer-events: none; }
   .sf-msg { position: absolute; left: 0; right: 0; top: 30px; text-align: center; font: 400 1.4rem "Black Ops One", "Segoe UI", sans-serif; letter-spacing: 4px; color: #ffe08a; text-shadow: 0 3px 0 #000; }
-  .cg-coin { position: absolute; width: 58px; height: 58px; padding: 0; border: 0; background: none; cursor: pointer; translate: -50% -50%; z-index: 1;
+  .cg-coin { position: absolute; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; translate: -50% -50%; z-index: 1;
     animation: cgIn .18s cubic-bezier(.2, 1.6, .4, 1), cgFade var(--life) linear forwards; }
   .cg-coin img { width: 100%; height: 100%; display: block; pointer-events: none; filter: drop-shadow(0 4px 6px #000a); }
   .cg-coin.got { animation: cgGot .26s ease-out forwards; pointer-events: none; } .cg-coin.lost { opacity: 0; transition: opacity .2s; }
@@ -3239,7 +3239,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 126</div>
+  <div class="buildtag">build 127</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -5628,7 +5628,7 @@
   // Every game gets the very same content on both screens (coins, letters, ships, delays, flags), so it's pure skill.
   const GAMES = {
     grab:  { title: "COIN GRAB",     sub: `Click as many coins as you can before they vanish!`,                              setup: gameGrab },
-    keys:  { title: "QUICK KEYS",    sub: `Press the letter on screen — faster and faster! A wrong key costs a point.`,      setup: gameKeys },
+    keys:  { title: "QUICK KEYS",    sub: `Press the letter on screen — faster and faster! A wrong key or a missed letter costs a point.`,      setup: gameKeys },
     shot:  { title: "CANNON SHOT",   sub: `Click the ships sailing past to sink them. Your cannon needs a moment to reload.`, setup: gameShot },
     draw:  { title: "QUICK DRAW",    sub: `Wait for FIRE! — then click as fast as you can. 3 rounds, fastest total wins. Too early costs a full second.`, setup: gameDraw, lower: true, unit: "ms" },
     flags: { title: "SIGNAL FLAGS",  sub: `Watch the flags light up, then repeat the signal. It grows by one flag each time. One mistake and you're out!`, setup: gameFlags },
@@ -5658,35 +5658,39 @@
     const body = evQ(".ev-body");
     body.innerHTML = `<div class="mg-field mg-${kind}"><div class="mg-score"><small>${G.lower ? "YOUR TIME" : "YOUR SCORE"}</small><b>${G.lower ? "—" : 0}</b></div><div class="mg-count">GET READY…</div></div>`;
     const field = body.querySelector(".mg-field"), scoreEl = body.querySelector(".mg-score b"), countEl = body.querySelector(".mg-count");
-    const setScore = v => { scoreEl.textContent = v; scoreEl.classList.remove("bump"); void scoreEl.offsetWidth; scoreEl.classList.add("bump"); };
+    let tStart = 0, tLast = 0;                                         // tie-break: whoever reached the score first
+    const setScore = v => { tLast = performance.now(); scoreEl.textContent = v; scoreEl.classList.remove("bump"); void scoreEl.offsetWidth; scoreEl.classList.add("bump"); };
     const game = G.setup(field, R, setScore, countEl);
     evKeyGrab(true);
     let score;
     try {
       await wait(2300);
+      tStart = performance.now();
       score = await game.play();
     } finally { evKeyGrab(false); }
+    const myAt = Math.max(0, Math.round((tLast || performance.now()) - tStart));
     // the opponent's score
-    let opp;
-    if (mode !== "mp") { opp = game.bot(botLevel); await wait(700); }
+    let opp, oppAt;
+    if (mode !== "mp") { opp = game.bot(botLevel); oppAt = Math.round(game.ms * (.75 + Math.random() * .25)); await wait(700); }
     else {
-      Net.send({ t: "ev", r: round, c: score });
+      Net.send({ t: "ev", r: round, c: [score, myAt] });
       const res = evQ(".ev-result"); if (res) res.innerHTML = `<span class="ev-wait">Waiting for ${escapeHTML(evOppName())}…</span>`;
       const t1 = performance.now();
       while (evInbox[round] === undefined && performance.now() - t1 < 40000 && phase === "battle") await wait(100);
-      const v = evInbox[round];
-      opp = Number.isInteger(v) && v >= 0 && v <= game.max ? v : (G.lower ? game.max : 0);
+      const v = evInbox[round], ok = Array.isArray(v) && Number.isInteger(v[0]) && v[0] >= 0 && v[0] <= game.max && Number.isInteger(v[1]) && v[1] >= 0;
+      opp = ok ? v[0] : (G.lower ? game.max : 0); oppAt = ok ? v[1] : 1e9;
     }
-    // the prize
+    // the prize: the better score wins; the same score goes to whoever got there first
     const better = (a, b) => G.lower ? a < b : a > b;
-    const win = better(score, opp) ? me : better(opp, score) ? op : null;
+    let win = better(score, opp) ? me : better(opp, score) ? op : null, byTime = false;
+    if (!win && !G.lower && score > 0 && myAt !== oppAt) { win = myAt < oppAt ? me : op; byTime = true; }
     if (win) { evGold(win, GAME_GOLD); win.inv.push(prizeKey); if (win === me) newCard = true; }
     else { evGold(me, GAME_GOLD / 2); evGold(op, GAME_GOLD / 2); }
     renderUpgrades(true);
     Sound.play(win === me ? "reveal" : win ? "deny" : "coin", 1);
     const show = v => G.lower ? `${(v / 1000).toFixed(2)}s` : v;
     await evResult(`<b class="ev-big">${win === me ? "YOU WIN!" : win ? `${escapeHTML(evOppName()).toUpperCase()} WINS` : "IT'S A TIE!"}</b>` +
-      `<div class="ev-line">You: <b>${show(score)}</b> · ${escapeHTML(evOpp())}: <b>${show(opp)}</b></div>` +
+      `<div class="ev-line">You: <b>${show(score)}</b> · ${escapeHTML(evOpp())}: <b>${show(opp)}</b>${byTime ? ` — same score, ${win === me ? "you" : escapeHTML(evOppName())} got there first` : ""}</div>` +
       `<div class="ev-line ${win === me ? "good" : ""}">${win === me ? `<b>+${GAME_GOLD} gold</b> and <b>${escapeHTML(CARDS[prizeKey].name)}</b>` : win ? `${escapeHTML(evOpp())} gets ${GAME_GOLD} gold and ${escapeHTML(CARDS[prizeKey].name)}` : `<b>+${GAME_GOLD / 2} gold</b> each`}</div>`, 3800);
     setLog(`🏴‍☠️ ${G.title}: you ${show(score)} – ${show(opp)} ${evOppName()}${win === me ? ` — you won ${GAME_GOLD} gold and ${CARDS[prizeKey].name}!` : win ? "" : " — a tie"}`);
   }
@@ -5695,10 +5699,10 @@
   // 1. COIN GRAB: coins pop up faster and faster — click them before they vanish
   function gameGrab(field, R, setScore, countEl) {
     const MS = 12000, coins = []; let t = 0;
-    while (t < MS - 500) { const f = t / MS; coins.push({ t, x: 6 + R() * 88, y: 12 + R() * 76, life: 1250 - f * 450, tails: R() < .5 }); t += 520 - f * 290; }
+    while (t < MS - 400) { const f = t / MS; coins.push({ t, x: 5 + R() * 90, y: 10 + R() * 80, life: 950 - f * 470, tails: R() < .5 }); t += 470 - f * 260; }
     return {
-      max: coins.length,
-      bot: lvl => Math.round(coins.length * botRange(lvl, [.32, .52], [.5, .7], [.66, .86])),
+      max: coins.length, ms: MS,
+      bot: lvl => Math.round(coins.length * botRange(lvl, [.25, .42], [.4, .58], [.56, .74])),
       async play() {
         await evCountdown(countEl); evTimerBar(MS);
         let score = 0, live = true;
@@ -5723,8 +5727,8 @@
   function gameKeys(field, R, setScore, countEl) {
     const MS = 12000, ABC = "ASDFGHJKLQWERTYUIOPZXCVBNM", seq = Array.from({ length: 150 }, () => ABC[Math.floor(R() * ABC.length)]);
     return {
-      max: seq.length,
-      bot: lvl => Math.round(botRange(lvl, [7, 11], [11, 15], [15, 20])),
+      max: seq.length, ms: MS,
+      bot: lvl => Math.round(botRange(lvl, [5, 8], [8, 12], [12, 16])),
       async play() {
         await evCountdown(countEl); evTimerBar(MS);
         const tile = document.createElement("div"); tile.className = "qk-tile"; field.appendChild(tile);
@@ -5733,7 +5737,7 @@
         let score = 0, i = 0, live = true, deadline = 0, t0 = performance.now();
         const next = () => {
           if (!live) return;
-          const f = Math.min(1, (performance.now() - t0) / MS), limit = 1500 - f * 850;
+          const f = Math.min(1, (performance.now() - t0) / MS), limit = 1050 - f * 600;
           letter.textContent = seq[i % seq.length]; deadline = performance.now() + limit;
           tile.classList.remove("ok", "bad"); ring.style.animation = "none"; void ring.offsetWidth; ring.style.animation = `qkRing ${limit}ms linear forwards`;
         };
@@ -5743,7 +5747,7 @@
           else { score = Math.max(0, score - 1); setScore(score); tile.classList.add("bad"); Sound.play("deny"); }
         };
         evKeys.add(onKey); next();
-        const iv = setInterval(() => { if (live && performance.now() > deadline) { i++; tile.classList.add("bad"); setTimeout(next, 60); deadline = Infinity; } }, 30);
+        const iv = setInterval(() => { if (live && performance.now() > deadline) { i++; score = Math.max(0, score - 1); setScore(score); tile.classList.add("bad"); Sound.play("deny"); setTimeout(next, 60); deadline = Infinity; } }, 30);   // too slow costs a point too
         await wait(MS); live = false; clearInterval(iv); evKeys.delete(onKey);
         tile.remove(); countEl.className = "mg-count pop"; countEl.textContent = "TIME!";
         return score;
@@ -5757,18 +5761,18 @@
     const looks = ["crimson", "navy", "desert", "stealth", "gold"];
     while (t < MS - 1200) {
       const f = t / MS;
-      ships.push({ t, y: 14 + R() * 70, dur: 2700 - f * 1200 + R() * 500, size: 2 + Math.floor(R() * 3), ltr: R() < .5, look: looks[Math.floor(R() * looks.length)] });
-      t += 820 - f * 380;
+      ships.push({ t, y: 12 + R() * 76, dur: 2000 - f * 900 + R() * 400, size: 1 + Math.floor(R() * 3), ltr: R() < .5, look: looks[Math.floor(R() * looks.length)] });
+      t += 760 - f * 360;
     }
     return {
-      max: ships.length,
-      bot: lvl => Math.round(ships.length * botRange(lvl, [.3, .48], [.46, .64], [.62, .82])),
+      max: ships.length, ms: MS,
+      bot: lvl => Math.round(ships.length * botRange(lvl, [.22, .38], [.36, .52], [.5, .68])),
       async play() {
         await evCountdown(countEl); evTimerBar(MS);
         let score = 0, live = true, readyAt = 0;
         const shoot = (x, y, hitEl) => {
           if (performance.now() < readyAt) return;
-          readyAt = performance.now() + 350;
+          readyAt = performance.now() + 500;
           const b = field.getBoundingClientRect(), s = document.createElement("i"); s.className = "cs-splash" + (hitEl ? " hit" : "");
           s.style.left = (x - b.left) + "px"; s.style.top = (y - b.top) + "px"; field.appendChild(s); setTimeout(() => s.remove(), 600);
           field.classList.remove("reload"); void field.offsetWidth; field.classList.add("reload");
@@ -5779,7 +5783,7 @@
         const timers = ships.map(s => setTimeout(() => {
           if (!live) return;
           const el = document.createElement("div"); el.className = "cs-ship" + (s.ltr ? "" : " rtl");
-          el.style.top = s.y + "%"; el.style.setProperty("--d", s.dur + "ms"); el.style.width = (34 + s.size * 22) + "px";
+          el.style.top = s.y + "%"; el.style.setProperty("--d", s.dur + "ms"); el.style.width = (26 + s.size * 18) + "px";
           el.innerHTML = `<img src="assets/ships/ship_${s.look}_${s.size}.svg" alt="" draggable="false">`;
           field.appendChild(el);
           setTimeout(() => { if (!el.classList.contains("sunk")) el.remove(); }, s.dur + 50);
@@ -5796,7 +5800,7 @@
   function gameDraw(field, R, setScore, countEl) {
     const delays = [0, 1, 2].map(() => 1400 + R() * 2600), FOUL = 1000;
     return {
-      max: 3 * 3000, lower: true,
+      max: 3 * 3000, lower: true, ms: 9000,
       bot: lvl => Math.round([0, 1, 2].reduce(a => a + botRange(lvl, [430, 620], [320, 450], [230, 330]), 0)),
       async play() {
         let total = 0;
@@ -5831,15 +5835,15 @@
     const MS = 22000, seq = Array.from({ length: 30 }, () => Math.floor(R() * 4));
     const FLAGS = [["red", "#e8453c", "1"], ["yellow", "#f5c04a", "2"], ["green", "#3fbf6a", "3"], ["blue", "#3d8bff", "4"]];
     return {
-      max: 30 * 31 / 2,
-      bot: lvl => { const lvlN = Math.round(botRange(lvl, [3, 5], [5, 7], [7, 10])); return Array.from({ length: lvlN - 2 }, (_, k) => k + 3).reduce((a, b) => a + b, 0); },
+      max: 30 * 31 / 2, ms: MS,
+      bot: lvl => { const lvlN = Math.round(botRange(lvl, [3, 5], [4, 7], [6, 9])); return Array.from({ length: lvlN - 2 }, (_, k) => k + 3).reduce((a, b) => a + b, 0); },
       async play() {
         field.insertAdjacentHTML("beforeend", `<div class="sf-flags">${FLAGS.map(([n, c, k], i) => `<button class="sf-flag" data-i="${i}" style="--c:${c}"><i></i><span>${k}</span></button>`).join("")}</div><div class="sf-msg"></div>`);
         const btns = [...field.querySelectorAll(".sf-flag")], msg = field.querySelector(".sf-msg");
         await evCountdown(countEl); evTimerBar(MS);
         const end = performance.now() + MS;
         let score = 0, len = 3, out = false;
-        const light = async i => { btns[i].classList.add("lit"); Sound.play("tick", 6 + i * 3); await wait(380); btns[i].classList.remove("lit"); await wait(140); };
+        const light = async i => { btns[i].classList.add("lit"); Sound.play("tick", 6 + i * 3); await wait(300 - Math.min(120, len * 12)); btns[i].classList.remove("lit"); await wait(100); };   // faster as it grows
         while (!out && performance.now() < end && len <= seq.length) {
           msg.textContent = "WATCH…"; field.classList.add("watch");
           await wait(400);
