@@ -3358,7 +3358,7 @@
   </div>
 
   <div class="phonesea" aria-hidden="true"><i class="ps-a"></i><i class="ps-b"></i></div>
-  <div class="buildtag">build 133</div>
+  <div class="buildtag">build 134</div>
   <div class="turnside" id="turnside"></div>
   <div class="touchbar" id="touchbar">
     <button id="tbCancel" class="tb small">✕</button>
@@ -9794,9 +9794,13 @@
   function catItems(tab) {
     const out = [];
     const add = (r, keys) => keys.forEach(k => out.push({ r, k }));
-    ["common", "rare", "epic", "legendary"].forEach(r => { if (tab === "all" || tab === r) add(r, [...RARITY[r].cards].sort((a, b) => CARDS[a].name.localeCompare(CARDS[b].name))); });
-    if (tab === "all" || tab === "ultimate") add("ultimate", Object.keys(ULT));
-    if (tab === "all" || tab === "passive") add("passive", Object.keys(PASSIVES));
+    // grouped by what the card does (same frame colour together), then by rarity, then by name
+    const TYPE_ORDER = { attack: 0, defense: 1, intel: 2, tactic: 3 }, RAR_ORDER = { common: 0, rare: 1, epic: 2, legendary: 3 };
+    const byType = (defs, rar) => (a, b) => (TYPE_ORDER[defs[a].type] ?? 9) - (TYPE_ORDER[defs[b].type] ?? 9) || (rar ? RAR_ORDER[rar(a)] - RAR_ORDER[rar(b)] : 0) || defs[a].name.localeCompare(defs[b].name);
+    const norm = ["common", "rare", "epic", "legendary"].filter(r => tab === "all" || tab === r).flatMap(r => RARITY[r].cards);
+    norm.sort(byType(CARDS, rarityOf)).forEach(k => out.push({ r: rarityOf(k), k }));
+    if (tab === "all" || tab === "ultimate") add("ultimate", Object.keys(ULT).sort(byType(ULT)));
+    if (tab === "all" || tab === "passive") add("passive", Object.keys(PASSIVES).sort(byType(PASSIVES)));
     if (tab === "all" || tab === "pirate") add("pirate", Object.keys(PIRATE));
     return out;
   }
